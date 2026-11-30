@@ -17,8 +17,10 @@ tags:
 > UPDATE: 2025.9.11.加入自启动配置简化, [Clash for Windows图标下载地址](./#clash安装-快捷方式-自动启动), [Firefox的apt版重装](./#firefox浏览器apt版重装)
 > UPDATE: 2025.10.10.加入[Nvidia驱动安装安全启动凭证](./#nvidia驱动安装)
 > UPDATE: 2026.1.11.更新[Firefox安装](./#firefox浏览器apt版重装)
-> UDPATE: 2026.2.7.更新[Clash安装](./#clash安装-快捷方式-自动启动)为FlClash
+> UPDATE: 2026.2.7.更新[Clash安装](./#clash安装-快捷方式-自动启动)为FlClash
 > UPDATE: 2026.3.4.更新[ASUS笔记本电脑集显与独显切换](./#asus笔记本电脑集显与独显切换)
+> UPDATE: 2026.11.29.更新[中文输入法](./#安装中文输入法)（雾凇拼音+万象语法大模型）、[Clash Verge Rev](./#clash安装-快捷方式-自动启动)、原生微信/QQ直装、Miniforge3、Extension Manager，并新增[Double Commander默认文件管理器](./#double-commander默认文件管理器)
+> UPDATE: 2026.11.30.加入[Kitty终端安装与配置](./#kitty终端安装与配置)与[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)
 
 # My Ubuntu
 
@@ -36,15 +38,16 @@ tags:
 
 **安装内容（推荐顺序安装）**：
 
-1. 中文输入法（使用Fcitx5中的pinyin，注意如果动态链接库版本过高请使用 `aptitude` 进行适当降级，如果使用的是Ubuntu20.04是无法安装Fcitx5的，推荐使用搜狗输入法，效果也不错）
-2. 主题自定义（安装 `gnome-tweaks` 和 `chrome-gnome-shell` 用于主题配置）
-3. 配置终端（安装vim, git，并对git进行ssh文件配置，zsh, oh-my-zsh，配置vim，直接从我的 [dotfiles](https://github.com/wty-yy/dotfiles) 然后直接执行 `./setup.sh` ）
-4. 可视化Clash界面（FlClash, CLash for Windows）
-5. 安装星火商店，从而安装QQ，微信，网易云，WPS等等软件
+1. 中文输入法（推荐使用 Fcitx5 + `fcitx5-rime` + 雾凇拼音（`rime-ice`）精校词库 + `librime-plugin-octagram` 万象中文语法大模型，离线即可实现智能上下文长句输入；注意如果动态链接库版本过高请使用 `aptitude` 进行适当降级，如果使用的是Ubuntu20.04是无法安装Fcitx5的，推荐使用搜狗输入法，效果也不错）
+2. 主题自定义（安装 `gnome-tweaks` 和 `gnome-shell-extension-manager` 直接在桌面管理插件与主题）
+3. 配置终端（安装vim, git，配置 `ed25519` SSH密钥或 `gh` 登录，zsh, oh-my-zsh，克隆我的 [dotfiles](https://github.com/wty-yy/dotfiles) 执行 `./setup.sh`，并安装配置 GPU 加速终端 [Kitty](./#kitty终端安装与配置)）
+4. 可视化Clash代理（推荐使用 `.deb` 原生版 `Clash Verge Rev`，或 `FlClash`）
+5. 安装常用桌面软件（微信、QQ、VSCode、WPS 现均有官方原生 `.deb` 安装包，也可配合星火商店安装其他国产软件）
 6. 安装LaTeX（LaTeX速度是Windows上的数倍，编译多长的文件都是一秒不到）
-7. 安装g++, mambaforge
-8. 安装Blog配置（安装nvm，nodejs，npm，cnpm，hexo）
-9. 安装TensorFlow和Jupyter，配置Jupyter主题、matplotlib字体
+7. 安装g++, Miniforge3（Mambaforge 已正式合并回 Miniforge3，内置 `conda` 与 `mamba`）
+8. 安装Blog配置（安装nvm，nodejs，npm，hexo）
+9. 安装深度学习环境 & Jupyter（PyTorch / TensorFlow，配置Jupyter主题、matplotlib中文字体）
+10. 配置 [AI Agent Skills](./#ai-agent-skills配置与使用) 与 [Double Commander 默认文件管理器](./#double-commander默认文件管理器)（一键挂载常用自动化技能与高效双栏文件管理器）
 
 ## Ubuntu基础知识
 
@@ -53,7 +56,7 @@ Linux基础路径解释和vim的基础用法可以参考Blog中的 [在服务器
 ### 下载命令
 
 #### 安装安装包
-> 可以对Ubuntu安装包下载地址换源，[清华源官网](https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/)中方法写的非常清楚（记得备份）
+> 可以对Ubuntu安装包下载地址换源，[清华源官网](https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/)中方法写的非常清楚（记得备份；注意 Ubuntu 24.04 起系统默认软件源文件已从 `/etc/apt/sources.list` 迁移至 `/etc/apt/sources.list.d/ubuntu.sources`，请按清华源对应版本页面选择 DEB822 格式配置）
 
 Ubuntu的安装包后缀一般为 `.deb` 可以使用
 
@@ -86,7 +89,7 @@ chmod 777 install.sh  # 赋予权限
 wget URL  # 默认下到当前目录下
 wget 'URL'  # 如果链接太长记得加上单引号
 wget -P ~/Downloads URL  # 将文件下载到目录 ~/Downloads 中
-wget -O- ~/Downloads URL | sh  # 将*.sh文件直接用sh命令进行安装
+wget -qO- URL | sh  # 将远程 *.sh 脚本直接通过管道交给 sh 执行安装
 ```
 
 ### Ubuntu常用路径
@@ -160,8 +163,8 @@ sudo dpkg -l | grep linux-image
 sudo apt-get install linux-image-*.*.*-*-generic
 sudo apt-get install linux-headers-*.*.*-*-generic
 # 卸载内核
-sudo apt-get install linux-image-*.*.*-*-generic
-sudo apt-get install linux-headers-*.*.*-*-generic
+sudo apt-get purge linux-image-*.*.*-*-generic
+sudo apt-get purge linux-headers-*.*.*-*-generic
 ```
 
 安装完成后，重启，在grub引导界面中选择第二个 `Advanced options for Ubuntu`，就可以看到刚才安装的内核了，进入即可。
@@ -243,7 +246,9 @@ sudo apt install nvidia-driver-535  # 重新安装驱动
 ## 软件安装
 
 ### Firefox浏览器apt版重装
-如果你打算继续使用Firefox（后续主题自定义会用到Firefox gnome extension），则一定要先卸载默认安装的，因为其使用的snap安装存在很多兼容性问题，安装方法参考 [How to install Firefox as a traditional deb package (without snap) in Ubuntu 22.04 or later versions?](https://askubuntu.com/a/1404401)，这里给出清华源安装，避免`add-apt-repository`无法连接的问题
+> 注：如今管理 GNOME 桌面插件可直接安装桌面版 `gnome-shell-extension-manager`（见下文[主题自定义](./#主题自定义)），不再强制依赖非 Snap 版浏览器。但如果你日常主力使用 Firefox，仍建议将系统自带的 Snap 版替换为 APT 版，启动更快且无沙盒权限问题。
+
+安装方法参考 [How to install Firefox as a traditional deb package (without snap) in Ubuntu 22.04 or later versions?](https://askubuntu.com/a/1404401)，这里给出清华源配置，避免 `add-apt-repository` 无法连接的问题
 
 添加官方APT源
 ```bash
@@ -252,16 +257,16 @@ sudo add-apt-repository ppa:mozillateam/ppa
 
 ---
 
-如果添加不上，手动添加：
+如果添加不上，手动配置密钥与清华 Mozilla 源（兼容 Ubuntu 22.04 / 24.04）：
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
 wget -q https://packages.mozilla.org/apt/repo-signing-key.gpg -O- | sudo tee /etc/apt/keyrings/packages.mozilla.org.asc > /dev/null
 gpg -n -q --import --import-options import-show /etc/apt/keyrings/packages.mozilla.org.asc | awk '/pub/{getline; gsub(/^ +| +$/,""); if($0 == "35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3") print "\nThe key fingerprint matches ("$0").\n"; else print "\nVerification failed: the fingerprint ("$0") does not match the expected one.\n"}'
 ```
 
-编辑`sudo vim /etc/apt/sources.list`加入
+写入独立的软件源文件 `/etc/apt/sources.list.d/mozilla.list`（x86_64 架构使用 `arch=amd64`）：
 ```bash
-deb [arch=arm64 signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://mirrors.tuna.tsinghua.edu.cn/mozilla/apt mozilla main
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://mirrors.tuna.tsinghua.edu.cn/mozilla/apt mozilla main" | sudo tee /etc/apt/sources.list.d/mozilla.list > /dev/null
 ```
 
 ---
@@ -314,13 +319,27 @@ echo 'Unattended-Upgrade::Allowed-Origins:: "LP-PPA-mozillateam:${distro_codenam
 
 ### 安装中文输入法
 
-常用有两种输入法：**Fcitx, IBus**
+常用有两种输入法框架：**Fcitx5, IBus**。对比体验过 Fcitx4 和 IBus 后，**Fcitx5** 输入最为流畅稳定（基础安装也可参考 [知乎 - Ubuntu22.04安装Fcitx5中文输入法（详细）](https://zhuanlan.zhihu.com/p/508797663)）。
 
-使用了Fcitx4和IBus输入法后，最终选择了比较新的Fcitx5，输入非常流畅，比较推荐使用，安装教程参考 [知乎 - Ubuntu22.04安装Fcitx5中文输入法（详细）](https://zhuanlan.zhihu.com/p/508797663)。
+不过 `fcitx5-chinese-addons` 自带的内置拼音（底层为 `libime`）默认仅配备一个 3.1MB 的基础静态词库（`/usr/share/libime/sc.dict`），缺乏上下文语义判断，打长句、专业术语或新词时容易选错同音字。因此强烈推荐直接配置目前 Linux 下体验最强的开源组合：**`fcitx5-rime`（中州韵） + [雾凇拼音（rime-ice）](https://github.com/iDvel/rime-ice) 精校词库 + `librime-plugin-octagram` [万象中文语法大模型（`.gram`）](https://github.com/amzxyz/rime-wanxiang-data)**。
 
-环境变量配置（参考[知乎 - 开心的使用fcitx5进行输入](https://zhuanlan.zhihu.com/p/341637818)）：
+> **关于万象语法大模型（`.gram`）的资源占用说明**：该模型 **100% 纯本地离线运行**（零联网、零隐私上传），并非消耗显卡算力的神经网络大模型，而是基于大规模中文语料预先计算好词组搭配概率的紧凑静态前缀树（Trie）索引表。打字时仅做微秒级查表，**GPU 显存占用为 `0 MB`**，连续打字 CPU 占用不到 `0.5%`，并通过 Linux `mmap` 按需只读映射（常驻内存约 300MB），完全不会卡顿或影响深度学习实验。
 
-使用Linux自带的`systemd`加载默认环境变量，创建用户的环境变量配置文件，并添加`fcitx.conf`所需环境变量，内容如下：
+#### 1. 安装 Fcitx5 框架与 Rime 插件
+
+```bash
+sudo apt update
+# 安装 Fcitx5 核心框架、前端模块、图形配置工具及内置中文插件
+sudo apt install -y fcitx5 fcitx5-frontend-all fcitx5-config-qt fcitx5-chinese-addons im-config
+# 安装 Rime 引擎、Lua 扩展插件、Octagram 语法模型插件及命令行编译工具
+sudo apt install -y fcitx5-rime librime-plugin-lua librime-plugin-octagram librime-bin
+# 将系统默认输入法框架切换为 fcitx5
+im-config -n fcitx5
+```
+
+#### 2. 配置环境变量
+
+参考 [知乎 - 开心的使用fcitx5进行输入](https://zhuanlan.zhihu.com/p/341637818)，使用 Linux 自带的 `systemd` 加载用户环境变量，创建 `~/.config/environment.d/fcitx.conf`：
 ```bash
 mkdir -p ~/.config/environment.d
 cat << 'EOF' > ~/.config/environment.d/fcitx.conf
@@ -350,7 +369,127 @@ EOF
 ```
 {% endspoiler %}
 
-最后是外观修改，可以在下文[主题自定义](./#主题自定义)中更新完FireFox和安装完 `chrome-gnome-shell` 之后，安装 [Input Method Panel](https://extensions.gnome.org/extension/261/kimpanel/)，即可修改输入法颜色，最好的是还能修改字体大小，非常好用。
+#### 3. 部署雾凇拼音（rime-ice）与万象中文语法大模型（.gram）
+
+将雾凇拼音仓库克隆到 Fcitx5 的 Rime 用户目录 `~/.local/share/fcitx5/rime`，并下载万象 LTS 简体语法模型文件：
+```bash
+# 若终端访问 GitHub 较慢，可先开启本地代理，例如：
+# export https_proxy=http://127.0.0.1:7890 http_proxy=http://127.0.0.1:7890
+
+rime_dir="$HOME/.local/share/fcitx5/rime"
+rm -rf "$rime_dir"
+# 克隆雾凇拼音精校词库（日后更新词库只需执行 git -C ~/.local/share/fcitx5/rime pull）
+git clone --depth=1 https://github.com/iDvel/rime-ice.git "$rime_dir"
+
+# 下载万象中文语法大模型（约 373MB，直接放在 rime 根目录下）
+curl -fL --retry 3 -o "$rime_dir/wanxiang-lts-zh-hans.gram" \
+    "https://github.com/amzxyz/rime-wanxiang-data/releases/download/LTS/wanxiang-lts-zh-hans.gram"
+```
+
+#### 4. 写入补丁配置并编译词库索引
+
+使用 Rime 的 `.custom.yaml` 补丁机制写入自定义配置（不污染上游仓库文件，方便后续 `git pull` 升级词库）：
+```bash
+# 1. 全局方案补丁：仅启用雾凇全拼（rime_ice）减少多余方案编译开销，每页 7 个候选词，
+#    并屏蔽 Rime 内部左右 Shift 切换，避免与 Fcitx5 框架自身的 Shift 切换快捷键冲突
+#    （若使用双拼，如小鹤双拼 double_pinyin_flypy 或自然码 double_pinyin，对应替换 rime_ice 即可）
+cat << 'EOF' > ~/.local/share/fcitx5/rime/default.custom.yaml
+patch:
+  schema_list:
+    - schema: rime_ice
+  menu/page_size: 7
+  ascii_composer/switch_key/Shift_L: noop
+  ascii_composer/switch_key/Shift_R: noop
+EOF
+
+# 2. 挂载万象语法大模型参数（采用雾凇官方 grammar.recipe.yaml 推荐权重）
+cat << 'EOF' > ~/.local/share/fcitx5/rime/rime_ice.custom.yaml
+patch:
+  grammar:
+    language: wanxiang-lts-zh-hans
+    collocation_max_length: 6
+    collocation_min_length: 3
+    collocation_penalty: -14
+    non_collocation_penalty: -6
+    weak_collocation_penalty: -100
+    rear_penalty: -20
+  translator/contextual_suggestions: false
+  translator/max_homophones: 8
+EOF
+
+# 3. 预编译词库棱镜与索引表（首次编译约需几十秒）
+rime_deployer --build ~/.local/share/fcitx5/rime /usr/share/rime-data ~/.local/share/fcitx5/rime/build
+```
+
+#### 5. 启用中州韵（Rime）并重启生效
+
+可在菜单中打开 `Fcitx 5 Configuration`（或运行 `fcitx5-configtool`），将右侧的 **中州韵（Rime）** 添加到左侧输入法列表（置于 `Keyboard - English (US)` 下方）；也可以在退出 Fcitx5 后直接写入 `profile` 并重启：
+```bash
+fcitx5-remote -e 2>/dev/null || true
+mkdir -p ~/.config/fcitx5
+cat << 'EOF' > ~/.config/fcitx5/profile
+[Groups/0]
+Name=Default
+Default Layout=us
+DefaultIM=rime
+
+[Groups/0/Items/0]
+Name=keyboard-us
+Layout=
+
+[Groups/0/Items/1]
+Name=rime
+Layout=
+
+[Groups/0/Items/2]
+Name=pinyin
+Layout=
+
+[GroupOrder]
+0=Default
+EOF
+setsid -f fcitx5 -d </dev/null >/dev/null 2>&1
+```
+> 注：如果是全新系统首次安装 Fcitx5，配置完成后请**注销重新登录或重启系统一次**，确保 `im-config` 与全局环境变量生效。
+
+**常用快捷键与实用功能**：
+- **中英文切换**：默认 `Super + Space` 或左 `Shift`（可在 `fcitx5-configtool` 的 `Global Options` 中自定义切换键）。
+- **翻页与以词定字**：`-` / `=` 上下翻页；`[` / `]` 以词定字（直接上屏当前候选词的首字 / 末字）。
+- **输入增强体验**：支持二三十字长句不加空格直接连打（语法模型自动结合上下文纠偏同音词）；支持 `ubuntu`、`docker`、`github`、`pdf` 等常用英文术语无缝中英混输；输入 `uU` + 偏旁拼音可拆字反查生僻字（如 `uUhuohuo` 输出 `炎`）；输入 `rq`、`sj`、`xq` 快速输入当前日期、时间、星期。
+
+{% spoiler "备选方案：强化 Fcitx5 内置拼音（开启百度云拼音 + 维基/萌百大词库）" %}
+如果不想安装 Rime，或者希望把上面列表里的 `pinyin`（Fcitx5 内置拼音）也强化好留作备用，可以为其导入 [fcitx5-pinyin-zhwiki](https://github.com/felixonmars/fcitx5-pinyin-zhwiki/releases)（中文维基百科与网络热词）和 [mw2fcitx](https://github.com/outloudvi/mw2fcitx/releases)（萌娘百科）扩展大词库，并开启百度云拼音与上下文联想：
+```bash
+# 1. 下载扩展词库到 ~/.local/share/fcitx5/pinyin/dictionaries（可在上方 GitHub Releases 查看最新日期版本）
+dict_dir="$HOME/.local/share/fcitx5/pinyin/dictionaries"
+mkdir -p "$dict_dir"
+curl -fL --retry 3 -o "$dict_dir/zhwiki.dict" \
+    "https://github.com/felixonmars/fcitx5-pinyin-zhwiki/releases/download/0.3.1/zhwiki-20261018.dict"
+curl -fL --retry 3 -o "$dict_dir/web-slang.dict" \
+    "https://github.com/felixonmars/fcitx5-pinyin-zhwiki/releases/download/0.3.1/web-slang-20261018.dict"
+curl -fL --retry 3 -o "$dict_dir/moegirl.dict" \
+    "https://github.com/outloudvi/mw2fcitx/releases/download/20261024/moegirl.dict"
+
+# 2. 先退出 Fcitx5（防止退出时内存旧配置覆盖文件），配置百度云拼音后端并开启本地联想
+fcitx5-remote -e 2>/dev/null || true
+mkdir -p ~/.config/fcitx5/conf
+cat << 'EOF' > ~/.config/fcitx5/conf/cloudpinyin.conf
+MinimumPinyinLength=4
+Backend=Baidu
+EOF
+# 若已有 pinyin.conf，可直接开启云拼音与联想（也可在 fcitx5-configtool -> Addons -> Pinyin 中勾选）
+if [ -f ~/.config/fcitx5/conf/pinyin.conf ]; then
+    sed -i -e 's/^CloudPinyinEnabled=False$/CloudPinyinEnabled=True/' \
+           -e 's/^Prediction=False$/Prediction=True/' \
+           ~/.config/fcitx5/conf/pinyin.conf
+fi
+setsid -f fcitx5 -d </dev/null >/dev/null 2>&1
+```
+{% endspoiler %}
+
+#### 6. 外观修改与常见问题
+
+外观修改可以在下文[主题自定义](./#主题自定义)中安装完 `gnome-shell-extension-manager`（Extension Manager）之后，直接在其中搜索安装 [Input Method Panel](https://extensions.gnome.org/extension/261/kimpanel/)，即可修改输入法配色与候选框字体大小，非常好用。
 
 > 如果无法安装Fcitx5可以使用搜狗输入法，效果也不错，可以自定义外观，在输入的文本框中右键设置即可对其进行配置。[搜狗输入法-官方下载及安装教程](https://shurufa.sogou.com/linux?r=pinyin)
 
@@ -390,23 +529,23 @@ sudo apt install ibus-pinyin  # 安装拼音
 
 ### 主题自定义
 
-安装插件管理器
+安装 GNOME 外观调整工具与桌面插件管理器（**Extension Manager**）：
 
-```sh
-sudo apt install gnome-tweaks  # gnome管理器
-sudo apt install chrome-gnome-shell  # 插件管理器
-sudo apt install gnome-shell-extensions  # 安装extension，可以配置安装的插件
+```bash
+sudo apt install -y gnome-tweaks gnome-shell-extension-manager gnome-shell-extensions
 ```
 
-安装完后打开网页(https://extensions.gnome.org/)，点击上面信任插件安装，最后效果如下：
+安装完成后，直接在应用菜单打开蓝色的 **Extension Manager**（扩展管理器），切换到 `Browse`（浏览）标签页即可直接搜索、一键安装并配置所有 GNOME 插件，不再需要折腾浏览器扩展。需要先在其中搜索安装 `User Themes`，才能在 `gnome-tweaks` 中自定义 Shell 主题（安装主题也可参考 [Give Your GNOME A Fresh And Elegant Look With Orchis Theme 2022 | Ubuntu 22.04 Customization](https://www.youtube.com/watch?v=4yA9IAY9pJU)）。
 
-这里如果发现Firefox无法打开网站，推荐先用上述[Firefox的apt版重装](./#firefox浏览器apt版重装)，再下载Firefox插件 [Firefox addon - GNOME Shell](https://addons.mozilla.org/en-US/firefox/addon/gnome-shell-integration/) 即可直接而使用。
+{% spoiler "旧版通过浏览器网页安装GNOME插件的方法" %}
+Ubuntu 24.04 中原 `chrome-gnome-shell` 已更名为过渡包 `gnome-browser-connector`：
+```sh
+sudo apt install gnome-browser-connector  # 旧版名称为 chrome-gnome-shell
+```
+安装完后打开网页 (https://extensions.gnome.org/)，点击上方提示安装浏览器插件（若使用 Firefox 需先按上文[Firefox的apt版重装](./#firefox浏览器apt版重装)，再安装 [Firefox addon - GNOME Shell](https://addons.mozilla.org/en-US/firefox/addon/gnome-shell-integration/)），在网页上方点击 `Installed extensions` 右侧的小齿轮按钮可打开配置菜单：
 
 ![FireFox浏览器管理插件](/figures/My_Ubuntu.assets/火狐浏览器管理插件.png)
-
-需要先在 extension manager 中安装 `User Themes`，才能进一步进行下述操作，安装主题可参考 [Give Your GNOME A Fresh And Elegant Look With Orchis Theme 2022 |  Ubuntu 22.04 Customization](https://www.youtube.com/watch?v=4yA9IAY9pJU)。
-
-> 注意：Ubuntu24.04可能无法在菜单栏中找到Extensions管理插件，但是我们可以直接在网址(https://extensions.gnome.org/)的上方点击`Installed extensions`，找到我们想要修改配置的插件，点击右侧的小齿轮按钮即可打开对应的配置菜单。
+{% endspoiler %}
 
 主题配置可以从 [gnome look](https://www.gnome-look.org/)(一个开源的配置gnome外观的网站) 中选择自己喜欢的配置，我的选择有以下三个，修改文件的方式均是在tweaks - Appearance中进行修改：
 
@@ -440,20 +579,16 @@ sudo apt install gnome-shell-extensions  # 安装extension，可以配置安装�
 1. [Input Method Panel](https://extensions.gnome.org/extension/261/kimpanel/)：在输入法中提到，用于修改输入法字体大小并与主题颜色相配。
 2. [Dash to Dock (支持Ubuntu 24.04)](https://extensions.gnome.org/extension/307/dash-to-dock/)，[Dash to Dock for COSMIC (old)](https://extensions.gnome.org/extension/5004/dash-to-dock-for-cosmic/)：用来配置边框栏。([解决ubuntu使用Dash to dock后休眠出现重影两个dock](https://blog.csdn.net/qq_26095375/article/details/120010167)，方法很简单删除gnome默认的ubuntu-dock即可 `sudo apt remove gnome-shell-extension-ubuntu-dock`)
 3. [Blur my Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/)：用于锁屏有背景雾化效果。
-4. [OpenWeather Refined (支持Ubuntu 24.04](https://extensions.gnome.org/extension/6655/openweather/), [OpenWeather (old)](https://extensions.gnome.org/extension/750/openweather/)：在上方显示天气和温度。
+4. [OpenWeather Refined (支持Ubuntu 24.04)](https://extensions.gnome.org/extension/6655/openweather/), [OpenWeather (old)](https://extensions.gnome.org/extension/750/openweather/)：在上方显示天气和温度。
 
 ### 配置终端
 
-首先安装vim, git，并将vim的粘贴板和系统的绑定：
+首先安装 `vim` 与 `git`，并将 `vim` 寄存器与系统剪贴板打通：
 
-> 注：安装插件 `vim-gtk(3)` 之后，就可以通过 `+` 这个寄存器和系统粘贴版共享数据了，使用方法和其他寄存器类似 `" + y` 拷贝， `" + p` 粘贴。
-> 由于按 + 号蛮复杂的，所以可以直接将二者绑定在一起，如果在删除或拷贝某些内容后，需要重新调用系统剪切板，可以用 `" + p` 进行粘贴。
-> 另一种很好的方法是将剪切板帮顶为 `; y` 这样也非常方便。
+> 注：安装 `vim-gtk3` 之后，即可通过 `+` 寄存器和系统剪贴板共享数据，使用方法与其他寄存器一致：`"+y` 拷贝，`"+p` 粘贴。也可以在 `.vimrc` 中直接绑定或映射为 `;y`。
 
-```sh
-sudo apt install vim git
-sudo apt install vim-gtk  # 将vim和剪切板绑定的软件
-sudo apt install vim-gtk3  # Ubuntu24.04安装包的名称变了
+```bash
+sudo apt install -y vim git vim-gtk3  # Ubuntu 20.04 旧版包名为 vim-gtk
 ```
 
 {% spoiler （可选）将系统剪切板与vim绑定 %}
@@ -467,19 +602,27 @@ map ;y "+y
 ```
 {% endspoiler %}
 
-并设置git的SSH key并上传到自己的GitHub上：
+生成 Git SSH 密钥并添加到自己的 GitHub 账号（现推荐使用更短更安全的 `ed25519` 算法）：
 
-```sh
-ssh-keygen -t rsa -b 4096  # 生成ssh密钥
-vim ~/.ssh/id_rsa.pub  # 复制内部的全部文字，拷贝到Settings - SSH and GPG keys - New SSH key粘贴进去
+```bash
+ssh-keygen -t ed25519 -C "your_email@example.com"  # 一路回车生成密钥
+cat ~/.ssh/id_ed25519.pub  # 复制输出的全部内容，粘贴到 GitHub -> Settings -> SSH and GPG keys -> New SSH key
 ```
 
-保存GitHub登陆密码，由于现在GitHub使用token进行登陆，为了避免每次都要拷贝，可以只输入一次，然后设置git存储下来，以后就不用再找了：
+如果使用 HTTPS 协议克隆/推送仓库，推荐直接安装官方 GitHub CLI（`gh`）完成安全授权并自动接管 Git 凭证，无需手动翻找菜单生成明文 Token：
 
-```sh
-git config --global credential.helper store  # 设置为存储密码
-# 在下次要求输入密码时，从Settings - Developer settings(最下面) - Personal access tokens - Tokens(classic) - Generate new token - Generate new token(classic) 然后全部选中（可以选择永久时长的），最后生成，拷贝给出的token,输入到shell中登陆，以后就再也不用输入u密码了
+```bash
+sudo apt install -y gh
+gh auth login  # 按提示选择 GitHub.com -> HTTPS -> Login with a web browser 即可一键授权
+gh auth setup-git
 ```
+
+{% spoiler "备选：使用 git credential.helper 明文保存个人 Token" %}
+```sh
+git config --global credential.helper store  # 将凭证保存到 ~/.git-credentials
+# 下次要求输入密码时，从 GitHub -> Settings -> Developer settings -> Personal access tokens -> Tokens (classic) 生成 token 粘贴登录，后续无需重复输入密码
+```
+{% endspoiler %}
 
 下载zsh和oh-my-zsh，使用国内的镜像，国外的可能无法下载下来：
 
@@ -493,7 +636,112 @@ sh -c "$(wget -O- https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools
 
 可以直接从[我的dotfiles](https://github.com/wty-yy/dotfiles)中配置zsh，oh-my-zsh，vim，介绍内容已经写的非常详细了，有一键安装脚本。
 
+#### Kitty终端安装与配置
+
+Ubuntu 自带的 `gnome-terminal` 不支持代码连字符（Ligature）且渲染较慢，强烈推荐换用跨平台 GPU 硬件加速终端 **[Kitty](https://sw.kovidgoyal.net/kitty/)**（原生支持连字符、Nerd Font 图标、分屏/多标签页，以及终端内直接预览高清图片 `kitten icat`）。
+
+由于 Ubuntu 官方 APT 源中的 `kitty` 版本偏旧，推荐使用 [Kitty 官方二进制安装脚本](https://sw.kovidgoyal.net/kitty/binary/) 安装到 `~/.local/kitty.app`，并注册为系统默认终端：
+
+```bash
+# 1. 官方一键安装最新版 Kitty 到 ~/.local/kitty.app
+curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
+
+# 2. 创建软链接到 ~/.local/bin（请确保 ~/.local/bin 已在 PATH 中）并集成桌面图标
+mkdir -p ~/.local/bin ~/.local/share/applications
+ln -sf ~/.local/kitty.app/bin/kitty ~/.local/kitty.app/bin/kitten ~/.local/bin/
+cp ~/.local/kitty.app/share/applications/kitty.desktop ~/.local/share/applications/
+cp ~/.local/kitty.app/share/applications/kitty-open.desktop ~/.local/share/applications/
+sed -i "s|Icon=kitty|Icon=$(readlink -f ~)/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png|g" ~/.local/share/applications/kitty*.desktop
+sed -i "s|Exec=kitty|Exec=$(readlink -f ~)/.local/kitty.app/bin/kitty|g" ~/.local/share/applications/kitty*.desktop
+
+# 3. 注册为系统默认终端（按 Ctrl+Alt+T 或在文件管理器中打开终端即自动调用 Kitty）
+sudo update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator "$HOME/.local/bin/kitty" 50
+sudo update-alternatives --set x-terminal-emulator "$HOME/.local/bin/kitty"
+```
+
+先下载安装好等宽连字符字体 [`CaskaydiaCove Nerd Font`](https://github.com/ryanoasis/nerd-fonts/releases/download/v2.3.3/CascadiaCode.zip)（解压放入 `~/.local/share/fonts` 后执行 `fc-cache -fv`），再写入个人配置文件 `~/.config/kitty/kitty.conf`：
+
+```bash
+mkdir -p ~/.config/kitty
+cat << 'EOF' > ~/.config/kitty/kitty.conf
+# 字体与字号（完美适配 p10k 图标与 !=, ->, >= 等代码连字符）
+font_family      family="CaskaydiaCove Nerd Font"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+font_size        15.0
+
+# 鼠标左键选中文本即自动复制到系统剪贴板
+copy_on_select   clipboard
+
+# 标签栏置于窗口顶部
+tab_bar_edge     top
+
+# 快捷键定制（kitty_mod 默认为 ctrl+shift）
+map ctrl+shift+r set_tab_title
+map kitty_mod+p  toggle_fullscreen
+map alt+1        goto_tab 1
+map alt+2        goto_tab 2
+map alt+3        goto_tab 3
+map alt+4        goto_tab 4
+map alt+5        goto_tab 5
+map alt+6        goto_tab 6
+map alt+7        goto_tab 7
+map alt+8        goto_tab 8
+map alt+9        goto_tab 9
+EOF
+```
+
+**常用操作与实用技巧**：
+- **标签页与视口**：`Ctrl + Shift + T` 新建标签页，`Ctrl + Shift + Q` 关闭当前页，`Ctrl + Shift + R` 重命名当前标签页，`Alt + 1~9` 切换对应标签页，`Ctrl + Shift + P` 全屏切换，`Ctrl + Shift + =/-` 动态放大/缩小字号。
+- **终端内直接看图**：执行 `kitten icat demo.png` 即可在终端窗口内直接渲染图片（调远程脚本或看实验结果图时非常实用）。
+- **SSH 远端服务器兼容**：Kitty 默认环境变量为 `TERM=xterm-kitty`，首次 SSH 连入新服务器若遇到 `unknown terminal type` 报错，改用 `kitten ssh user@host` 登录即可自动将 terminfo 同步至远端（或在远端 `.bashrc`/`.zshrc` 中设置 `export TERM=xterm-256color`）。
+
 ### Clash安装、快捷方式、自动启动
+
+**推荐方案：Clash Verge Rev（原生 `.deb` 安装）**
+
+目前主力推荐使用 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases)，直接下载对应架构的 `Clash.Verge_*_amd64.deb` 安装即可：
+
+```bash
+sudo apt install ./Clash.Verge_*_amd64.deb
+```
+
+相比手动配置 `AppImage`，`.deb` 版安装后自带应用菜单图标，在软件左侧「设置（Settings）」中可直接一键开启 **开机自启（Auto Launch）**，并且支持安装 **服务模式（Service Mode）** 实现免输密码开启 **TUN 虚拟网卡模式**（接管终端与全系统流量）。在左侧「订阅（Profiles）」粘贴订阅链接导入后，在「设置」打开「系统代理（System Proxy）」或「TUN 模式」即可。
+
+{% spoiler "备选方案：FlClash（AppImage 版）安装、快捷方式与自启动" %}
+**FlClash可视化版Clash**：下载链接 [FlClash-releases](https://github.com/chen08209/FlClash/releases)，推荐下载 `*.AppImage` 版本直接启动运行：
+```bash
+# 例如下载版本为 FlClash-0.8.92-linux-amd64.AppImage
+mkdir -p ~/Programs/FlClash
+mv FlClash-0.8.92-linux-amd64.AppImage ~/Programs/FlClash/FlClash.AppImage
+chmod +x ~/Programs/FlClash/FlClash.AppImage
+```
+
+**使用方法**：分为如下几步即可完成配置
+| 导入URL（左侧第三个按钮，打开配置，添加配置，URL，提交） | 代理选择（左侧第二个按钮，延迟测试，选择节点） | 仪表盘（打开系统代理，按右下角启动按钮） |
+| --- | --- | --- |
+| ![flclash step1](/figures/My_Ubuntu.assets/flclash/flclash_step1.png) | ![flclash step2](/figures/My_Ubuntu.assets/flclash/flclash_step2.png) | ![flclash step3](/figures/My_Ubuntu.assets/flclash/flclash_step3.png) |
+
+**创建快捷方式**：下载 [FlClash图标](/figures/My_Ubuntu.assets/flclash/flclash.png) 移动到 `~/Pictures/icons` 路径下，执行下面指令即可：
+```bash
+mkdir -p ~/.local/share/applications
+cat > ~/.local/share/applications/flclash.desktop <<EOF
+[Desktop Entry]
+Type = Application
+Name = FlClash
+Exec = ${HOME}/Programs/FlClash/FlClash.AppImage
+Icon = ${HOME}/Pictures/icons/flclash.png
+StartupWMClass = com.follow.clash
+EOF
+```
+
+**创建开机自启**：将上述快捷方式复制到自启动文件夹即可：
+```bash
+mkdir -p ~/.config/autostart
+cp ~/.local/share/applications/flclash.desktop ~/.config/autostart/
+```
+{% endspoiler %}
 
 {% spoiler "之前安装Clash for Windows方法" %}
 **Clash科学上网**：我使用的是 Clash for windows 也就是可视化的Clash，下载链接 [Github - clashdownload](https://github.com/clashdownload/Clash_for_Windows/releases)，参考教程：[Linux/ubuntu下实现科学上网使用 clash for windows 详细步骤](https://www.cfmem.com/2021/09/linux-clash-for-windows-vpnv2ray.html)，对应的YouTube教程：https://www.youtube.com/watch?v=pTlso8m_iRk&t=314s
@@ -508,56 +756,29 @@ sh -c "$(wget -O- https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools
 [Desktop Entry]
 Name=Clash
 Type=Application
-Exec=/home/wty/Programs/Clash/cfw --no-sandbox
+Exec=/home/username/Programs/Clash/cfw --no-sandbox
 ```
 {% endspoiler %}
 
-**FlClash可视化版Clash**：下载连接[FlClash-releases](https://github.com/chen08209/FlClash/releases)，推荐直接下载`*.AppImage`版本可以直接启动运行：
-```bash
-# 例如我下载版本为FlClash-0.8.92-linux-amd64.AppImage
-mv FlClash-0.8.92-linux-amd64.AppImage FlClash.AppImage
-chmod +x FlClash.AppImage 
-mv FlClash.AppImage ~/Programs/FlClash  # 移动到固定的位置
-```
-
-**使用方法**：分为如下几步即可完成配置
-| 导入URL（左侧第三个按钮，打开配置，添加配置，URL，提交） | 代理选择（左侧第二个按钮，延迟测试，选择节点） | 仪表盘（打开系统代理，按右下角启动按钮） |
-| --- | --- | --- |
-| ![flclash step1](/figures/My_Ubuntu.assets/flclash/flclash_step1.png) | ![flclash step2](/figures/My_Ubuntu.assets/flclash/flclash_step2.png) | ![flclash step3](/figures/My_Ubuntu.assets/flclash/flclash_step3.png) |
-
-**创建快捷方式**：下载[FlClash图标](/figures/My_Ubuntu.assets/flclash/flclash.png)移动到`~/Pictures/icons`路径下，直接执行下面的指令即可
-```bash
-cat > ~/.local/share/applications/flclash.desktop <<EOF
-[Desktop Entry]
-Type = Application
-Name = FlClash
-Exec = ${HOME}/Programs/FlClash/FlClash.AppImage
-Icon = ${HOME}/Pictures/icons/flclash.png
-StartupWMClass = com.follow.clash
-EOF
-```
-
-**创建开机自启**：直接复制上述快捷方式到启动启动文件夹即可：`cp ~/.local/share/applications/flclash.desktop /home/yy/.config/autostart`
-
 #### 自定义菜单
 
-参考YouTube教程：[How to add appimage to Linux menu](https://www.youtube.com/watch?v=gdYp2d_p8T0)，网页教程来自 [archLinux Desktop entries](https://wiki.archlinux.org/title/desktop_entries)，以创建 `clash` 的快捷方式为例：
+对于任意 `AppImage` 或绿色版解压软件，可参考 YouTube 教程 [How to add appimage to Linux menu](https://www.youtube.com/watch?v=gdYp2d_p8T0) 与 [ArchWiki Desktop entries](https://wiki.archlinux.org/title/desktop_entries) 手动创建菜单图标，以 `clash.desktop` 为例：
 
 ```sh
-cd ~/.local/share/applications/  # 该文件夹存储 .desktop 后缀的文件，该文件的格式如网站中所描述，下面是一个例子
+cd ~/.local/share/applications/  # 该文件夹存储 .desktop 后缀的文件
 vim clash.desktop
 ```
 
-```sh
+```ini
 [Desktop Entry]
 # 文件类型
 Type = Application
 # 文件名称，用于搜索
 Name = Clash
-# 文件的可执行文件绝对路径
-Exec = /home/wty/Programs/Clash/cfw --no-sandbox
-# 可选项，文件图标，从网上下载下来即可
-Icon = /home/wty/Pictures/icons/clash.png
+# 可执行文件绝对路径（请将 /home/username 替换为自己的家目录绝对路径）
+Exec = /home/username/Programs/Clash/cfw --no-sandbox
+# 可选项，应用图标路径
+Icon = /home/username/Pictures/icons/clash.png
 ```
 
 > 这里给出我的[Clash图标链接](/figures/My_Ubuntu.assets/clash_icon.png)
@@ -571,24 +792,27 @@ update-desktop-database ~/.local/share/applications
 
 ![自定义菜单效果图](/figures/My_Ubuntu.assets/自定义菜单效果图.png)
 
-### 星火商店
-星火商店是一款国产开源软件安装平台，可以非常方便地安装：QQ, 微信, 网易云, WPS, VSCode。
+### 常用桌面软件与星火商店
 
-2024.06.12 更新：后来才发现[星火应用商店](https://www.spark-app.store/)这个国产的好东西，我在 Ubuntu 22.04 和 Ubuntu 24.04 上都进行了测试，如下安装方法没有问题，首先到[gitee - 星火应用商店 Spark-Store](https://www.spark-app.store/download_latest)上下载最新的 `*_amd64.deb`：
+如今常用的核心办公/开发软件均已推出成熟的官方原生 Linux `.deb` 安装包，优先推荐直接前往官网下载并用 `sudo apt install ./*.deb` 原生安装（版本更新快，且不会污染系统底层依赖）：
+- **微信（官方原生 4.x）**：[微信 Linux 官网](https://linux.weixin.qq.com/) 下载 x86_64 `.deb` 包直接安装。
+- **QQ（官方原生版）**：[Linux QQ 官网](https://im.qq.com/linuxqq/) 下载 x86_64 `.deb` 包直接安装。
+- **VSCode**：[VSCode 官网](https://code.visualstudio.com/Download) 下载 `.deb` 包安装（切勿使用 Ubuntu 软件中心里的 Snap 版，否则中文输入法可能无法输入；安装官方 `.deb` 时会自动配置好微软 APT 软件源以便后续更新）。
+- **WPS Office**：[WPS Linux 官网](https://linux.wps.cn/) 下载 64 位 `.deb` 包安装。
+
+对于网易云音乐、百度网盘等其他国内软件，还可以安装国产开源软件平台 **[星火应用商店（Spark-Store）](https://www.spark-app.store/)** 辅助下载，到 [星火商店下载页](https://www.spark-app.store/download_latest) 下载最新的 `*_amd64.deb`（注意本地路径必须带上 `./` 前缀）：
 ```bash
-sudo apt install *_amd64.deb  # 可能出现报错
+sudo apt install ./*_amd64.deb
 ```
-如果上述命令出现报错，我们记录下缺的是什么包，例如我的是`dpkg-dev`，一般是其他包的版本过高导致的我们又需要`aptitude`对其他包进行降级：
+如果上述命令提示个别依赖版本冲突，可记录缺失的包名并用 `aptitude` 协调安装（注意：切勿在 Ubuntu 24.04 上随意降级 `libc6`、`dpkg` 等核心系统底层包）：
 ```bash
 sudo apt install aptitude
 sudo aptitude install [你缺的包]
-# 我们看返回的介绍信息, 一直按n回车, 直到出现downgrade并安装我们要装的包, 再按y回车即可
+# 查看返回的方案信息，若第一套方案未安装目标包则按 n 回车切换下一套方案，确认无误后按 y 回车
 ```
-安装完成缺失的包后，我们再用`sudo apt install *_amd64.deb`安装星火商店就能成功了！
+补齐依赖后，再次执行 `sudo apt install ./*_amd64.deb` 即可完成安装，随后在应用菜单打开 `spark-store` 搜索所需软件一键安装。
 
-安装完毕后：在菜单中打开 spark-store，搜索 QQ, WeChat, 网易云直接安装即可。
-
-{% spoiler "之前分别安装VSCode, QQ, WeChat, 网易云的详细过程" %}
+{% spoiler "之前分别安装VSCode, QQ, WeChat, 网易云的详细过程（归档参考，部分命令如 apt-key 已过时）" %}
 **VSCode**安装参考：[Ubuntu 20.04 正确安装支持中文输入的 VS Code](https://cyfeng.science/2021/05/20/vs-code-chinese-input/)，不要使用snap方法下载的VSCode，不然无法输入中文。
 
 ```sh
@@ -766,22 +990,22 @@ cd /usr/lib/x86_64-linux-gnu
 sudo ln -s libtiff.so.6 libtiff.so.5
 ```
 
-### 安装g++, miniforge
+### 安装g++, Miniforge3
 
-```sh
-sudo apt install g++  # gcc无需安装，系统自带
+```bash
+sudo apt install -y g++  # gcc 系统一般自带，也可一并安装 build-essential
 ```
 
-通过miniforge中base环境下的python作为系统默认python，从 [GitHub - miniforge](https://github.com/conda-forge/miniforge/releases) 上直接下载安装包，现在推荐安装 mambaforge，安装方法和功能与miniforge完全一样，只不过用mamba命令代替conda，并且有多线程下载，下载速度起飞！
+推荐使用 **Miniforge3** 管理 Python 环境（注：早期的 `Mambaforge` 已于 2024 年底合并回 `Miniforge3` 并正式退役；现在的 [GitHub - Miniforge Releases](https://github.com/conda-forge/miniforge/releases) 安装包已默认同时内置 `conda` 与多线程极速包管理器 `mamba`，且 `conda` 默认采用 `libmamba` 解析器，下载解析速度飞快）：
 
-```sh
-chmod 777 Mambaforge-23.1.0-1-Linux-x86_64.sh  # 赋予可执行权限
-./Mambaforge-23.1.0-1-Linux-x86_64.sh  # 开始安装，自行设定安装位置
-# 在安装选项最后选择是否默认打开，需要输入y回车
+```bash
+wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+chmod +x Miniforge3-Linux-x86_64.sh
+./Miniforge3-Linux-x86_64.sh  # 按提示设置安装目录（如 ~/Programs/miniforge3），最后一步初始化选 yes
 ```
-这样重启终端就能看到默认进入base环境了，如果安装最后忘记配置了，我们进入`mambaforge`安装文件夹下找到`mamba`，执行`mamba init`即可。
+重启终端即可看到默认进入 `base` 环境，直接可使用 `conda` 或 `mamba` 命令。若安装末尾漏选了自动初始化，进入安装目录下的 `bin` 执行 `~/Programs/miniforge3/bin/conda init zsh`（或 `bash`）即可。
 
-{% spoiler 配置称默认python（无需此操作了，因为默认就可以进入base环境下，也就是启动了python） %}
+{% spoiler 配置成默认python（新版初始化后默认进入 base 环境，通常无需手动追加 PATH） %}
 最后在 `~/.zshrc` 中配置为默认python：
 
 ```sh
@@ -790,19 +1014,23 @@ export PATH="$HOME/Programs/miniforge3/bin:$PATH"
 ```
 {% endspoiler %}
 
-安装完python后第一件事还是换源（现在不换源好像也挺快的😻）：[conda 清华源](https://mirrors.tuna.tsinghua.edu.cn/help/anaconda/)，[pip 清华源](https://mirrors.tuna.tsinghua.edu.cn/help/pypi/)。
+安装完 Python 后可按需配置国内镜像源（现在默认 conda-forge 源速度也很快😻）：[conda 清华源](https://mirrors.tuna.tsinghua.edu.cn/help/anaconda/)，[pip 清华源](https://mirrors.tuna.tsinghua.edu.cn/help/pypi/)。
 
 ### 安装Blog配置
 
-如果你有自己的博客，可以参考[我的Blog配置](https://github.com/wty-yy/Blog-SourceCode)中的安装nvm, nodejs, npm, cnpm, hexo的方法（并且换源，简单有效）
+如果你有自己的 Hexo 博客，可以参考[我的Blog配置](https://github.com/wty-yy/Blog-SourceCode)中安装 `nvm`、`nodejs`、`npm`、`hexo` 的方法（注：如今直接配置 `npm config set registry https://registry.npmmirror.com` 即可走国内镜像源，无需再额外安装 `cnpm`）。
 
-### 安装TensorFlow & Jupyter
+### 安装深度学习环境 & Jupyter
 
-由于没有显卡，直接使用pip安装TensorFlow，Jupyter notebook建议使用mamba安装。
+根据是否有 Nvidia 独显按需安装 PyTorch 或 TensorFlow，Jupyter Notebook 建议使用 `mamba` 安装：
 
-```sh
-pip install tensorflow
-mamba install jupyter notebook
+```bash
+# PyTorch（默认包含 CUDA 支持，具体版本可参考 https://pytorch.org/ ）
+pip install torch torchvision torchaudio
+# TensorFlow（有 Nvidia GPU 使用 tensorflow[and-cuda]，纯 CPU 使用 tensorflow）
+pip install "tensorflow[and-cuda]"
+# 安装 Jupyter Notebook
+mamba install -y jupyter notebook
 ```
 
 在Jupyter中使用Vim方法见：[怎么在Jupyter Notebook里使用vim？](https://www.zhihu.com/question/384989800)，安装主题见：[Jupyter notebook  主题颜色配置](https://wty-yy.space/posts/18857/#%E4%B8%BB%E9%A2%98%E9%A2%9C%E8%89%B2%E9%85%8D%E7%BD%AE)。
@@ -816,10 +1044,93 @@ matplotlib.matplotlib_fname()
 
 进入 `.../site-packages/matplotlib/mpl-data/fonts/ttf` 中，将刚刚下载的字体复制进来，然后重启内核即可显示中文字体。
 
+### AI Agent Skills配置与使用
+
+我将日常高频使用的 Linux 桌面/服务器运维、前端界面美化、Git 工作流以及中英学术论文润色沉淀成了开源技能仓库 **[GitHub - wty-yy/skills](https://github.com/wty-yy/skills)**（采用 `<类别>/<skill>/SKILL.md` 自动发现结构，欢迎 Star 或直接复用）。
+
+仓库自带交互式终端安装脚本 `install.sh`（Windows 下对应 `install.cmd`），支持将选定的 Skills 以及全局编程准则 [`AGENTS.md`](https://github.com/wty-yy/skills/blob/master/AGENTS.md)（基于 Andrej Karpathy 四条极简工程原则）以符号链接方式一键挂载到主流 AI Agent 工具：
+
+| AI 工具 | 默认 Skills 挂载目录 | 全局指令文件 |
+| --- | --- | --- |
+| **Claude Code** (`claude`) | `~/.claude/skills` | `~/.claude/CLAUDE.md` |
+| **Codex** (`codex`) | `~/.codex/skills` | `~/.codex/AGENTS.md` |
+| **OpenCode** (`opencode`) | `~/.config/opencode/skills` | `~/.config/opencode/AGENTS.md` |
+| **Antigravity** (`agy`) | `~/.gemini/config/skills` | `~/.gemini/config/AGENTS.md` |
+| **DSH** (`dsh`) | `~/.dsh/skills` | `~/.dsh/AGENTS.md` |
+
+#### 1. 安装、同步与卸载
+
+克隆并保留仓库在本地固定目录（挂载采用软链接，后续只需 `git pull` 即可实时同步最新改进）：
+```bash
+git clone https://github.com/wty-yy/skills.git ~/Coding/GitHub/skills
+cd ~/Coding/GitHub/skills
+
+# 交互式安装：先勾选目标 AI 工具，再按分类或单项勾选需要的 skills（方向键移动，空格勾选，回车生效）
+./install.sh -i
+
+# 指定工具安装（例如仅为 agy 或 claude 打开选择菜单，或为全部工具一键全量挂载并同步全局 AGENTS.md）
+./install.sh -i agy
+./install.sh -i all --yes --global-instructions
+
+# 交互式卸载本仓库已挂载的链接
+./install.sh -r
+```
+
+#### 2. 仓库内常用 Skills 推荐
+
+- **Linux 桌面与服务器工具（`Tools/`）**：
+  - [`doublecmd-setup`](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup)：一键将 Double Commander 设为默认文件管理器并接管 D-Bus `FileManager1`（详见下文[Double Commander默认文件管理器](./#double-commander默认文件管理器)）。
+  - [`linux-vnc-remote-control`](https://github.com/wty-yy/skills/tree/master/Tools/linux-vnc-remote-control)：为 Ubuntu/Debian 配置 SSH 与 X11 多屏桌面共享（TigerVNC + noVNC + 可选 ZeroTier 组网）。
+  - [`server-space-sniffer`](https://github.com/wty-yy/skills/tree/master/Tools/Linux/server-space-sniffer)：统计服务器 `/data` 各用户目录与 Docker 容器/共享镜像/日志/卷存储占用排名。
+  - [`build-vps`](https://github.com/wty-yy/skills/tree/master/Tools/build-vps) / [`sshd-ip-config`](https://github.com/wty-yy/skills/tree/master/Tools/sshd-ip-config)：自建 VPS 节点与 Clash Verge 订阅维护、独立来源 IP 白名单 SSH 服务。
+  - [`youtube-download`](https://github.com/wty-yy/skills/tree/master/Tools/Downloader/youtube-download) / [`cloud189-download`](https://github.com/wty-yy/skills/tree/master/Tools/Downloader/cloud189-download) / [`token-usage`](https://github.com/wty-yy/skills/tree/master/Tools/LLM/token-usage)：双语字幕视频下载、天翼云断点续传、多端 LLM Token 用量面板。
+- **代码工程与 UI 优化（`Coding/`）**：
+  - [`polish-ui`](https://github.com/wty-yy/skills/tree/master/Coding/polish-ui)：高信息密度 Web 控制台/仪表盘去 AI 味、消除套娃框、统一 4px 栅格与暗色层级。
+  - [`code-simplifier`](https://github.com/wty-yy/skills/tree/master/Coding/code-simplifier) / [`coding-project-standards`](https://github.com/wty-yy/skills/tree/master/Coding/coding-project-standards) / [`git-version-workflow`](https://github.com/wty-yy/skills/tree/master/Coding/git-version-workflow)：代码精简、实验仓库规范与版本提交流程。
+- **学术论文写作与去 AI 味（`Writing/`）**：
+  - [`write-paper`](https://github.com/wty-yy/skills/tree/master/Writing/write-paper) / [`no-ai-slop`](https://github.com/wty-yy/skills/tree/master/Writing/no-ai-slop)：中英学术手稿翻译润色、校准过满表述并剔除 26 类典型 AI 腔调。
+
+#### 3. 两种日常调用方式
+
+1. **已挂载 Skill 的本机直接自然语言触发**：
+   直接在 Claude Code / Codex / Antigravity 对话框中描述任务，Agent 会自动匹配并读取对应 `SKILL.md` 执行，例如：
+   - *「帮我安装并配置 Double Commander 为默认文件管理器」*
+   - *「统计一下这台服务器 `/data` 和 Docker 内部存储占用排行」*
+   - *「用 `polish-ui` 帮我优化这个控制台页面，消除套娃卡片和 AI 味」*
+   - *「用 `write-paper` 润色这段中文初稿并翻译为投稿级英文」*
+2. **新电脑免克隆整仓 / 分享给他人一键借用 Prompt**：
+   如果临时在别人电脑或新环境使用，无需事先安装整套仓库，直接把对应 Skill 的 GitHub 目录链接发给 AI Agent 即可自动拉取并按规范完成配置：
+   ```text
+   请获取 https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup 目录下的 SKILL.md 与 scripts/ 脚本，严格按照 SKILL.md 的流程帮我在这台 Linux 电脑上安装并配置 Double Commander 为默认文件管理器，完成后运行 --status 验证。
+   ```
+
 ## Ubuntu优化
 
+### Double Commander默认文件管理器
+
+Ubuntu 自带的 GNOME 文件管理器（Nautilus）在频繁跨目录整理文件时效率偏低，推荐使用开源双栏文件管理器 **Double Commander**（`doublecmd-gtk`）。但在 GNOME 桌面上如果只修改默认打开关联，浏览器、Zotero、VSCode 等软件点击「在文件夹中显示」时仍会通过 D-Bus `org.freedesktop.FileManager1` 同时弹出自带文件管理器，造成双窗口冲突。
+
+我已将完整的接管与优化脚本整理到上文介绍的 [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup) 中（若已按上文[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)挂载好技能，直接对 AI 说 *「帮我安装并配置 Double Commander 为默认文件管理器」* 即可全自动配好），配置后可实现：
+- **彻底接管目录打开与 D-Bus `FileManager1` 服务**：消除与 GNOME Nautilus 同时弹窗的问题（保留系统 `nautilus` 包不卸载，不破坏桌面图标扩展）。
+- **效率增强预设**：单实例运行并在已有窗口新建标签页（`-C -T`）、按 `F2` 重命名仅选中扩展名前的主文件名、完整文件名自适应列宽、默认显示隐藏文件（`Ctrl+.` 切换）、鼠标左键拖拽默认执行**移动（剪切）**且免二次确认弹窗（按住 `Ctrl` 拖拽为复制）。
+
+安装与一键应用命令如下：
+```bash
+# 1. 安装 GTK 版 Double Commander 与系统 PyGObject 依赖
+sudo apt update && sudo apt install -y doublecmd-gtk python3-gi xdg-utils desktop-file-utils
+
+# 2. 克隆配置仓库并一键应用配置（全部写入 ~/.local 与 ~/.config，无需 sudo）
+git clone --depth=1 https://github.com/wty-yy/skills.git /tmp/wty-skills
+/usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --apply --restart
+
+# 可选：检查生效状态或一键回滚恢复默认文件管理器
+# /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --status
+# /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --revert
+```
+> 注：浏览器「上传文件 / 另存为」选择框走的是系统 `xdg-desktop-portal` 的 `FileChooser` 接口，仍保持原生选择框；日常可在 Double Commander 中选中文件按 `Ctrl+Shift+C` 复制完整路径，切回选择框按 `Ctrl+L` 粘贴回车即可秒选。
+
 ### 开启休眠模式
-参考另一片博文 [Ubuntu 22.04 设置休眠选项](/posts/51985/)
+参考另一篇博文 [Ubuntu 22.04 设置休眠选项](/posts/51985/)
 
 ### Firefox浏览器双指缩放
 > Ubuntu24.04在wayland模式下默认就开启了多指操作功能了，非常方便。
@@ -848,7 +1159,7 @@ sudo gedit /etc/security/pam_env.conf
 
 登出用户，再登入即可看到修改后的效果。
 
-> 非常可惜，GNOME的终端中使用代码连字符（Ligature）的功能，参考 [How can I enable firacode ligature on gnome-terminal?](https://askubuntu.com/questions/1447271/how-can-i-enable-firacode-ligature-on-gnome-terminal)
+> 非常可惜，GNOME 自带的终端不支持代码连字符（Ligature）功能（参考 [How can I enable firacode ligature on gnome-terminal?](https://askubuntu.com/questions/1447271/how-can-i-enable-firacode-ligature-on-gnome-terminal)；如需完美支持连字符渲染，强烈推荐按上文[Kitty终端安装与配置](./#kitty终端安装与配置)换用 Kitty 终端）。
 
 ### 主题配置-背景写字
 
@@ -1006,7 +1317,5 @@ sudo apt install gnome-shell
 reboot  # 重启再输入命令看是否可以进入可视化界面
 ```
 
-如果你既有核显也有独显，一定要检查在BIOS中是否把独显打开，可以使用`system76-power`来切换`nvidia(独显), integrated(集显), hybrid(混合)`三种模式，参考[Graphics Switching (Ubuntu) ](https://support.system76.com/articles/graphics-switch-ubuntu/)。
-
-### Ubuntu内核切换
+如果你既有核显也有独显，一定要检查在BIOS中是否把独显打开，华硕笔记本推荐使用上文介绍的 [`supergfxctl`](./#asus笔记本电脑集显与独显切换)，其他机型可以使用 `system76-power` 来切换 `nvidia(独显), integrated(集显), hybrid(混合)` 三种模式，参考 [Graphics Switching (Ubuntu)](https://support.system76.com/articles/graphics-switch-ubuntu/)。
 
