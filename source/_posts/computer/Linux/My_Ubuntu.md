@@ -20,7 +20,8 @@ tags:
 > UPDATE: 2026.2.7.更新[Clash安装](./#clash安装-快捷方式-自动启动)为FlClash
 > UPDATE: 2026.3.4.更新[ASUS笔记本电脑集显与独显切换](./#asus笔记本电脑集显与独显切换)
 > UPDATE: 2026.11.29.更新[中文输入法](./#安装中文输入法)（雾凇拼音+万象语法大模型）、[Clash Verge Rev](./#clash安装-快捷方式-自动启动)、原生微信/QQ直装、Miniforge3、Extension Manager，并新增[Double Commander默认文件管理器](./#double-commander默认文件管理器)
-> UPDATE: 2026.11.30.加入[Kitty终端安装与配置](./#kitty终端安装与配置)与[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)
+> UPDATE: 2026.11.30.加入[Kitty终端安装与配置](./#kitty终端安装与配置)、[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)与[mpv + Celluloid视频播放器](./#mpv与celluloid视频播放器)
+> UPDATE: 2026.12.3.更新[Double Commander默认文件管理器](./#double-commander默认文件管理器)为 Qt5 版（doublecmd-qt 1.2.11）+ adwaita-dark 暗色主题
 
 # My Ubuntu
 
@@ -42,7 +43,7 @@ tags:
 2. 主题自定义（安装 `gnome-tweaks` 和 `gnome-shell-extension-manager` 直接在桌面管理插件与主题）
 3. 配置终端（安装vim, git，配置 `ed25519` SSH密钥或 `gh` 登录，zsh, oh-my-zsh，克隆我的 [dotfiles](https://github.com/wty-yy/dotfiles) 执行 `./setup.sh`，并安装配置 GPU 加速终端 [Kitty](./#kitty终端安装与配置)）
 4. 可视化Clash代理（推荐使用 `.deb` 原生版 `Clash Verge Rev`，或 `FlClash`）
-5. 安装常用桌面软件（微信、QQ、VSCode、WPS 现均有官方原生 `.deb` 安装包，也可配合星火商店安装其他国产软件）
+5. 安装常用桌面软件（微信、QQ、VSCode、WPS 现均有官方原生 `.deb` 安装包，视频播放器推荐 [mpv + Celluloid](./#mpv与celluloid视频播放器)，也可配合星火商店安装其他国产软件）
 6. 安装LaTeX（LaTeX速度是Windows上的数倍，编译多长的文件都是一秒不到）
 7. 安装g++, Miniforge3（Mambaforge 已正式合并回 Miniforge3，内置 `conda` 与 `mamba`）
 8. 安装Blog配置（安装nvm，nodejs，npm，hexo）
@@ -1108,26 +1109,79 @@ cd ~/Coding/GitHub/skills
 
 ### Double Commander默认文件管理器
 
-Ubuntu 自带的 GNOME 文件管理器（Nautilus）在频繁跨目录整理文件时效率偏低，推荐使用开源双栏文件管理器 **Double Commander**（`doublecmd-gtk`）。但在 GNOME 桌面上如果只修改默认打开关联，浏览器、Zotero、VSCode 等软件点击「在文件夹中显示」时仍会通过 D-Bus `org.freedesktop.FileManager1` 同时弹出自带文件管理器，造成双窗口冲突。
+Ubuntu 自带的 GNOME 文件管理器（Nautilus）在频繁跨目录整理文件时效率偏低，推荐使用开源双栏文件管理器 **Double Commander**。但在 Ubuntu 24.04 GNOME 桌面上有三个常见坑需要一并解决：
+1. **推荐安装 Qt5 版（`doublecmd-qt`）而非 GTK2 版（`doublecmd-gtk`）**：`doublecmd-gtk` 基于老旧的 GTK 2，在 X11 下从视频播放器切回或切关标签页时容易触发经典的 `BadDrawable`（`X_GetGeometry`）窗口句柄竞态无弹窗闪退；改为上游官方 OBS 仓库的 **`doublecmd-qt 1.2.11`（Qt5）** 即可彻底避开该闪退（与 GTK 版共用 `~/.config/doublecmd` 配置，并原生支持 `fcitx5` 中文输入）。
+2. **Qt5 暗色主题与系统接管**：Ubuntu GNOME 设为暗色模式后，Qt5 默认的 `fusion` 样式仍会显示刺眼的纯白背景，需要安装 `adwaita-qt` 并为 Double Commander 单独注入 `QT_STYLE_OVERRIDE=adwaita-dark`；同时若只改默认打开关联，浏览器、Zotero、VSCode 点击「在文件夹中显示」时仍会通过 D-Bus `org.freedesktop.FileManager1` 同时弹出自带 Nautilus 导致双窗口冲突。
+3. **修复 Qt5 版中文输入法重命名误触 `F1` 弹帮助网页（及其他 `F` 键冲突）**：Lazarus Qt5/Qt6 后端处理 Fcitx5 上屏事件时存在上游 Bug（[doublecmd#2768](https://github.com/doublecmd/doublecmd/issues/2768)、[lazarus#42591](https://gitlab.com/freepascal.org/lazarus/lazarus/-/issues/42591)），会把上屏字符编码当成虚拟键码派发 `KeyDown`（例如输入含“数” `U+6570`、“买” `U+4E70` 或经输入法上屏 `p` 时，低字节 `0x70` 正好碰撞 `F1`，按空格就会弹出 `https://doublecmd.github.io/doc/zh/index.html`）。只需在 `~/.config/doublecmd/shortcuts.scf` 中移除 `F1`（`cm_HelpIndex`）并将 `F2`～`F9` 限定为 `<Control>Files Panel</Control>` 作用域，即可在保留浏览面板全部 `F2`～`F9` 功能的同时，彻底屏蔽重命名/搜索输入框内的误触发。
 
-我已将完整的接管与优化脚本整理到上文介绍的 [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup) 中（若已按上文[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)挂载好技能，直接对 AI 说 *「帮我安装并配置 Double Commander 为默认文件管理器」* 即可全自动配好），配置后可实现：
+我已将完整的接管与效率预设脚本整理到上文介绍的 [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup) 中（若已按上文[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)挂载好技能，直接对 AI 说 *「帮我安装并配置 Double Commander 为默认文件管理器」* 即可全自动配好），配置后可实现：
+- **Qt5 稳定内核 + GNOME 暗色外观**：通过 `~/.local/bin/doublecmd` 启动包装脚本仅对 Double Commander 启用 `adwaita-dark`（深灰暗色窗口 `#353535` / 文件面板 `#2d2d2d` + 亮字 `#eeeeec`，不影响其他 Qt5 应用）。
 - **彻底接管目录打开与 D-Bus `FileManager1` 服务**：消除与 GNOME Nautilus 同时弹窗的问题（保留系统 `nautilus` 包不卸载，不破坏桌面图标扩展）。
 - **效率增强预设**：单实例运行并在已有窗口新建标签页（`-C -T`）、按 `F2` 重命名仅选中扩展名前的主文件名、完整文件名自适应列宽、默认显示隐藏文件（`Ctrl+.` 切换）、鼠标左键拖拽默认执行**移动（剪切）**且免二次确认弹窗（按住 `Ctrl` 拖拽为复制）。
 
-安装与一键应用命令如下：
+Ubuntu 24.04（`amd64`）安装与一键应用命令如下：
 ```bash
-# 1. 安装 GTK 版 Double Commander 与系统 PyGObject 依赖
-sudo apt update && sudo apt install -y doublecmd-gtk python3-gi xdg-utils desktop-file-utils
+# 1. 安装基础依赖与 Qt5 暗色样式包 adwaita-qt（保留系统 nautilus 勿卸载）
+sudo apt update
+sudo apt install -y adwaita-qt python3-gi xdg-utils desktop-file-utils
 
-# 2. 克隆配置仓库并一键应用配置（全部写入 ~/.local 与 ~/.config，无需 sudo）
+# 2. 从官方 OBS 仓库下载最新 Double Commander 1.2.11 Qt5 版及配套 libqt5pas1 并系统级安装
+#    （若之前装过 doublecmd-gtk，apt 会自动替换移除；其他发行版/最新版本见 https://download.opensuse.org/repositories/home:/Alexx2000/）
+BASE_URL="https://download.opensuse.org/repositories/home:/Alexx2000/xUbuntu_24.04/amd64"
+curl -fL --retry 3 -o /tmp/libqt5pas1_4.2_amd64.deb "$BASE_URL/libqt5pas1_4.2_amd64.deb"
+curl -fL --retry 3 -o /tmp/doublecmd-qt_1.2.11-0_amd64.deb "$BASE_URL/doublecmd-qt_1.2.11-0_amd64.deb"
+sudo apt install -y /tmp/libqt5pas1_4.2_amd64.deb /tmp/doublecmd-qt_1.2.11-0_amd64.deb
+rm -f /tmp/libqt5pas1_4.2_amd64.deb /tmp/doublecmd-qt_1.2.11-0_amd64.deb
+
+# 3. 创建用户级启动包装脚本（置于 ~/.local/bin 优先于 /usr/bin），仅为 Double Commander 开启 adwaita-dark 暗色主题
+mkdir -p ~/.local/bin
+cat << 'EOF' > ~/.local/bin/doublecmd
+#!/bin/sh
+export QT_STYLE_OVERRIDE="${QT_STYLE_OVERRIDE:-adwaita-dark}"
+exec /usr/bin/doublecmd "$@"
+EOF
+chmod +x ~/.local/bin/doublecmd
+
+# 4. 克隆配置仓库并一键应用（确保 ~/.local/bin 在 PATH 前列，脚本会自动将桌面图标、目录关联与 D-Bus 全部指向该暗色包装脚本）
 git clone --depth=1 https://github.com/wty-yy/skills.git /tmp/wty-skills
 /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --apply --restart
 
-# 可选：检查生效状态或一键回滚恢复默认文件管理器
+# 可选：检查全部 15 项配置状态或一键回滚恢复默认文件管理器
 # /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --status
 # /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --revert
 ```
-> 注：浏览器「上传文件 / 另存为」选择框走的是系统 `xdg-desktop-portal` 的 `FileChooser` 接口，仍保持原生选择框；日常可在 Double Commander 中选中文件按 `Ctrl+Shift+C` 复制完整路径，切回选择框按 `Ctrl+L` 粘贴回车即可秒选。
+
+**修复 Qt5 版中文重命名按空格弹帮助网页（移除 `F1` 并为 `F2`～`F9` 限定 `Files Panel` 作用域）**：
+```bash
+# 先退出运行中的 Double Commander（避免退出时内存配置覆盖磁盘），再备份并修补 shortcuts.scf
+pkill -TERM -u "$USER" -x doublecmd 2>/dev/null || true
+sleep 1
+cp -a ~/.config/doublecmd/shortcuts.scf ~/.config/doublecmd/shortcuts.scf.bak
+
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+p = Path.home() / ".config/doublecmd/shortcuts.scf"
+tree = ET.parse(p)
+for form in tree.getroot().findall(".//Form"):
+    if form.get("Name") != "Main":
+        continue
+    for hk in list(form.findall("Hotkey")):
+        sc, cmd = hk.findtext("Shortcut", ""), hk.findtext("Command", "")
+        if sc == "F1" and cmd == "cm_HelpIndex":
+            form.remove(hk)
+        elif sc in {f"F{i}" for i in range(2, 10)}:
+            if "Files Panel" not in {c.text for c in hk.findall("Control")}:
+                ET.SubElement(hk, "Control").text = "Files Panel"
+ET.indent(tree, space="  ")
+tree.write(p, encoding="UTF-8", xml_declaration=True)
+PY
+
+# 重新启动 Double Commander 生效
+setsid -f ~/.local/bin/doublecmd </dev/null >/dev/null 2>&1
+```
+> 注：如果不想手动下载 OBS `.deb` 包，也可直接使用系统默认源 `sudo apt install -y doublecmd-qt adwaita-qt`（版本号略旧，但同样为 Qt5 版）；另外浏览器「上传文件 / 另存为」选择框走的是系统 `xdg-desktop-portal` 的 `FileChooser` 接口，仍保持原生选择框，日常可在 Double Commander 中选中文件按 `Ctrl+Shift+C` 复制完整路径，切回选择框按 `Ctrl+L` 粘贴回车即可秒选。
 
 ### 开启休眠模式
 参考另一篇博文 [Ubuntu 22.04 设置休眠选项](/posts/51985/)
@@ -1286,6 +1340,117 @@ PrintScreen  # 使用自带截图工具进行截图
 ```
 
 ## Ubuntu常用工具
+
+### mpv与Celluloid视频播放器
+
+相比 Ubuntu 自带播放器或传统 VLC，推荐采用 **`mpv` + `Celluloid`** 组合：`mpv` 是轻量高性能开源播放内核，原生支持 GPU 硬件解码、高质量 4K 缩放、毫秒级时间轴显示与逐帧步进（非常便于日常观影以及机器人/实验录像的逐帧排查与时间对齐）；`Celluloid` 是与 GNOME 桌面融为一体的 GTK 图形前端，可直接加载 `~/.config/mpv/` 下的全套配置文件与快捷键。
+
+#### 1. 安装 `mpv` 与 `Celluloid`
+
+```bash
+sudo apt update && sudo apt install -y mpv celluloid
+```
+
+#### 2. 写入 `mpv.conf` 与 `input.conf` 配置
+
+先创建配置与截图目录，再写入本机在用的核心渲染配置 `~/.config/mpv/mpv.conf`（非 NVIDIA 显卡无需修改，`hwdec=nvdec,nvdec-copy,auto-safe` 会自动回退到系统可用的硬件/软件解码）：
+
+```bash
+mkdir -p ~/.config/mpv ~/Pictures/mpv_screenshots
+
+cat << 'EOF' > ~/.config/mpv/mpv.conf
+# === Video Output & NVIDIA Hardware Decoding (RTX 4080 / Ubuntu X11) ===
+vo=gpu
+gpu-api=opengl
+hwdec=nvdec,nvdec-copy,auto-safe
+profile=high-quality
+
+# Crisp 4K downscaling & upscaling
+scale=ewa_lanczossharp
+dscale=mitchell
+cscale=spline36
+correct-downscaling=yes
+linear-downscaling=yes
+sigmoid-upscaling=yes
+deband=no
+
+# Smooth playback
+video-sync=audio
+
+# === Window & Playback Behavior ===
+# Fit 4K / vertical clips cleanly within 85% of the monitor
+autofit-larger=85%x85%
+# Pause on last frame instead of closing immediately
+keep-open=yes
+# Always start from 00:00 when reopening clips
+save-position-on-quit=no
+# Frame-accurate seeking
+hr-seek=yes
+hr-seek-framedrop=no
+
+# === OSD (with millisecond timestamps for data alignment) ===
+osd-fractions=yes
+osd-font-size=32
+osd-bar-h=1.8
+osd-duration=1500
+
+# === Screenshots ===
+screenshot-format=png
+screenshot-directory=~/Pictures/mpv_screenshots
+EOF
+```
+
+再写入快捷键配置文件 `~/.config/mpv/input.conf`：
+
+```bash
+cat << 'EOF' > ~/.config/mpv/input.conf
+# === Frame Stepping ===
+. frame-step
+, frame-back-step
+
+# === Fine Seeking ===
+RIGHT       seek  2 exact
+LEFT        seek -2 exact
+Shift+RIGHT seek  0.5 exact
+Shift+LEFT  seek -0.5 exact
+UP          seek  10
+DOWN        seek -10
+
+# === Playback Speed ===
+[  multiply speed 0.8
+]  multiply speed 1.25
+BS set speed 1.0
+
+# === 4K Detail Zoom & Reset ===
+Alt+= add video-zoom  0.15
+Alt+- add video-zoom -0.15
+Alt+0 set video-zoom 0; set video-pan-x 0; set video-pan-y 0
+
+# === Toggle Realtime Stats (codec / hwdec / FPS) ===
+i script-binding stats/display-stats-toggle
+EOF
+```
+
+#### 3. 关联 `Celluloid` 并设为默认视频播放器
+
+`Celluloid` 默认不会自动读取 `~/.config/mpv/` 下的配置文件，执行以下 `gsettings` 命令即可一键启用暗色主题并加载上述 `mpv.conf` 与 `input.conf`（也可在 Celluloid 菜单 `Preferences -> Config Files` 中手动勾选）：
+
+```bash
+# 启用暗色主题并让 Celluloid 加载 mpv.conf 与 input.conf
+gsettings set io.github.celluloid-player.Celluloid dark-theme-enable true
+gsettings set io.github.celluloid-player.Celluloid mpv-config-enable true
+gsettings set io.github.celluloid-player.Celluloid mpv-config-file "file://${HOME}/.config/mpv/mpv.conf"
+gsettings set io.github.celluloid-player.Celluloid mpv-input-config-enable true
+gsettings set io.github.celluloid-player.Celluloid mpv-input-config-file "file://${HOME}/.config/mpv/input.conf"
+
+# 将常见视频格式默认关联到 Celluloid（也可在系统 Settings -> Apps -> Default Apps -> Video 中修改）
+xdg-mime default io.github.celluloid_player.Celluloid.desktop \
+    video/mp4 video/x-matroska video/webm video/quicktime video/x-msvideo video/mpeg
+```
+
+**常用快捷键速查**：
+- **逐帧与精准跳转**：`.` / `,` 向前/向后单帧步进；`→` / `←` 精准跳转 ±2 秒；`Shift + →/←` 精准跳转 ±0.5 秒；`↑` / `↓` 跳转 ±10 秒。
+- **倍速与画面细节**：`[` / `]` 0.8× / 1.25× 调速，`Backspace` 恢复原速；`Alt + =/-` 放大/缩小画面细节，`Alt + 0` 复位；`s` 截 PNG 原始画质图到 `~/Pictures/mpv_screenshots`；`i` 开关实时编解码/硬解/FPS 统计面板。
 
 ### drawing
 

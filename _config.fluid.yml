@@ -318,6 +318,15 @@ web_analytics:  # 网页访问统计
     # If ture, ignore localhost & 127.0.0.1
     ignore_local: false
 
+  # Umami 统计（支持 Umami Cloud 免费版或自建实例，由 scripts/site-analytics.js 注入）
+  # 注册后将 enable 设为 true 并填入 website_id；若填入 share_url，页脚会自动显示「访问统计详情」公开入口
+  umami:
+    enable: true
+    src: https://cloud.umami.is/script.js
+    website_id: 5067d511-aff8-431a-9490-1832615d5000
+    domains: wty-yy.top,www.wty-yy.top,wty-yy.github.io
+    share_url: https://cloud.umami.is/share/0bfYbtyDX4FH3sYt
+
 # 对页面中的图片和评论插件进行懒加载处理，可见范围外的元素不会提前加载
 # Lazy loading of images and comment plugin on the page
 lazyload:
@@ -469,10 +478,13 @@ footer:
   '
   # 分享知识的快乐是无穷滴~
 
+  # 在页脚展示全站文章总数与总字数（由 scripts/site-analytics.js 注入）
+  site_summary: true
+
   # 展示网站的 PV、UV 统计数
   # Display website PV and UV statistics
   statistics:
-    enable: false
+    enable: true
 
     # 统计数据来源，使用 leancloud 需要设置 `web_analytics: leancloud` 中的参数；使用 busuanzi 不需要额外设置，但是有时不稳定，另外本地运行时 busuanzi 显示统计数据很大属于正常现象，部署后会正常
     # Data source. If use leancloud, you need to set the parameter in `web_analytics: leancloud`
@@ -620,7 +632,7 @@ post:
     # 浏览量计数
     # Number of visits
     views:
-      enable: false
+      enable: true
       # 统计数据来源
       # Data Source
       # Options: busuanzi | leancloud
@@ -1132,6 +1144,9 @@ static_prefix:
   katex: https://lib.baomitu.com/KaTeX/0.15.2/
 
   busuanzi: https://busuanzi.ibruce.info/busuanzi/2.3/
+
+  # 使用更稳定的 Vercount 替代不蒜子前端脚本（注释此项则回退原版不蒜子）
+  vercount: https://cn.vercount.one/js
 
   clipboard: https://lib.baomitu.com/clipboard.js/2.0.10/
 
