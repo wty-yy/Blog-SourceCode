@@ -238,6 +238,7 @@ font:
 # 指定自定义 .js 文件路径，支持列表；路径是相对 source 目录，如 /js/custom.js 对应存放目录 source/js/custom.js
 # Specify the path of your custom js file, support list. The path is relative to the source directory, such as `/js/custom.js` corresponding to the directory `source/js/custom.js`
 custom_js:
+  - /js/spoiler.js # 折叠块平滑展开交互（放在外部 CDN 脚本之前，避免外部资源慢时阻塞初始化）
   - //fastly.jsdelivr.net/gh/bynotes/texiao/source/js/caidai.js # 动态彩带
     #- //fastly.jsdelivr.net/gh/bynotes/texiao/source/js/timeDate.js # 运行时间
 
@@ -246,6 +247,7 @@ custom_js:
 custom_css:
   # - https://lib.baomitu.com/font-awesome/6.1.2/css/all.min.css # Font Awesome
   - /css/fold_code  # 代码折叠渲染
+  - /css/spoiler.css # 折叠块样式美化
   - //at.alicdn.com/t/font_3429772_kq6ntj4nzdo.css  # 下箭头jiantouxia图标
   #- /css/diy/gundongtiao.css
   - //fastly.jsdelivr.net/gh/bynotes/texiao/source/css/toubudaziji.css # 头部打字机颜色效果渐变
@@ -255,7 +257,8 @@ custom_css:
 
 # 自定义 <head> 节点中的 HTML 内容
 # Customize <head> HTML content
-custom_head: ''
+# 修复 Fluid 1.9.9 toc.styl 对 .toc-list-item 设置 -webkit-line-clamp/overflow:hidden 导致嵌套子目录被裁切与多行折行问题，恢复经典的单行省略号目录样式；同时防止 Markdown 表格短中文表头/链接列被挤成竖排
+custom_head: '<style>#toc-body .toc-list-item{display:block;overflow:visible;-webkit-line-clamp:unset;-webkit-box-orient:initial;}#toc-body .tocbot-link{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}#toc-body .tocbot-is-collapsed{overflow:hidden;}.markdown-body table th,.markdown-body table td>a{word-break:keep-all;}</style>'
 
 # 自定义底部 HTML 内容（位于 footer 上方），注意不要和 `post: custom` 配置冲突
 # Customize the HTML content at the bottom (located above the footer), be careful not to conflict with `post: custom`
@@ -318,14 +321,21 @@ web_analytics:  # 网页访问统计
     # If ture, ignore localhost & 127.0.0.1
     ignore_local: false
 
-  # Umami 统计（支持 Umami Cloud 免费版或自建实例，由 scripts/site-analytics.js 注入）
-  # 注册后将 enable 设为 true 并填入 website_id；若填入 share_url，页脚会自动显示「访问统计详情」公开入口
+  # Umami 统计（支持 Umami Cloud 免费版或自建实例；web_analytics.enable: false 时由 scripts/site-analytics.js 注入，避免误启旧版 baidu 或默认 openkounter）
+  # Fluid 1.9.9 内置 web_analytics.umami 仅在 web_analytics.enable: true 时生效；若开启请先清空不需要的统计项，scripts/site-analytics.js 会自动避让避免重复注入
+  # 若填入 share_url，页脚会自动显示「访问统计详情」公开入口
   umami:
     enable: true
     src: https://cloud.umami.is/script.js
     website_id: 5067d511-aff8-431a-9490-1832615d5000
     domains: wty-yy.top,www.wty-yy.top,wty-yy.github.io
     share_url: https://cloud.umami.is/share/0bfYbtyDX4FH3sYt
+
+# Canonical 用于向 Google 搜索指定规范网址，开启前确保 hexo _config.yml 中配置 `url: http://yourdomain.com`
+# Canonical, to specify a canonical URL for Google Search, need to set up `url: http://yourdomain.com` in hexo _config.yml
+# See: https://support.google.com/webmasters/answer/139066
+canonical:
+  enable: false
 
 # 对页面中的图片和评论插件进行懒加载处理，可见范围外的元素不会提前加载
 # Lazy loading of images and comment plugin on the page
@@ -346,7 +356,7 @@ lazyload:
 
 # 图标库，包含了大量社交类图标，主题依赖的不包含在内，因此可自行修改，详见 https://hexo.fluid-dev.com/docs/icon/
 # Icon library, which includes many social icons, does not include those theme dependent, so your can modify link by yourself. See: https://hexo.fluid-dev.com/docs/en/icon/
-iconfont: //at.alicdn.com/t/font_1736178_lbnruvf0jn.css
+iconfont: //at.alicdn.com/t/c/font_1736178_k526ubmyhba.css
 
 
 #---------------------------
@@ -421,6 +431,10 @@ search:
 # 首屏图片的相关配置
 # Config of the big image on the first screen
 banner:
+  # 是否开启所有页面的随机头图，仅在页面对应 banner_img 为空时生效，将图片放在 source/img/random/ 目录下
+  # Enable random banner for all pages, only works when banner_img is empty, put images in the directory `source/img/random/`
+  random_img: false
+
   # 视差滚动，图片与板块会随着屏幕滚动产生视差效果
   # Scrolling parallax
   parallax: true
@@ -486,9 +500,9 @@ footer:
   statistics:
     enable: true
 
-    # 统计数据来源，使用 leancloud 需要设置 `web_analytics: leancloud` 中的参数；使用 busuanzi 不需要额外设置，但是有时不稳定，另外本地运行时 busuanzi 显示统计数据很大属于正常现象，部署后会正常
-    # Data source. If use leancloud, you need to set the parameter in `web_analytics: leancloud`
-    # Options: busuanzi | leancloud
+    # 统计数据来源，使用 leancloud, umami, openkounter 需要设置 `web_analytics` 中对应的参数；使用 busuanzi 不需要额外设置，但是有时不稳定，另外本地运行时 busuanzi 显示统计数据很大属于正常现象，部署后会正常
+    # Data source. If use leancloud, umami, openkounter, you need to set the parameter in `web_analytics`
+    # Options: busuanzi | leancloud | umami | openkounter
     source: "busuanzi"
 
   # 国内大陆服务器的备案信息
@@ -635,7 +649,7 @@ post:
       enable: true
       # 统计数据来源
       # Data Source
-      # Options: busuanzi | leancloud
+      # Options: busuanzi | leancloud | umami | openkounter
       source: "busuanzi"
 
   # 在文章开头显示文章更新时间，该时间默认是 md 文件更新时间，可通过 front-matter 中 `updated` 手动指定（和 date 一样格式）
@@ -685,6 +699,9 @@ post:
   # Table of contents (TOC) in the sidebar
   toc:
     enable: true
+    # 进入文章时是否默认展开全部目录（false 为经典按阅读位置自动展开对应层级）
+    # Expand all TOC items on enter
+    expand_all: false
 
     # 置于板块的左侧或右侧
     # place in the board
@@ -704,7 +721,8 @@ post:
     enable: true
 
     # CreativeCommons license
-    # Options: BY | BY-SA | BY-ND | BY-NC | BY-NC-SA | BY-NC-ND
+    # See: https://creativecommons.org/share-your-work/cclicenses/
+    # Options: BY | BY-SA | BY-ND | BY-NC | BY-NC-SA | BY-NC-ND | ZERO
     license: 'BY'
 
     # 显示作者

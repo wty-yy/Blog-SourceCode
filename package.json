@@ -37,11 +37,11 @@
     "hexo-server": "^2.0.0",
     "hexo-sliding-spoiler": "^1.2.1",
     "hexo-tag-dplayer": "^0.3.3",
-    "hexo-theme-fluid": "^1.9.0",
+    "hexo-theme-fluid": "^1.9.9",
     "hexo-util": "^3.0.1",
     "moment": "^2.29.4",
     "nunjucks": "^3.2.3",
-    "utils-merge": "^1.0.1",
-    "punycode": "^2.3.1"
+    "punycode": "^2.3.1",
+    "utils-merge": "^1.0.1"
   }
 }

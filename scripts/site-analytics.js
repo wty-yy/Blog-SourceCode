@@ -65,8 +65,16 @@ hexo.extend.filter.register('theme_inject', function(injects) {
   const footerCfg = themeCfg.footer || {};
   const umamiCfg = (themeCfg.web_analytics && themeCfg.web_analytics.umami) || {};
 
-  // 1. Inject Umami tracker script into <head> when enabled and website_id is set
-  if (umamiCfg.enable && umamiCfg.website_id) {
+  // 1. Inject Umami tracker script into <head> when enabled and website_id is set.
+  //    Skip if Fluid >=1.9.8 native web_analytics.umami is already active via web_analytics.enable
+  //    to guarantee zero duplicate Umami scripts.
+  const nativeUmamiActive = Boolean(
+    themeCfg.web_analytics &&
+    themeCfg.web_analytics.enable &&
+    umamiCfg.src &&
+    umamiCfg.website_id
+  );
+  if (umamiCfg.enable && umamiCfg.website_id && !nativeUmamiActive) {
     const src = umamiCfg.src || 'https://cloud.umami.is/script.js';
     const domainsAttr = umamiCfg.domains ? ` data-domains="${umamiCfg.domains}"` : '';
     const snippet = `<!-- Umami Analytics -->\n<script defer src="${src}" data-website-id="${umamiCfg.website_id}"${domainsAttr}></script>`;
