@@ -15,6 +15,7 @@ index\_img:
 banner\_img:
 ---
 
+> UPDATE: 2026.12.9.将 Ubuntu X11 下 RustDesk 中文输入槽位耗尽与丢字补丁（`libxdo.so.4` 轻量代理库）纳入默认部署流程，并同步更新一键安装脚本与手机端输入缓冲提示
 > UPDATE: 2026.12.8.完成 `ZeroTier + RustDesk` 办公向远程投屏教程与手机端实测避坑总结，并附带 `dotfiles` 一键配置 `TigerVNC + noVNC` 备选说明
 
 # Ubuntu下搭建稳定免费的远程投屏
@@ -23,7 +24,9 @@ banner\_img:
 
 本文记录一套**完全免费、开源、无需公网中继服务器**的远程投屏方案：**`ZeroTier` 虚拟局域网 + `RustDesk` IP 直连**。本方案在 **Ubuntu 24.04 LTS (X11) + RTX 4080 + 三块 2K 显示器** 环境下实测，手机端与电脑端均可走硬件视频编码（`H.265` / `AV1`），直连延迟约 `13ms`，同时具备多屏一键切换、双向剪贴板和文件传输能力，非常贴合日常远程办公需求
 
-![手机端 RustDesk 通过 ZeroTier 直连 Ubuntu 实测效果](/figures/Linux/remote_control/rustdesk_android_streaming.jpg)
+| ![手机端 RustDesk 通过 ZeroTier 直连 Ubuntu 实测效果](/figures/Linux/remote_control/rustdesk_android_streaming.jpg) | ![桌面端 RustDesk（Ubuntu，Windows 类似）直连效果](/figures/Linux/remote_control/rustdesk_desktop_streaming.png) |
+| :---: | :---: |
+| 手机端（Android）ZeroTier 直连实测效果 | 桌面端（Ubuntu，Windows 类似）直连与顶栏多屏切换效果 |
 
 ## 方案选型与对比
 
@@ -206,7 +209,614 @@ sudo systemctl enable --now rustdesk
 ```
 {% endspoiler %}
 
-#### 步骤 4：防火墙放行与端口验证
+#### 步骤 4：安装中文输入防丢字补丁（`libxdo.so.4` 代理库，X11 必装）
+
+在 **Ubuntu 24.04 (X11)** 环境下，原生 RustDesk 长时间远程输入中文后会复现与 VNC 同源的经典 X11 输入法故障（连续打一段汉字后随机丢字，或输入几十个不同汉字后突然彻底打不出更多中文）。对照 `xmodmap` 与 RustDesk 源码，该问题由两个叠加 Bug 导致：
+
+1. **X11 空闲 keycode 槽位耗尽（`tfc` 与 `libxdo` 冲突）**：Ubuntu 24.04 X11 通常仅有约 **20 个空闲 keycode**；RustDesk 服务端输入**单个汉字**走 `tfc`，会逐个占满这批空槽且直到断开连接才释放；输入**中文词组/多字上屏**走系统 `libxdo.so.3`（`xdo_enter_text_window`），一旦空槽被占满，原版 `libxdo.so.3` 找不到可用槽位便会丢弃后续中文，甚至误覆盖 `NoSymbol Meta_L/Super_L` 等键位
+2. **异步截断与丢字（RustDesk `#17354`）**：系统原版 `libxdo.so.3` 在发送 `KeyPress` 后仅 **3ms** 就把临时 keycode 清回 `NoSymbol`（甚至早于 `KeyRelease`），Chrome / VSCode / Electron / GTK / `fcitx5` 来不及读取 keysym 就会随机丢字
+
+**零侵入修复原理（为什么命名为 `libxdo.so.4`）**：
+
+RustDesk 内部 `libxdo-sys-stub` 在 Linux 上按 **`libxdo.so.4 → libxdo.so.3 → libxdo.so`** 的顺序动态加载，而 Ubuntu 24.04 系统自带的只有 `libxdo.so.3`。因此我们可以编译一个轻量 C 代理库安装到 `/usr/local/lib/libxdo.so.4`（免重新编译 RustDesk）：
+
+- **零侵入、不被系统更新覆盖**：仅 RustDesk 会优先加载 `/usr/local/lib/libxdo.so.4`，系统原版 `/usr/lib/x86_64-linux-gnu/libxdo.so.3` 一字未改，不影响其他软件，后续 `apt upgrade` 也不会覆盖
+- **按需接管中文路径**：鼠标、普通英文和快捷键 100% 原样透传给系统 `libxdo.so.3`；仅在输入中文 / 非 ASCII 字符（同时覆盖 `xdo_enter_text_window` 与 `Uxxxx` 路径）时接管，采用 **4 个高编号临时 keycode 环形轮转**，空槽被 `tfc` 占满时自动安全回收 `0x0100xxxx` 动态 Unicode 槽位，逐字 `KeyPress + KeyRelease + XSync` 后等待 **20ms**（可通过环境变量 `RUSTDESK_XDO_UNICODE_DELAY_MS` 调整，末尾留 **25ms** 结算）并清回 `NoSymbol`，绝不触碰正常修饰键
+
+先将下方完整补丁源码保存为 `~/Downloads/libxdo_rustdesk_fix.c`：
+
+{% spoiler "libxdo_rustdesk_fix.c 完整补丁源码（保存至 ~/Downloads/libxdo_rustdesk_fix.c）" %}
+```c
+/*
+ * libxdo.so.4 wrapper for RustDesk on Linux X11
+ *
+ * Fixes two Linux X11 Chinese/Unicode input bugs in RustDesk (libxdo.so.3 + tfc):
+ *   1. X11 keycode pool exhaustion: RustDesk's tfc maps single Unicode characters
+ *      onto the ~20 unused X11 keycodes and never frees them until disconnect.
+ *      Once all unused keycodes are occupied, stock libxdo.so.3 gets
+ *      scratch_keycode == 0 and silently drops all multi-character Chinese input.
+ *   2. Async truncation (RustDesk #17354): stock libxdo.so.3 clears its scratch
+ *      keycode back to NoSymbol 3ms after KeyPress (before KeyRelease), causing
+ *      Chrome/Electron/GTK/VSCode/fcitx5 to drop or corrupt characters.
+ *
+ * RustDesk's libxdo-sys-stub searches ["libxdo.so.4", "libxdo.so.3", "libxdo.so"],
+ * so installing this wrapper as /usr/local/lib/libxdo.so.4 intercepts RustDesk
+ * without modifying the system /usr/lib/x86_64-linux-gnu/libxdo.so.3 package.
+ */
+
+#define _GNU_SOURCE
+#include <ctype.h>
+#include <dlfcn.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include <X11/Xlib.h>
+#include <X11/extensions/XTest.h>
+
+#define REAL_LIBXDO_PATH "/usr/lib/x86_64-linux-gnu/libxdo.so.3"
+#define XDO_SUCCESS 0
+#define XDO_ERROR 1
+#define CURRENTWINDOW ((Window)0)
+#define SCRATCH_RING_SIZE 4
+#define DEFAULT_UNICODE_DELAY_US 20000
+#define FINAL_SETTLE_DELAY_US 25000
+#define FALLBACK_SCRATCH_KEYCODE 248
+
+typedef struct xdo {
+    Display *xdpy;
+    char *display_name;
+    void *charcodes;
+    int charcodes_len;
+    int keycode_high;
+    int keycode_low;
+    int keysyms_per_keycode;
+    int close_display_when_freed;
+} xdo_t;
+
+typedef struct xdo_search xdo_search_t;
+
+/* Real libxdo.so.3 function pointers */
+static void *real_handle = NULL;
+static pthread_once_t init_once = PTHREAD_ONCE_INIT;
+static pthread_mutex_t x11_remap_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static xdo_t *(*real_xdo_new)(const char *);
+static xdo_t *(*real_xdo_new_with_opened_display)(Display *, const char *, int);
+static void (*real_xdo_free)(xdo_t *);
+static int (*real_xdo_send_keysequence_window)(const xdo_t *, Window, const char *, useconds_t);
+static int (*real_xdo_send_keysequence_window_down)(const xdo_t *, Window, const char *, useconds_t);
+static int (*real_xdo_send_keysequence_window_up)(const xdo_t *, Window, const char *, useconds_t);
+static int (*real_xdo_enter_text_window)(const xdo_t *, Window, const char *, useconds_t);
+static int (*real_xdo_click_window)(const xdo_t *, Window, int);
+static int (*real_xdo_mouse_down)(const xdo_t *, Window, int);
+static int (*real_xdo_mouse_up)(const xdo_t *, Window, int);
+static int (*real_xdo_move_mouse)(const xdo_t *, int, int, int);
+static int (*real_xdo_move_mouse_relative)(const xdo_t *, int, int);
+static int (*real_xdo_move_mouse_relative_to_window)(const xdo_t *, Window, int, int);
+static int (*real_xdo_get_mouse_location)(const xdo_t *, int *, int *, int *);
+static int (*real_xdo_get_mouse_location2)(const xdo_t *, int *, int *, int *, Window *);
+static int (*real_xdo_get_active_window)(const xdo_t *, Window *);
+static int (*real_xdo_get_focused_window)(const xdo_t *, Window *);
+static int (*real_xdo_get_focused_window_sane)(const xdo_t *, Window *);
+static int (*real_xdo_get_window_location)(const xdo_t *, Window, int *, int *, Screen **);
+static int (*real_xdo_get_window_size)(const xdo_t *, Window, unsigned int *, unsigned int *);
+static unsigned int (*real_xdo_get_input_state)(const xdo_t *);
+static int (*real_xdo_activate_window)(const xdo_t *, Window);
+static int (*real_xdo_wait_for_mouse_move_from)(const xdo_t *, int, int);
+static int (*real_xdo_wait_for_mouse_move_to)(const xdo_t *, int, int);
+static int (*real_xdo_set_window_class)(const xdo_t *, Window, const char *, const char *);
+static int (*real_xdo_search_windows)(const xdo_t *, const xdo_search_t *, Window **, unsigned int *);
+
+static void load_real_libxdo(void) {
+    real_handle = dlopen(REAL_LIBXDO_PATH, RTLD_NOW | RTLD_LOCAL);
+    if (!real_handle) {
+        real_handle = dlopen("libxdo.so.3", RTLD_NOW | RTLD_LOCAL);
+    }
+    if (!real_handle) {
+        fprintf(stderr, "[libxdo-rustdesk-fix] Failed to dlopen libxdo.so.3: %s\n", dlerror());
+        return;
+    }
+
+#define LOAD_SYM(name) real_##name = dlsym(real_handle, #name)
+    LOAD_SYM(xdo_new);
+    LOAD_SYM(xdo_new_with_opened_display);
+    LOAD_SYM(xdo_free);
+    LOAD_SYM(xdo_send_keysequence_window);
+    LOAD_SYM(xdo_send_keysequence_window_down);
+    LOAD_SYM(xdo_send_keysequence_window_up);
+    LOAD_SYM(xdo_enter_text_window);
+    LOAD_SYM(xdo_click_window);
+    LOAD_SYM(xdo_mouse_down);
+    LOAD_SYM(xdo_mouse_up);
+    LOAD_SYM(xdo_move_mouse);
+    LOAD_SYM(xdo_move_mouse_relative);
+    LOAD_SYM(xdo_move_mouse_relative_to_window);
+    LOAD_SYM(xdo_get_mouse_location);
+    LOAD_SYM(xdo_get_mouse_location2);
+    LOAD_SYM(xdo_get_active_window);
+    LOAD_SYM(xdo_get_focused_window);
+    LOAD_SYM(xdo_get_focused_window_sane);
+    LOAD_SYM(xdo_get_window_location);
+    LOAD_SYM(xdo_get_window_size);
+    LOAD_SYM(xdo_get_input_state);
+    LOAD_SYM(xdo_activate_window);
+    LOAD_SYM(xdo_wait_for_mouse_move_from);
+    LOAD_SYM(xdo_wait_for_mouse_move_to);
+    LOAD_SYM(xdo_set_window_class);
+    LOAD_SYM(xdo_search_windows);
+#undef LOAD_SYM
+}
+
+static void ensure_loaded(void) {
+    pthread_once(&init_once, load_real_libxdo);
+}
+
+static useconds_t get_unicode_delay_us(void) {
+    const char *env = getenv("RUSTDESK_XDO_UNICODE_DELAY_MS");
+    if (env && *env) {
+        long ms = strtol(env, NULL, 10);
+        if (ms >= 0 && ms <= 500) {
+            return (useconds_t)(ms * 1000);
+        }
+    }
+    return DEFAULT_UNICODE_DELAY_US;
+}
+
+/* Decode one UTF-8 codepoint; advances *ptr. Returns 0 on end of string. */
+static uint32_t utf8_next(const unsigned char **ptr) {
+    const unsigned char *s = *ptr;
+    unsigned char c = *s;
+    if (c == 0) {
+        return 0;
+    }
+    if (c < 0x80) {
+        *ptr = s + 1;
+        return c;
+    }
+    if ((c & 0xE0) == 0xC0 && (s[1] & 0xC0) == 0x80) {
+        uint32_t cp = ((uint32_t)(c & 0x1F) << 6) | (uint32_t)(s[1] & 0x3F);
+        *ptr = s + 2;
+        return cp;
+    }
+    if ((c & 0xF0) == 0xE0 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80) {
+        uint32_t cp = ((uint32_t)(c & 0x0F) << 12) |
+                      ((uint32_t)(s[1] & 0x3F) << 6) |
+                      (uint32_t)(s[2] & 0x3F);
+        *ptr = s + 3;
+        return cp;
+    }
+    if ((c & 0xF8) == 0xF0 && (s[1] & 0xC0) == 0x80 &&
+        (s[2] & 0xC0) == 0x80 && (s[3] & 0xC0) == 0x80) {
+        uint32_t cp = ((uint32_t)(c & 0x07) << 18) |
+                      ((uint32_t)(s[1] & 0x3F) << 12) |
+                      ((uint32_t)(s[2] & 0x3F) << 6) |
+                      (uint32_t)(s[3] & 0x3F);
+        *ptr = s + 4;
+        return cp;
+    }
+    /* Invalid byte: skip safely */
+    *ptr = s + 1;
+    return 0xFFFD;
+}
+
+/*
+ * Find up to max_out scratch keycodes in [9..max_kc] (avoiding keycode 8 / KEY_RESERVED).
+ * Priority 1: empty keycodes (all keysyms == NoSymbol), scanning high-to-low so we stay
+ *             away from tfc's low-to-high allocations.
+ * Priority 2: keycodes currently holding dynamic Unicode keysyms (0x0100xxxx) left behind
+ *             by tfc or VNC when all empty slots have been exhausted.
+ * Priority 3: FALLBACK_SCRATCH_KEYCODE (248).
+ */
+static int find_scratch_keycodes(Display *dpy, int *out, int max_out) {
+    int min_kc = 8, max_kc = 255;
+    XDisplayKeycodes(dpy, &min_kc, &max_kc);
+    if (min_kc < 8) min_kc = 8;
+    if (max_kc > 255) max_kc = 255;
+
+    int count = max_kc - min_kc + 1;
+    int syms_per_kc = 0;
+    KeySym *syms = XGetKeyboardMapping(dpy, (KeyCode)min_kc, count, &syms_per_kc);
+    if (!syms || syms_per_kc <= 0) {
+        out[0] = FALLBACK_SCRATCH_KEYCODE;
+        return 1;
+    }
+
+    int found = 0;
+    int low_bound = (min_kc < 9) ? 9 : min_kc;
+
+    /* Pass 1: completely unused keycodes (high to low) */
+    for (int kc = max_kc; kc >= low_bound && found < max_out; kc--) {
+        int base = (kc - min_kc) * syms_per_kc;
+        int empty = 1;
+        for (int j = 0; j < syms_per_kc; j++) {
+            if (syms[base + j] != NoSymbol) {
+                empty = 0;
+                break;
+            }
+        }
+        if (empty) {
+            out[found++] = kc;
+        }
+    }
+
+    /* Pass 2: reclaim dynamically mapped Unicode (0x0100xxxx) keycodes if needed */
+    for (int kc = max_kc; kc >= low_bound && found < max_out; kc--) {
+        int base = (kc - min_kc) * syms_per_kc;
+        KeySym first = syms[base];
+        if ((first & 0xFF000000UL) == 0x01000000UL) {
+            int dup = 0;
+            for (int k = 0; k < found; k++) {
+                if (out[k] == kc) {
+                    dup = 1;
+                    break;
+                }
+            }
+            if (!dup) {
+                out[found++] = kc;
+            }
+        }
+    }
+
+    XFree(syms);
+
+    if (found == 0) {
+        out[0] = FALLBACK_SCRATCH_KEYCODE;
+        found = 1;
+    }
+    return found;
+}
+
+static void clear_keycodes(Display *dpy, const int *kcs, int count) {
+    KeySym zero = NoSymbol;
+    for (int i = 0; i < count; i++) {
+        if (kcs[i] >= 8 && kcs[i] <= 255) {
+            XChangeKeyboardMapping(dpy, kcs[i], 1, &zero, 1);
+        }
+    }
+    XSync(dpy, False);
+}
+
+/* Parse "Uxxxx" hex keysym string (e.g., "U4E2D") into Unicode codepoint >= 0x80 */
+static int parse_unicode_keyseq(const char *keyseq, uint32_t *cp_out) {
+    if (!keyseq || keyseq[0] != 'U' || keyseq[1] == '\0') {
+        return 0;
+    }
+    const char *p = keyseq + 1;
+    size_t digits = 0;
+    uint32_t val = 0;
+    while (*p) {
+        if (!isxdigit((unsigned char)*p) || digits >= 6) {
+            return 0;
+        }
+        val <<= 4;
+        if (*p >= '0' && *p <= '9') val |= (uint32_t)(*p - '0');
+        else if (*p >= 'a' && *p <= 'f') val |= (uint32_t)(*p - 'a' + 10);
+        else val |= (uint32_t)(*p - 'A' + 10);
+        digits++;
+        p++;
+    }
+    if (digits < 2 || val < 0x80 || val > 0x10FFFF) {
+        return 0;
+    }
+    *cp_out = val;
+    return 1;
+}
+
+/* Track active down keys for xdo_send_keysequence_window_down/up fallback */
+#define ACTIVE_DOWN_SLOTS 8
+static struct {
+    uint32_t cp;
+    int kc;
+} active_down[ACTIVE_DOWN_SLOTS];
+
+int xdo_enter_text_window(const xdo_t *xdo, Window window, const char *string, useconds_t delay) {
+    ensure_loaded();
+    if (!xdo || !string) {
+        return XDO_ERROR;
+    }
+    if (*string == '\0') {
+        return XDO_SUCCESS;
+    }
+
+    /* Fast path: pure ASCII or targeted non-CURRENTWINDOW -> delegate to stock libxdo */
+    int has_non_ascii = 0;
+    for (const unsigned char *p = (const unsigned char *)string; *p; p++) {
+        if (*p >= 0x80) {
+            has_non_ascii = 1;
+            break;
+        }
+    }
+    if (!has_non_ascii || window != CURRENTWINDOW || !xdo->xdpy) {
+        return real_xdo_enter_text_window
+                   ? real_xdo_enter_text_window(xdo, window, string, delay)
+                   : XDO_ERROR;
+    }
+
+    pthread_mutex_lock(&x11_remap_lock);
+
+    Display *dpy = xdo->xdpy;
+    int ring[SCRATCH_RING_SIZE];
+    int ring_len = find_scratch_keycodes(dpy, ring, SCRATCH_RING_SIZE);
+    int used_count = 0;
+    int ring_idx = 0;
+    useconds_t uni_delay = get_unicode_delay_us();
+
+    const unsigned char *p = (const unsigned char *)string;
+    while (*p) {
+        if (*p < 0x80) {
+            /* Flush pending Unicode settle before ASCII run if needed */
+            const unsigned char *start = p;
+            while (*p && *p < 0x80) {
+                p++;
+            }
+            size_t ascii_len = (size_t)(p - start);
+            char *buf = (char *)malloc(ascii_len + 1);
+            if (buf) {
+                memcpy(buf, start, ascii_len);
+                buf[ascii_len] = '\0';
+                if (real_xdo_enter_text_window) {
+                    real_xdo_enter_text_window(xdo, window, buf, delay);
+                }
+                free(buf);
+            }
+        } else {
+            uint32_t cp = utf8_next(&p);
+            if (cp < 0x80) {
+                continue;
+            }
+            int kc = ring[ring_idx % ring_len];
+            ring_idx++;
+            if (used_count < ring_len) {
+                used_count++;
+            }
+
+            KeySym ks = (KeySym)(0x01000000UL | cp);
+            XChangeKeyboardMapping(dpy, kc, 1, &ks, 1);
+            XSync(dpy, False);
+
+            XTestFakeKeyEvent(dpy, (unsigned int)kc, True, CurrentTime);
+            XTestFakeKeyEvent(dpy, (unsigned int)kc, False, CurrentTime);
+            XSync(dpy, False);
+
+            if (uni_delay > 0) {
+                usleep(uni_delay);
+            }
+        }
+    }
+
+    if (used_count > 0) {
+        usleep(FINAL_SETTLE_DELAY_US);
+        clear_keycodes(dpy, ring, used_count);
+    }
+
+    pthread_mutex_unlock(&x11_remap_lock);
+    return XDO_SUCCESS;
+}
+
+int xdo_send_keysequence_window_down(const xdo_t *xdo, Window window, const char *keysequence, useconds_t delay) {
+    ensure_loaded();
+    uint32_t cp = 0;
+    if (xdo && xdo->xdpy && window == CURRENTWINDOW && parse_unicode_keyseq(keysequence, &cp)) {
+        pthread_mutex_lock(&x11_remap_lock);
+        Display *dpy = xdo->xdpy;
+        int ring[SCRATCH_RING_SIZE];
+        find_scratch_keycodes(dpy, ring, SCRATCH_RING_SIZE);
+        int kc = ring[0];
+        KeySym ks = (KeySym)(0x01000000UL | cp);
+        XChangeKeyboardMapping(dpy, kc, 1, &ks, 1);
+        XSync(dpy, False);
+        XTestFakeKeyEvent(dpy, (unsigned int)kc, True, CurrentTime);
+        XSync(dpy, False);
+        for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
+            if (active_down[i].cp == 0 || active_down[i].cp == cp) {
+                active_down[i].cp = cp;
+                active_down[i].kc = kc;
+                break;
+            }
+        }
+        pthread_mutex_unlock(&x11_remap_lock);
+        return XDO_SUCCESS;
+    }
+    return real_xdo_send_keysequence_window_down
+               ? real_xdo_send_keysequence_window_down(xdo, window, keysequence, delay)
+               : XDO_ERROR;
+}
+
+int xdo_send_keysequence_window_up(const xdo_t *xdo, Window window, const char *keysequence, useconds_t delay) {
+    ensure_loaded();
+    uint32_t cp = 0;
+    if (xdo && xdo->xdpy && window == CURRENTWINDOW && parse_unicode_keyseq(keysequence, &cp)) {
+        pthread_mutex_lock(&x11_remap_lock);
+        Display *dpy = xdo->xdpy;
+        int kc = 0;
+        for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
+            if (active_down[i].cp == cp) {
+                kc = active_down[i].kc;
+                active_down[i].cp = 0;
+                active_down[i].kc = 0;
+                break;
+            }
+        }
+        if (kc >= 8) {
+            XTestFakeKeyEvent(dpy, (unsigned int)kc, False, CurrentTime);
+            XSync(dpy, False);
+            usleep(get_unicode_delay_us());
+            clear_keycodes(dpy, &kc, 1);
+        }
+        pthread_mutex_unlock(&x11_remap_lock);
+        return XDO_SUCCESS;
+    }
+    return real_xdo_send_keysequence_window_up
+               ? real_xdo_send_keysequence_window_up(xdo, window, keysequence, delay)
+               : XDO_ERROR;
+}
+
+int xdo_send_keysequence_window(const xdo_t *xdo, Window window, const char *keysequence, useconds_t delay) {
+    ensure_loaded();
+    uint32_t cp = 0;
+    if (xdo && xdo->xdpy && window == CURRENTWINDOW && parse_unicode_keyseq(keysequence, &cp)) {
+        int r1 = xdo_send_keysequence_window_down(xdo, window, keysequence, delay / 2);
+        int r2 = xdo_send_keysequence_window_up(xdo, window, keysequence, delay / 2);
+        return (r1 == XDO_SUCCESS && r2 == XDO_SUCCESS) ? XDO_SUCCESS : XDO_ERROR;
+    }
+    return real_xdo_send_keysequence_window
+               ? real_xdo_send_keysequence_window(xdo, window, keysequence, delay)
+               : XDO_ERROR;
+}
+
+/* Direct pass-through wrappers for all remaining libxdo symbols used by RustDesk */
+xdo_t *xdo_new(const char *display) {
+    ensure_loaded();
+    return real_xdo_new ? real_xdo_new(display) : NULL;
+}
+
+xdo_t *xdo_new_with_opened_display(Display *xdpy, const char *display, int close_display_when_freed) {
+    ensure_loaded();
+    return real_xdo_new_with_opened_display
+               ? real_xdo_new_with_opened_display(xdpy, display, close_display_when_freed)
+               : NULL;
+}
+
+void xdo_free(xdo_t *xdo) {
+    ensure_loaded();
+    if (real_xdo_free) real_xdo_free(xdo);
+}
+
+int xdo_click_window(const xdo_t *xdo, Window window, int button) {
+    ensure_loaded();
+    return real_xdo_click_window ? real_xdo_click_window(xdo, window, button) : XDO_ERROR;
+}
+
+int xdo_mouse_down(const xdo_t *xdo, Window window, int button) {
+    ensure_loaded();
+    return real_xdo_mouse_down ? real_xdo_mouse_down(xdo, window, button) : XDO_ERROR;
+}
+
+int xdo_mouse_up(const xdo_t *xdo, Window window, int button) {
+    ensure_loaded();
+    return real_xdo_mouse_up ? real_xdo_mouse_up(xdo, window, button) : XDO_ERROR;
+}
+
+int xdo_move_mouse(const xdo_t *xdo, int x, int y, int screen) {
+    ensure_loaded();
+    return real_xdo_move_mouse ? real_xdo_move_mouse(xdo, x, y, screen) : XDO_ERROR;
+}
+
+int xdo_move_mouse_relative(const xdo_t *xdo, int x, int y) {
+    ensure_loaded();
+    return real_xdo_move_mouse_relative ? real_xdo_move_mouse_relative(xdo, x, y) : XDO_ERROR;
+}
+
+int xdo_move_mouse_relative_to_window(const xdo_t *xdo, Window window, int x, int y) {
+    ensure_loaded();
+    return real_xdo_move_mouse_relative_to_window
+               ? real_xdo_move_mouse_relative_to_window(xdo, window, x, y)
+               : XDO_ERROR;
+}
+
+int xdo_get_mouse_location(const xdo_t *xdo, int *x, int *y, int *screen_num) {
+    ensure_loaded();
+    return real_xdo_get_mouse_location ? real_xdo_get_mouse_location(xdo, x, y, screen_num) : XDO_ERROR;
+}
+
+int xdo_get_mouse_location2(const xdo_t *xdo, int *x_ret, int *y_ret, int *screen_num_ret, Window *window_ret) {
+    ensure_loaded();
+    return real_xdo_get_mouse_location2
+               ? real_xdo_get_mouse_location2(xdo, x_ret, y_ret, screen_num_ret, window_ret)
+               : XDO_ERROR;
+}
+
+int xdo_get_active_window(const xdo_t *xdo, Window *window_ret) {
+    ensure_loaded();
+    return real_xdo_get_active_window ? real_xdo_get_active_window(xdo, window_ret) : XDO_ERROR;
+}
+
+int xdo_get_focused_window(const xdo_t *xdo, Window *window_ret) {
+    ensure_loaded();
+    return real_xdo_get_focused_window ? real_xdo_get_focused_window(xdo, window_ret) : XDO_ERROR;
+}
+
+int xdo_get_focused_window_sane(const xdo_t *xdo, Window *window_ret) {
+    ensure_loaded();
+    return real_xdo_get_focused_window_sane ? real_xdo_get_focused_window_sane(xdo, window_ret) : XDO_ERROR;
+}
+
+int xdo_get_window_location(const xdo_t *xdo, Window wid, int *x_ret, int *y_ret, Screen **screen_ret) {
+    ensure_loaded();
+    return real_xdo_get_window_location
+               ? real_xdo_get_window_location(xdo, wid, x_ret, y_ret, screen_ret)
+               : XDO_ERROR;
+}
+
+int xdo_get_window_size(const xdo_t *xdo, Window wid, unsigned int *width_ret, unsigned int *height_ret) {
+    ensure_loaded();
+    return real_xdo_get_window_size ? real_xdo_get_window_size(xdo, wid, width_ret, height_ret) : XDO_ERROR;
+}
+
+unsigned int xdo_get_input_state(const xdo_t *xdo) {
+    ensure_loaded();
+    return real_xdo_get_input_state ? real_xdo_get_input_state(xdo) : 0;
+}
+
+int xdo_activate_window(const xdo_t *xdo, Window wid) {
+    ensure_loaded();
+    return real_xdo_activate_window ? real_xdo_activate_window(xdo, wid) : XDO_ERROR;
+}
+
+int xdo_wait_for_mouse_move_from(const xdo_t *xdo, int origin_x, int origin_y) {
+    ensure_loaded();
+    return real_xdo_wait_for_mouse_move_from
+               ? real_xdo_wait_for_mouse_move_from(xdo, origin_x, origin_y)
+               : XDO_ERROR;
+}
+
+int xdo_wait_for_mouse_move_to(const xdo_t *xdo, int dest_x, int dest_y) {
+    ensure_loaded();
+    return real_xdo_wait_for_mouse_move_to ? real_xdo_wait_for_mouse_move_to(xdo, dest_x, dest_y) : XDO_ERROR;
+}
+
+int xdo_set_window_class(const xdo_t *xdo, Window wid, const char *name, const char *_class) {
+    ensure_loaded();
+    return real_xdo_set_window_class ? real_xdo_set_window_class(xdo, wid, name, _class) : XDO_ERROR;
+}
+
+int xdo_search_windows(const xdo_t *xdo, const xdo_search_t *search, Window **windowlist_ret, unsigned int *nwindows_ret) {
+    ensure_loaded();
+    return real_xdo_search_windows
+               ? real_xdo_search_windows(xdo, search, windowlist_ret, nwindows_ret)
+               : XDO_ERROR;
+}
+```
+{% endspoiler %}
+
+接着安装编译依赖并编译安装到 `/usr/local/lib/libxdo.so.4`，刷新动态库缓存并重启 `rustdesk` 服务：
+
+```bash
+# 1. 安装编译工具与 X11 / XTest 开发头文件
+sudo apt install -y gcc libx11-dev libxtst-dev
+
+# 2. 编译轻量代理库 libxdo.so.4
+gcc -O2 -Wall -Wextra -Werror -shared -fPIC \
+    -Wl,-soname,libxdo.so.4 \
+    ~/Downloads/libxdo_rustdesk_fix.c \
+    -o ~/Downloads/libxdo.so.4 \
+    -lX11 -lXtst -ldl -lpthread
+
+# 3. 安装到 /usr/local/lib、刷新动态库缓存并重启 RustDesk
+sudo install -m 0755 ~/Downloads/libxdo.so.4 /usr/local/lib/libxdo.so.4
+sudo ldconfig
+sudo systemctl restart rustdesk
+```
+
+在独立 `Xvfb + GTK 3` 回归压测中（模拟 0 空槽起步，连续输入 512 个不重复汉字 + 混合字符共 `563` 字），系统原版 `libxdo.so.3` 存在丢字且会误改系统键位（`96/100`），启用本补丁后实测 **`563/563` 零丢字**并在结束时自动归还干净空槽
+
+> **回滚与系统大版本升级提示**：若需卸载恢复默认，或未来 Ubuntu 跨大版本升级自带真正的 `libxdo4` 时，执行 `sudo rm -f /usr/local/lib/libxdo.so.4 && sudo ldconfig && sudo systemctl restart rustdesk` 即可无痕移除
+
+#### 步骤 5：防火墙放行与服务验证
 
 如果 Ubuntu 开启了 `ufw` 防火墙，建议**仅对 ZeroTier 虚拟网卡（`zt*`）和内网网卡放行 TCP `21118`**，不要将其暴露到公网：
 
@@ -218,7 +828,7 @@ ip -br a | grep -E '^(zt|en|eth|wl)'
 sudo ufw allow in on <zt_iface> to any port 21118 proto tcp comment "RustDesk Direct IP"
 ```
 
-最后验证 `rustdesk.service` 状态和 `21118` 监听端口：
+最后验证 `rustdesk.service` 状态、`21118` 监听端口以及 `libxdo.so.4` 补丁已就绪：
 
 ```bash
 # 确认服务处于 active 状态
@@ -226,10 +836,16 @@ systemctl is-active rustdesk
 
 # 确认正在监听 TCP 21118（出现 *:21118 或 0.0.0.0:21118 即正常）
 sudo ss -tlnp | grep 21118
+
+# 确认动态库缓存已识别 /usr/local/lib/libxdo.so.4
+ldconfig -p | grep libxdo
+
+# 客户端首次连接后，检查服务端日志应出现 "libxdo-sys Loaded libxdo.so.4"
+grep "Loaded libxdo" ~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log | tail -n 5
 ```
 
 {% spoiler "Ubuntu 被控端一键安装配置脚本（可选）" %}
-如果你有多台 Ubuntu 主机需要批量配置，可以将下方脚本保存为 `setup_rustdesk.sh` 后执行 `sudo bash setup_rustdesk.sh`（脚本支持交互式无回显输入密码、自动探测 `zt*` 网卡并在 UFW 启用时仅放行内网接口）：
+如果你有多台 Ubuntu 主机需要批量配置，可以将 `libxdo_rustdesk_fix.c` 与下方脚本放在同一目录（或 `~/Downloads/libxdo_rustdesk_fix.c`），执行 `sudo bash setup_rustdesk.sh` 即可一站式完成安装、设密、开启 IP 直连、编译部署 `libxdo.so.4` 中文补丁与 UFW 放行：
 
 ```bash
 #!/usr/bin/env bash
@@ -245,13 +861,18 @@ if [[ "${EUID}" -ne 0 ]]; then
     exit 1
 fi
 
-echo "==> [1/5] 下载并安装 RustDesk ${VERSION}..."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+USER_HOME="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)"
+PATCH_SRC="${SCRIPT_DIR}/libxdo_rustdesk_fix.c"
+[[ -f "${PATCH_SRC}" ]] || PATCH_SRC="${USER_HOME}/Downloads/libxdo_rustdesk_fix.c"
+
+echo "==> [1/6] 下载并安装 RustDesk ${VERSION}..."
 [[ -f "${DEB_PATH}" ]] || wget -O "${DEB_PATH}" "${DEB_URL}"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y "${DEB_PATH}"
 sleep 2
 
-echo "==> [2/5] 设置固定访问密码..."
+echo "==> [2/6] 设置固定访问密码..."
 while true; do
     read -rsp "请输入固定访问密码（至少 6 位，不回显）: " RD_PASS; echo
     [[ ${#RD_PASS} -ge 6 ]] || { echo "密码长度至少 6 位，请重试。"; continue; }
@@ -263,7 +884,7 @@ rustdesk --password "${RD_PASS}"
 unset RD_PASS RD_PASS_CONFIRM
 sleep 1
 
-echo "==> [3/5] 写入 IP 直连配置并启动服务..."
+echo "==> [3/6] 写入 IP 直连配置..."
 systemctl stop rustdesk || true
 python3 - "${ROOT_CFG_FILE}" <<'PYEOF'
 import pathlib, re, sys
@@ -301,19 +922,34 @@ elif not has_options:
 path.write_text("\n".join(out) + "\n", encoding="utf-8")
 PYEOF
 chmod 600 "${ROOT_CFG_FILE}"
+
+echo "==> [4/6] 编译并安装 X11 中文防丢字补丁 (/usr/local/lib/libxdo.so.4)..."
+if [[ -f "${PATCH_SRC}" ]]; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y gcc libx11-dev libxtst-dev
+    gcc -O2 -Wall -Wextra -Werror -shared -fPIC \
+        -Wl,-soname,libxdo.so.4 \
+        "${PATCH_SRC}" -o /tmp/libxdo.so.4 -lX11 -lXtst -ldl -lpthread
+    install -m 0755 /tmp/libxdo.so.4 /usr/local/lib/libxdo.so.4
+    rm -f /tmp/libxdo.so.4
+    ldconfig
+else
+    echo "提示：未找到 ${PATCH_SRC}，已跳过中文补丁编译（可按步骤 4 保存源码后手动编译）"
+fi
+
 systemctl enable --now rustdesk
 sleep 3
 
-echo "==> [4/5] 检查 UFW 防火墙..."
+echo "==> [5/6] 检查 UFW 防火墙..."
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
     while read -r iface _; do
         ufw allow in on "${iface}" to any port 21118 proto tcp comment "RustDesk Direct IP"
     done < <(ip -br link | awk '$1 ~ /^zt/ {print $1}')
 fi
 
-echo "==> [5/5] 验证监听与 ZeroTier 状态..."
+echo "==> [6/6] 验证监听、中文补丁与 ZeroTier 状态..."
 systemctl is-active rustdesk
 ss -tlnp | grep 21118 || echo "警告：未检测到 21118 监听，请检查 journalctl -u rustdesk -n 30"
+ldconfig -p | grep libxdo || true
 ip -br a | grep -E '^(zt|en|eth|wl)' || true
 command -v zerotier-cli >/dev/null 2>&1 && zerotier-cli peers || true
 ```
@@ -339,7 +975,7 @@ adb install -r ~/Downloads/rustdesk-1.5.4-aarch64-signed.apk
 **连接方式（全平台通用）**：
 
 1. 确保控制端和被控端的 **ZeroTier 均已开启并处于同一网段**（例如 `10.11.1.x`）
-2. 打开 RustDesk 客户端，**无需配置任何 ID/中继服务器**，直接在主界面的 **“远程 ID”** 输入框里填写 Ubuntu 被控端的 ZeroTier IP（例如 `10.11.1.200`，客户端会自动走默认直连端口 `21118`，也可显式填 `10.11.1.200:21118`；同局域网下同样可直接填内网 IP 如 `192.168.31.138`）
+2. 打开 RustDesk 客户端，**无需配置任何 ID/中继服务器**，直接在主界面的 **“远程 ID”**（桌面端英文界面为 **`Enter Remote ID`**）输入框里直接输入 Ubuntu 被控端的 ZeroTier IP（例如 `10.11.1.200`，客户端会自动走默认直连端口 `21118`，也可显式填 `10.11.1.200:21118`；同局域网下同样可直接填内网 IP 如 `192.168.31.138`）
 3. 点击连接并输入前文设置的固定访问密码，即可秒连进入桌面
 
 ### 3. 日常办公与手机端使用技巧
@@ -415,6 +1051,11 @@ gsettings set org.gnome.shell.keybindings toggle-overview "['<Alt>F1', 'Pause']"
   2. RustDesk 建立连接的瞬间不会主动推送旧剪贴板，必须按顺序操作：**保持远程连接不断开 → 切到其他 App 新复制一段文字 → 切回 RustDesk → 点顶栏 `...` → `Ctrl+V`**（偶尔因切回动画瞬间 Android 焦点延迟被拦截，切出再切回一次即可）
 - **电脑内部复制大量富文本卡顿（多进程抢占 X11 剪贴板）**：如果主机同时开着多个 `x0vncserver` 和 RustDesk 剪贴板同步，多个进程会争抢 X11 `CLIPBOARD` 选区（日志会出现 `Failed to get clipboard formats, arboard: incorrect type received from clipboard`）。如果当前只在 Ubuntu 内部窗口间复制大段文字，点手机底栏 **更多菜单（图标 6）→ 关闭“剪贴板”同步**，即可彻底消除卡顿
 - **最稳妥的跨端传长文本方案（强烈推荐）**：需要从手机往 Ubuntu 传几百到几千字时，直接点手机底栏的 **聊天图标（图标 5）** 把整段文字发到聊天框里，Ubuntu 端 RustDesk 窗口会**瞬间收到完整原文**，直接在电脑上复制粘贴即可——既不受安卓剪贴板权限和时机限制，也绝不会触发逐字输入卡死
+
+### 4. 连续输入大量中文后掉字、打不出字，或手机端输入缓冲卡顿
+
+- **Ubuntu 端丢字 / 打满约 20 个字后失效**：请确认已完成前文默认流程中 [步骤 4 的 `libxdo.so.4` 代理库补丁](./#步骤-4安装中文输入防丢字补丁libxdoso4-代理库x11-必装)，并在客户端连接后检查 `~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log` 是否出现 `libxdo-sys Loaded libxdo.so.4`；如果依然觉得目标软件（如 Electron/Chrome）偶发漏字，可在 systemd 服务里通过环境变量 `RUSTDESK_XDO_UNICODE_DELAY_MS=30` 适度调大逐字间隔（默认 `20ms`）
+- **手机端长时间不收起键盘导致自身缓冲卡顿**：RustDesk 安卓端内部用一个隐藏输入框（初始 `1024` 字符缓冲）承接手机输入法；如果持续很久**从未收起过手机键盘**、输入极大量中文后出现手机输入法自身卡顿或不上屏，点击底栏 **键盘图标（图标 3）** 收起再重新打开，即可瞬间重置手机端输入框缓冲
 
 ## 备选方案：dotfiles 一键配置 TigerVNC + noVNC
 
