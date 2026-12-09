@@ -8,7 +8,7 @@ date: 2022-12-29 15:19:13
 index_img:
 banner_img:
 category:
- - Machine Learning
+ - 机器学习
 tags:
  - scikit-learn
 ---

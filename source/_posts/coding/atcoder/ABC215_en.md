@@ -7,8 +7,8 @@ category:
   - coding
   - atcoder
 tags:
-  - Bitmask DP
-  - Binary Search on Answer
+  - 状压dp
+  - 二分答案
 abbrlink: 51581-en
 date: 2021-08-23 14:56:51
 index_img:

@@ -7,8 +7,8 @@ category:
   - coding
   - cf
 tags:
-  - Interactive
-  - Bitwise Operations
+  - 交互题
+  - 位运算
 abbrlink: 16773-en
 date: 2021-09-03 14:21:42
 index_img:

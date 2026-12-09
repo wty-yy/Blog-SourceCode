@@ -5,7 +5,7 @@ lang: en
 math: true
 category:
   - Math
-  - Functional Analysis
+  - 泛函分析
 abbrlink: 11051-en
 date: 2022-09-10 17:19:29
 index_img:

@@ -9,10 +9,10 @@ index_img:
 banner_img:
 category:
  - Math
- - Mathematical Analysis
+ - 数学分析
 tags:
- - Integration
- - Measure
+ - 积分
+ - 测度
 ---
 
 In the first week of Mathematical Analysis, we covered the definition of the **multivariable** Riemann integral, proved its equivalence to the Darboux integral, and defined Lebesgue outer measure along with some of its basic properties.

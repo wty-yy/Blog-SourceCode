@@ -5,9 +5,9 @@ lang: en
 math: true
 category:
   - coding
-  - Original
+  - 原创
 tags:
-  - Simulation
+  - 模拟
 abbrlink: 28542-en
 date: 2021-08-01 11:34:02
 index_img:

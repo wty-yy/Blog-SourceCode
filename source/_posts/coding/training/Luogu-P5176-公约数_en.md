@@ -8,7 +8,7 @@ category:
   - training
 tags:
   - Mobius
-  - Dirichlet Convolution
+  - Dirichlet卷积
 abbrlink: 1294-en
 date: 2021-08-21 08:53:36
 index_img:

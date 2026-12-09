@@ -8,9 +8,9 @@ category:
   - atcoder
 tags:
   - dp
-  - greedy
-  - simulation
-  - union-find
+  - 贪心
+  - 模拟
+  - 并查集
 abbrlink: 4823-en
 date: 2021-08-15 15:34:29
 index_img:

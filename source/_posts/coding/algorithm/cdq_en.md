@@ -11,7 +11,7 @@ category:
  - coding
  - algorithm
 tags:
- - Divide and Conquer
+ - 分治
 ---
 
 > Back when I was doing OI, I came across CDQ divide and conquer, but because I did not understand the concept of a **partial order** (assuming it was some advanced topic), I never really figured it out. Looking back at CDQ divide and conquer now, it is actually not that hard to understand. Below, we will build intuition for **partial orders** through examples rather than rigid formal definitions.

@@ -9,9 +9,9 @@ index_img:
 banner_img:
 category:
  - Math
- - Modern Algebra
+ - 近世代数
 tags:
- - Mistake Notebook
+ - 错题
 ---
 
 ## Group Actions on Sets and the Orbit–Stabilizer Theorem

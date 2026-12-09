@@ -9,9 +9,9 @@ index_img:
 banner_img:
 category:
  - Math
- - Mathematical Analysis
+ - 数学分析
 tags:
- - Line Integrals
+ - 曲线积分
 ---
 
 In Week 6, we finished multiple integrals (it seems improper multiple integrals weren't covered) and moved on to the next chapter on line integrals. There are quite a few definitions at the start, so understanding them carefully is important. I also still need to catch up on the exercise session from the previous chapter.

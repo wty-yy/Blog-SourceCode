@@ -7,8 +7,8 @@ category:
   - coding
   - training
 tags:
-  - Number Theory
-  - Dirichlet Convolution
+  - 数论
+  - Dirichlet卷积
 abbrlink: 28234-en
 date: 2021-08-17 10:08:38
 index_img:

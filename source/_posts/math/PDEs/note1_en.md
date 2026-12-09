@@ -5,7 +5,7 @@ lang: en
 math: true
 category:
   - Math
-  - Partial Differential Equations
+  - 偏微分方程
 abbrlink: 51678-en
 date: 2022-09-11 20:55:27
 index_img:

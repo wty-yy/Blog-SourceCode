@@ -7,13 +7,13 @@ category:
   - coding
   - ICPC
 tags:
-  - Brute Force
-  - Network Flow
-  - Min-Cut
+  - 暴力
+  - 网络流
+  - 最小割
   - Kruskal
-  - Recursion
+  - 递归
   - FFT
-  - Strings
+  - 字符串
 abbrlink: 56269-en
 date: 2021-08-14 15:36:52
 index_img:

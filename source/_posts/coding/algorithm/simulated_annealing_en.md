@@ -7,7 +7,7 @@ category:
  - coding
  - algorithm
 tags:
-  - Simulated Annealing
+  - 模拟退火
 abbrlink: 21151-en
 date: 2021-09-01 12:15:43
 index_img:

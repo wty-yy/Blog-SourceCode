@@ -9,7 +9,7 @@ index_img:
 banner_img:
 category:
   - coding
-  - Competitions
+  - 比赛
 tags:
 ---
 

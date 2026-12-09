@@ -8,7 +8,7 @@ date: 2023-07-25 12:02:17
 index_img:
 banner_img:
 category:
- - Neural Network Frameworks
+ - 神经网络框架
  - TensorFlow2
 tags:
  - TensorFlow

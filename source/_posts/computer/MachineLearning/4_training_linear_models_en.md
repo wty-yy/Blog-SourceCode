@@ -8,8 +8,8 @@ date: 2023-01-07 15:47:56
 index_img:
 banner_img:
 category:
- - Machine Learning
- - Hands-On Machine Learning
+ - 机器学习
+ - 机器学习实战
 tags:
  - scikit-learn
  - matplotlib

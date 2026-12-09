@@ -11,8 +11,8 @@ category:
  - coding
  - training
 tags:
- - Number Theory
- - Segment Tree
+ - 数论
+ - 线段树
 ---
 
 # POJ 2886: Who Gets the Most Candies?

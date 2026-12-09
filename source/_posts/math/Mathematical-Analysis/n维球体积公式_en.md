@@ -9,10 +9,10 @@ index_img:
 banner_img:
 category:
  - Math
- - Mathematical Analysis
+ - 数学分析
 tags:
- - Integration
- - Sequences
+ - 积分
+ - 数列
 ---
 
 Once we have studied [Fubini's Theorem](/posts/54113-en/) and [change of variables in integration](), we are basically ready to solve this problem.

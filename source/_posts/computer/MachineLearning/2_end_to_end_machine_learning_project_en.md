@@ -8,8 +8,8 @@ date: 2022-12-31 16:06:06
 index_img:
 banner_img:
 category:
- - Machine Learning
- - Hands-On Machine Learning
+ - 机器学习
+ - 机器学习实战
 tags:
  - scikit-learn
  - pandas

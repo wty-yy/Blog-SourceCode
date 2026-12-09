@@ -9,7 +9,7 @@ tags:
   - Ubuntu
   - RustDesk
   - ZeroTier
-  - Remote Desktop
+  - 远程桌面
 abbrlink: 9351-en
 date: 2026-12-08 19:58:43
 index_img:

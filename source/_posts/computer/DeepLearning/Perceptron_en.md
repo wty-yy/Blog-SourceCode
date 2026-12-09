@@ -8,9 +8,9 @@ date: 2022-04-03 19:50:48
 index_img:
 banner_img:
 category:
- - Machine Learning
+ - 机器学习
 tags:
- - Neural Networks
+ - 神经网络
 ---
 
 The **Perceptron** is an artificial neural network invented in 1957 by Frank Rosenblatt at the Cornell Aeronautical Laboratory. It can be viewed as the simplest form of a feedforward neural network and is a **binary linear classifier**. (From: [Wikipedia - Perceptron](https://zh.wikipedia.org/zh-cn/%E6%84%9F%E7%9F%A5%E5%99%A8))

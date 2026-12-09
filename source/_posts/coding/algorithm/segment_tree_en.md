@@ -7,7 +7,7 @@ category:
   - coding
   - algorithm
 tags:
-  - Segment Tree
+  - 线段树
 abbrlink: 48555-en
 date: 2023-05-30 11:11:15
 index_img:

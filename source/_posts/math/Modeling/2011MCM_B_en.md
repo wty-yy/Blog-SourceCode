@@ -8,7 +8,7 @@ date: 2022-02-11 12:45:45
 index_img:
 banner_img:
 category:
- - Mathematical Modeling
+ - 数学建模
 tags:
  - PSO
 ---

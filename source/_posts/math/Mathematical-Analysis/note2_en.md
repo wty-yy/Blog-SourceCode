@@ -9,9 +9,9 @@ index_img:
 banner_img:
 category:
  - Math
- - Mathematical Analysis
+ - 数学分析
 tags:
- - Integration
+ - 积分
 ---
 
 In the first week, we introduced the basic definitions related to the Riemann integral, used the Darboux integral to characterize integrability, and also saw how Lebesgue's theorem serves as an integrability criterion.

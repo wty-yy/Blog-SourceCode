@@ -8,7 +8,7 @@ date: 2023-08-12 11:26:30
 index_img:
 banner_img:
 category:
- - Reinforcement Learning
+ - 强化学习
 tags:
 ---
 

@@ -10,7 +10,7 @@ banner_img:
 category:
  - coding
  - training
-tags: [Number Theory, Mobius, Dirichlet Convolution]
+tags: [数论, Mobius, Dirichlet卷积]
 ---
 
 [P2522 [HAOI2011] Problem b](https://www.luogu.com.cn/problem/P2522)

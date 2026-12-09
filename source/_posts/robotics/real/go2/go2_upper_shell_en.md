@@ -8,7 +8,7 @@ category:
   - Real
 tags:
   - Go2
-  - 3D Printing
+  - 3D打印
   - MID-360
   - D435i
 abbrlink: 4299-en

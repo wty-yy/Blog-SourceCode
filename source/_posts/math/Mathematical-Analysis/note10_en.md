@@ -5,7 +5,7 @@ lang: en
 math: true
 category:
   - Math
-  - Mathematical Analysis
+  - 数学分析
 tags:
   - Fourier
 abbrlink: 35053-en

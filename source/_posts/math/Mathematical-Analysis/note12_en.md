@@ -9,9 +9,9 @@ index_img:
 banner_img:
 category:
  - Math
- - Mathematical Analysis
+ - 数学分析
 tags:
- - Integration
+ - 积分
 ---
 
 ## Definition 1 (Lipschitz Condition)

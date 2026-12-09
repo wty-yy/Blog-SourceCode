@@ -7,7 +7,7 @@ category:
   - coding
   - algorithm
 tags:
-  - String
+  - 字符串
 abbrlink: 12920-en
 date: 2023-05-30 11:02:49
 index_img:

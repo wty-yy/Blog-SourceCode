@@ -8,7 +8,7 @@ date: 2023-08-21 23:38:24
 index_img:
 banner_img:
 category:
- - Neural Network Frameworks
+ - 神经网络框架
  - Jax
 tags:
  - Jax

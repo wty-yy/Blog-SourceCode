@@ -5,9 +5,9 @@ lang: en
 math: true
 category:
   - Math
-  - Mathematical Analysis
+  - 数学分析
 tags:
-  - Surface Integrals
+  - 曲面积分
 abbrlink: 29775-en
 date: 2021-11-14 12:39:53
 index_img:

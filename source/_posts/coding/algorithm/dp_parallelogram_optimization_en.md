@@ -7,7 +7,7 @@ category:
   - coding
   - algorithm
 tags:
-  - Dynamic Programming
+  - 动态规划
 abbrlink: 63500-en
 date: 2023-05-30 11:09:31
 index_img:

@@ -5,9 +5,9 @@ lang: en
 math: true
 category:
   - Math
-  - Mathematical Analysis
+  - 数学分析
 tags:
-  - Integration
+  - 积分
 abbrlink: 34494-en
 date: 2021-11-19 19:01:05
 index_img:

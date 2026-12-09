@@ -10,7 +10,7 @@ banner_img:
 category:
  - Math
 tags:
- - Polynomials
+ - 多项式
 ---
 
 ## Definition

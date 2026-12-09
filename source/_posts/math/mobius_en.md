@@ -6,8 +6,8 @@ math: true
 category:
   - Math
 tags:
-  - Möbius Inversion
-  - Number-Theoretic Block Decomposition
+  - 莫比乌斯反演
+  - 数论分块
 abbrlink: 61065-en
 date: 2021-08-16 09:32:18
 index_img:

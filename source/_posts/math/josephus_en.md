@@ -10,7 +10,7 @@ date: 2021-09-01 18:33:55
 index_img:
 banner_img:
 tags:
- - Number Theory
+ - 数论
 ---
 
 ## Problem Description

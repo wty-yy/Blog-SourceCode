@@ -7,8 +7,8 @@ category:
   - coding
   - cf
 tags:
-  - Segment Tree
-  - Two Pointers
+  - 线段树
+  - 双指针
 abbrlink: 13627-en
 date: 2021-08-04 15:08:16
 index_img:

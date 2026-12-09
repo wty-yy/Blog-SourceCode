@@ -5,7 +5,7 @@ lang: en
 math: true
 category:
   - coding
-  - Competitions
+  - 比赛
 abbrlink: 15725-en
 date: 2023-11-20 21:56:09
 index_img:

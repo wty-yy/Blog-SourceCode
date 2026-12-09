@@ -7,8 +7,8 @@ category:
   - coding
   - cf
 tags:
-  - greedy
-  - graph theory
+  - 贪心
+  - 图论
 abbrlink: 54761-en
 date: 2021-07-28 09:34:04
 index_img:

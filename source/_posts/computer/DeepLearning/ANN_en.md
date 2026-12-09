@@ -8,9 +8,9 @@ date: 2022-01-29 10:48:27
 index_img:
 banner_img:
 category:
- - Machine Learning
+ - 机器学习
 tags:
- - Neural Networks
+ - 神经网络
 ---
 
 > After three days of tinkering, I finally finished writing the C++ code for a neural network (I chose C++ purely because I am more familiar with it—even though almost all AI algorithms nowadays are written in Python, C++ is fast! 😆 Honestly, I'm just not fluent in Python yet; I should rewrite it in Python when I have time). The code is around 270 lines long (a nice coding workout for myself as well), implementing a BP (Back Propagation) neural network trained with Stochastic Gradient Descent.

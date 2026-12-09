@@ -7,9 +7,9 @@ category:
   - coding
   - cf
 tags:
-  - Dynamic Programming
-  - Number Theory
-  - Möbius Inversion
+  - 动态规划
+  - 数论
+  - Mobius反演
 abbrlink: 18847-en
 date: 2021-08-18 10:01:54
 index_img:

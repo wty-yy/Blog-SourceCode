@@ -9,7 +9,7 @@ index_img:
 banner_img:
 category:
  - Math
- - Ordinary Differential Equations
+ - 常微分方程
 tags:
 ---
 

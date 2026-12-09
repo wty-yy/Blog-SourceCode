@@ -5,7 +5,7 @@ lang: en
 math: true
 category:
   - Math
-  - Modern Algebra
+  - 近世代数
 abbrlink: 36389-en
 date: 2021-10-31 15:18:04
 index_img:

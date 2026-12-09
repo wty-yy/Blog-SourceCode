@@ -8,7 +8,7 @@ date: 2022-08-24 09:19:28
 index_img:
 banner_img:
 category:
- - Machine Learning
+ - 机器学习
 tags:
  - RL
  - DQN

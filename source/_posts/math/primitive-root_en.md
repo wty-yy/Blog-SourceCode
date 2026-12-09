@@ -6,7 +6,7 @@ math: true
 category:
   - Math
 tags:
-  - Primitive Root
+  - 原根
 abbrlink: 30216-en
 date: 2021-08-11 22:28:12
 index_img:

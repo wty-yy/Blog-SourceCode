@@ -6,7 +6,7 @@ math: true
 category:
   - coding
   - atcoder
-tags: [dp, Graph Theory, Tree, Number Theory, Primitive Root]
+tags: [dp, 图论, 树, 数论, 原根]
 abbrlink: 4194-en
 date: 2021-08-07 23:08:38
 index_img:

@@ -11,7 +11,7 @@ category:
  - coding
  - ICPC
 tags:
- - Number Theory
+ - 数论
 ---
 
 [2018-2019 ACM-ICPC, Asia Shenyang Regional Contest](https://codeforces.ml/gym/101955)

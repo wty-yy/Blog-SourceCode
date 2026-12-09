@@ -5,9 +5,9 @@ lang: en
 math: true
 category:
   - Math
-  - Numerical Analysis
+  - 数值分析
 tags:
-  - Interpolation Polynomials
+  - 插值多项式
 abbrlink: 51787-en
 date: 2022-03-31 17:45:33
 index_img:

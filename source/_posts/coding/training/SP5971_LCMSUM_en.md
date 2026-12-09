@@ -10,7 +10,7 @@ banner_img:
 category:
  - coding
  - training
-tags: [Number Theory, Dirichlet Convolution]
+tags: [数论, Dirichlet卷积]
 ---
 
 Official link: [LCMSUM - LCM Sum](https://www.spoj.com/problems/LCMSUM/)

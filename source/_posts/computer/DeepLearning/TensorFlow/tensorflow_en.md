@@ -4,7 +4,7 @@ hide: true
 lang: en
 math: true
 category:
- - Neural Network Frameworks
+ - 神经网络框架
  - TensorFlow2
 abbrlink: 48334-en
 date: 2022-11-20 10:16:38

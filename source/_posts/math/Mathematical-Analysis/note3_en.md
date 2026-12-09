@@ -9,9 +9,9 @@ index_img:
 banner_img:
 category:
  - Math
- - Mathematical Analysis
+ - 数学分析
 tags:
- - Integration
+ - 积分
 ---
 
 In the third week, we finished covering the mean value theorems for integrals (which also wraps up the properties of integrals). The mean value theorem is often used to estimate the value of an integral using a single function value. We also learned how to use Fubini's theorem to evaluate multivariable integrals.

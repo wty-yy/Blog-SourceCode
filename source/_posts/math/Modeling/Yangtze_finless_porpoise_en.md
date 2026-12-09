@@ -8,7 +8,7 @@ date: 2022-01-16 21:48:32
 index_img:
 banner_img:
 category:
- - Mathematical Modeling
+ - 数学建模
 tags:
 ---
 

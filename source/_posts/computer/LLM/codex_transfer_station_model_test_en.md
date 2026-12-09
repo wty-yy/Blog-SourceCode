@@ -7,7 +7,7 @@ category:
   - LLM
 tags:
   - Codex
-  - Model Testing
+  - 模型测试
 abbrlink: 54975-en
 date: 2026-09-06 00:27:25
 index_img:

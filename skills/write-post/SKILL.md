@@ -54,7 +54,7 @@ Workflow and style conventions for authoring and updating posts in `/home/yy/Doc
   abbrlink: <zh_abbrlink>-en
   ```
 - **Automatic pairing & UI**: `scripts/bilingual.js` automatically pairs `foo.md` ↔ `foo_en.md` (or via explicit `bilingual_pair`), injects `hreflang` links, shows the top navbar language toggle ONLY on bilingual posts + Home/list pages, switches languages smoothly in place while preserving scroll position, and translates navbar menus/cards when switched to `EN`. Posts without `_en.md` require zero edits.
-- **Shared assets**: Reuse the exact `/figures/...` paths from the Chinese post.
+- **Shared assets & canonical taxonomy**: Reuse the exact `/figures/...` paths (or `_en` diagram variants when localized) and keep YAML `category:` / `tags:` identical to the Chinese post so all `/categories/` and `/tags/` links resolve without 404s (client-side `TAG_EN_MAP` / `CATEGORY_EN_MAP` in `source/js/bilingual.js` and `scripts/bilingual.js` translate Chinese names automatically; add new Chinese tags there when introduced).
 
 ## 5. Build & Verification Checklist
 

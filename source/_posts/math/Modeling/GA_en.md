@@ -4,9 +4,9 @@ hide: true
 lang: en
 math: true
 category:
-  - Mathematical Modeling
+  - 数学建模
 tags:
-  - Randomized Algorithms
+  - 随机算法
 abbrlink: 25104-en
 date: 2022-01-26 22:14:26
 index_img:

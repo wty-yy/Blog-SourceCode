@@ -7,7 +7,7 @@ category:
   - coding
   - atcoder
 tags:
-  - Constructive Algorithms
+  - 构造题
 abbrlink: 35891-en
 date: 2023-04-11 20:27:00
 index_img:

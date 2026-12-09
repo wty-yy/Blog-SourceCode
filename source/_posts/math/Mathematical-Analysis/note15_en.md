@@ -5,7 +5,7 @@ lang: en
 math: true
 category:
   - Math
-  - Mathematical Analysis
+  - 数学分析
 abbrlink: 1783-en
 date: 2021-12-29 21:10:37
 index_img:

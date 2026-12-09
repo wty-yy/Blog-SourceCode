@@ -7,8 +7,8 @@ category:
   - coding
   - atcoder
 tags:
-  - Two Pointers
-  - Constructive
+  - 双指针
+  - 构造
 abbrlink: 57678-en
 date: 2021-08-23 14:08:53
 index_img:

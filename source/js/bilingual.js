@@ -26,6 +26,7 @@
   };
 
   var CATEGORY_EN_MAP = {
+    '原创': 'Original',
     '比赛': 'Competitions',
     '机器学习': 'Machine Learning',
     '机器学习实战': 'Hands-On ML',
@@ -40,6 +41,58 @@
     '数学建模': 'Math Modeling',
     '杂记': 'Notes',
     '其他': 'Others'
+  };
+
+  var TAG_EN_MAP = {
+    '3D打印': '3D Printing',
+    'Dirichlet卷积': 'Dirichlet Convolution',
+    'Mobius反演': 'Möbius Inversion',
+    '二分答案': 'Binary Search',
+    '交互题': 'Interactive',
+    '位运算': 'Bitwise Ops',
+    '分治': 'Divide & Conquer',
+    '动态规划': 'DP',
+    '原根': 'Primitive Root',
+    '双指针': 'Two Pointers',
+    '图论': 'Graph Theory',
+    '多项式': 'Polynomials',
+    '字符串': 'Strings',
+    '并查集': 'DSU',
+    '插值多项式': 'Interpolation Polynomial',
+    '插值法': 'Interpolation',
+    '数列': 'Sequences',
+    '数论': 'Number Theory',
+    '数论分块': 'Floor Division Chunking',
+    '暴力': 'Brute Force',
+    '暴力题': 'Brute Force',
+    '曲线积分': 'Line Integral',
+    '曲面积分': 'Surface Integral',
+    '最小割': 'Min-Cut',
+    '构造': 'Constructive',
+    '构造题': 'Constructive',
+    '树': 'Trees',
+    '模型测试': 'Model Benchmark',
+    '模拟': 'Simulation',
+    '模拟退火': 'Simulated Annealing',
+    '模拟题': 'Simulation',
+    '测度': 'Measure Theory',
+    '状压dp': 'Bitmask DP',
+    '神经网络': 'Neural Networks',
+    '积分': 'Integrals',
+    '线性回归': 'Linear Regression',
+    '线段树': 'Segment Tree',
+    '组合数学': 'Combinatorics',
+    '网络流': 'Network Flow',
+    '群': 'Groups',
+    '群论': 'Group Theory',
+    '莫比乌斯反演': 'Möbius Inversion',
+    '计算几何': 'Computational Geometry',
+    '贪心': 'Greedy',
+    '贪心题': 'Greedy',
+    '远程桌面': 'Remote Desktop',
+    '递归': 'Recursion',
+    '错题': 'Mistakes Log',
+    '随机算法': 'Randomized Algorithms'
   };
 
   var PAGE_SUBTITLE_EN_MAP = {
@@ -191,6 +244,13 @@
       : trimmed;
   }
 
+  function translateTagName(name) {
+    var trimmed = (name || '').trim();
+    return Object.prototype.hasOwnProperty.call(TAG_EN_MAP, trimmed)
+      ? TAG_EN_MAP[trimmed]
+      : trimmed;
+  }
+
   function translatePageTitleString(zhStr, lang) {
     if (lang !== 'en') return zhStr;
     var s = (zhStr || '').trim();
@@ -203,7 +263,7 @@
     }
     var tagMatch = s.match(/^标签\s*-\s*(.+)$/);
     if (tagMatch) {
-      return 'Tag - ' + tagMatch[1].trim();
+      return 'Tag - ' + translateTagName(tagMatch[1]);
     }
     return s;
   }
@@ -448,6 +508,34 @@
           }
           break;
         }
+      }
+    }
+
+    // 9b. Home cards & post bottom category chains (.post-metas a.category-chain-item)
+    var chainLinks = document.querySelectorAll('.post-metas a.category-chain-item');
+    for (var cl = 0; cl < chainLinks.length; cl++) {
+      var cLink = chainLinks[cl];
+      if (cLink.dataset.biZh === undefined) {
+        cLink.dataset.biZh = cLink.textContent.trim();
+      }
+      cLink.textContent = lang === 'en' ? translateCategoryName(cLink.dataset.biZh) : cLink.dataset.biZh;
+    }
+
+    // 9c. Home cards & post bottom tag links (.post-metas a[href^="/tags/"]) and /tags/ tag cloud
+    var tagLinks = document.querySelectorAll('.post-metas a[href^="/tags/"], .tagcloud a');
+    for (var tl = 0; tl < tagLinks.length; tl++) {
+      var tLink = tagLinks[tl];
+      if (tLink.dataset.biZh === undefined) {
+        tLink.dataset.biZh = tLink.textContent.trim();
+      }
+      if (lang === 'en') {
+        var rawTag = tLink.dataset.biZh;
+        var hasHash = rawTag.charAt(0) === '#';
+        var bareTag = hasHash ? rawTag.slice(1).trim() : rawTag;
+        var enTag = translateTagName(bareTag);
+        tLink.textContent = hasHash ? '#' + enTag : enTag;
+      } else {
+        tLink.textContent = tLink.dataset.biZh;
       }
     }
 

@@ -4,7 +4,7 @@ hide: true
 lang: en
 math: true
 category:
-  - Reinforcement Learning
+  - 强化学习
 abbrlink: 52897-en
 date: 2025-02-16 13:02:15
 index_img:

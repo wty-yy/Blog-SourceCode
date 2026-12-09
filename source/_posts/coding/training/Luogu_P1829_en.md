@@ -7,9 +7,9 @@ category:
   - coding
   - training
 tags:
-  - Number Theory
+  - 数论
   - Mobius
-  - Dirichlet Convolution
+  - Dirichlet卷积
 abbrlink: 2613-en
 date: 2021-08-17 17:08:34
 index_img:

@@ -6,7 +6,7 @@ math: true
 category:
   - Math
 tags:
-  - Bitwise Operations
+  - 位运算
 abbrlink: 20654-en
 date: 2021-08-30 16:18:25
 index_img:

@@ -9,9 +9,9 @@ index_img:
 banner_img:
 category:
  - Math
- - Modern Algebra
+ - 近世代数
 tags:
- - Group
+ - 群
 ---
 
 ## Definition 1 (Cyclic Groups)

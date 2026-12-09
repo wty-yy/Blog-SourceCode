@@ -5,10 +5,10 @@ lang: en
 math: true
 category:
   - Math
-  - Modern Algebra
+  - 近世代数
 tags:
-  - Group Theory
-  - Number Theory
+  - 群论
+  - 数论
 abbrlink: 54884-en
 date: 2021-09-20 21:54:52
 index_img:
