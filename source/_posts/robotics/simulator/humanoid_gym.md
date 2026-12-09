@@ -464,7 +464,7 @@ $$
 其中 $\text{fd}_{min}=0.2, \text{fd}_{max}=0.5$
 
 {% spoiler "奖励图像" %}
-![奖励图像](/figures/robotics/humanoid_gym/feet_distance_reward.png)
+![奖励图像](/figures/robotics/simulator/humanoid_gym/feet_distance_reward.png)
 {% endspoiler %}
 ```python
 def _reward_feet_distance(self):

@@ -75,7 +75,7 @@ IsaacSim安装：在`4.5.0`之后就可以直接在官网下载可执行的Isaac
     - 官方教程推荐：在IsaacSim安装目录下的`$ISAAC_PATH/standalone_examples/api`中，有各种插件对应的api接口使用教程，可以选择感兴趣的样例进行学习
     - 用途：通过Python单独启动仿真，缺点是每次启动新的仿真需要花费时间，常用于RL训练
 #### 关键词及Core API调用关系
-![调用关系示意图](/figures/robotics/isaac_sim_note/WorldSceneStage.png)
+![调用关系示意图](/figures/robotics/simulator/isaac_sim_note/WorldSceneStage.png)
 
 官方在[Core API Overview](https://docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/core_api_overview.html#application-vs-simulation-vs-world-vs-scene-vs-stage)中对所有的接口进行大致介绍，我这里重新梳理一遍（结合自己在代码中使用的逻辑）：
 - Prim：Primitive（原始的）表示物体的本体属性，例如质量、外形、关节连接等
@@ -88,7 +88,7 @@ IsaacSim安装：在`4.5.0`之后就可以直接在官网下载可执行的Isaac
 - App：对Simulation的上层管理，例如渲染、用户交互（添加物体、控制仿真是否继续）
 
 总的来说，我将上述关系总结为下图便于理解，下文的常用API使用方法也按照上述分类进行
-![IsaacSim Core API关系图](/figures/robotics/isaac_sim_note/isaac_sim_core_api_graph.drawio.png)
+![IsaacSim Core API关系图](/figures/robotics/simulator/isaac_sim_note/isaac_sim_core_api_graph.drawio.png)
 
 ## GUI常用操作
 ### 快捷键
@@ -137,7 +137,7 @@ URDF, MJCF, USD都是保存机器人的配置文件，后两个可以包含更�
 
 {%
     dplayer
-    "url=/videos/revolute_joint_missing_position.mp4"
+    "url=/figures/robotics/simulator/isaac_sim_note/revolute_joint_missing_position.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放

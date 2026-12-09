@@ -20,7 +20,7 @@ banner\_img:
 
 全部 5 件 3D 打印结构件经全总装零干涉核验，配套提供完整工程 STEP/STL、1080p 螺丝规格爆炸装配视频以及可直接接入 `unitree_mujoco_go2` 与 `go2_rl_lab_dev` 的轻量仿真模型
 
-| <img src="/figures/robotics/real/go2/upper_shell/go2_v25_overview.jpg" alt="Go2 Upper Shell V25 虚拟总装" style="max-height: 340px; width: auto;" /> | <img src="/figures/robotics/real/go2/upper_shell/go2_real_overview.jpg" alt="Go2 顶部传感套件真机装机效果" style="max-height: 340px; width: auto;" /> |
+| <img src="/figures/robotics/real/go2/go2_upper_shell/go2_v25_overview.jpg" alt="Go2 Upper Shell V25 虚拟总装" style="max-height: 340px; width: auto;" /> | <img src="/figures/robotics/real/go2/go2_upper_shell/go2_real_overview.jpg" alt="Go2 顶部传感套件真机装机效果" style="max-height: 340px; width: auto;" /> |
 | :---: | :---: |
 | V25 虚拟总装效果 | Go2 真机装机效果 |
 
@@ -72,7 +72,7 @@ Go2_Upper_Shell_V25/
 
 {%
     dplayer
-    "url=/figures/robotics/real/go2/upper_shell/Go2_V25_Exploded_Assembly_Fastener_Labels_1080p.mp4"
+    "url=/figures/robotics/real/go2/go2_upper_shell/Go2_V25_Exploded_Assembly_Fastener_Labels_1080p.mp4"
     "loop=yes"
     "theme=#FADFA3"
     "autoplay=false"
@@ -116,7 +116,7 @@ Go2_Upper_Shell_V25/
 
 下图左侧为整套传感支架在 Go2 真机上的装机走线总览，右侧为尾部拓展坞 4 路接口的实拍放大标注（点击任意图片可放大查看高清细节）：
 
-| ![Go2 顶部传感套件实机装机与接线标注](/figures/robotics/real/go2/upper_shell/go2_real_wiring.jpg) | ![Go2 尾部拓展坞接口接线放大标注](/figures/robotics/real/go2/upper_shell/go2_rear_ports_detail.jpg) |
+| ![Go2 顶部传感套件实机装机与接线标注](/figures/robotics/real/go2/go2_upper_shell/go2_real_wiring.jpg) | ![Go2 尾部拓展坞接口接线放大标注](/figures/robotics/real/go2/go2_upper_shell/go2_rear_ports_detail.jpg) |
 | :---: | :---: |
 | 整机顶部装机效果与走线总览 | 尾部拓展坞 4 路接口接线放大细节 |
 
@@ -136,11 +136,11 @@ Go2_Upper_Shell_V25/
   - **支撑**：开启树状（自动）支撑，阈值角度 `30°`，勾选 **“仅在打印板生成”**
   - **冷却（极关键）**：在耗材丝设置 → 冷却模式中，**务必将辅助部件冷却风扇（Aux Fan）提速至 `0%`**，防止吹偏大面积底面导致翘边或层间结合力骤降
 
-| ![Bambu Studio 强度参数设置](/figures/robotics/real/go2/upper_shell/bambu_strength.jpg) | ![Bambu Studio 树状支撑设置](/figures/robotics/real/go2/upper_shell/bambu_support.jpg) |
+| ![Bambu Studio 强度参数设置](/figures/robotics/real/go2/go2_upper_shell/bambu_strength.jpg) | ![Bambu Studio 树状支撑设置](/figures/robotics/real/go2/go2_upper_shell/bambu_support.jpg) |
 | :---: | :---: |
 | 强度：6 层墙、顶/底 5 层、35% 螺旋体填充 | 支撑：树状(自动) + 仅在打印板生成 |
 
-<p><img src="/figures/robotics/real/go2/upper_shell/bambu_cooling.jpg" alt="Bambu Studio 耗材丝冷却模式关闭辅助风扇" style="max-width: 680px; width: 100%;" /></p>
+<p><img src="/figures/robotics/real/go2/go2_upper_shell/bambu_cooling.jpg" alt="Bambu Studio 耗材丝冷却模式关闭辅助风扇" style="max-width: 680px; width: 100%;" /></p>
 
 ## 仿真模型（URDF & MuJoCo XML）
 
@@ -171,7 +171,7 @@ Go2_Upper_Shell_V25/
 
 整套机载网络采用 **“传感器有线直连 + 控制端经 MT3000 无线互通”** 的架构，整体拓扑如下：
 
-![Go2 机载传感直连与 MT3000 无线组网拓扑](/figures/robotics/real/go2/upper_shell/go2_network_topology.png)
+![Go2 机载传感直连与 MT3000 无线组网拓扑](/figures/robotics/real/go2/go2_upper_shell/go2_network_topology.png)
 
 - **拓展坞无线接入 MT3000**：将 **腾达 AX900 无线网卡** 插在 Go2 拓展坞尾部 `USB` 口，在拓展坞系统内无线连接机背的 **GL-MT3000**（优先连接 `5GHz` 频段）
 - **电脑 / 手机同网互通**：电脑与手机直接连接同一个 **GL-MT3000** Wi-Fi 后，即可与 Go2 拓展坞处于同一局域网并直接互访（SSH、ROS 调试与控制）；路由器 IP 网段与中继配置细节参考 [G1 背包 MT3000 配置](/posts/4046/#mt3000配置)

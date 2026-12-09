@@ -19,7 +19,7 @@ tags:
 完成安装后，先打开Arduino界面，点击左上角第二各按钮Upload试一下能否烧录，如果报错`can't open device "/dev/**": Permission denied`，执行`sudo usermod -a -G dialout $USER`，登出重进一下即可，再测试能否烧录
 
 VSCode打开设置搜索`arduino path`，将Arduino的安装路径添上，打开工作空间（最好是默认路径`~/Arduino`(Linux)，`C:/user/<usr_name>/Arduino`(Windows)），`ctrl+shift+p`输入`arduino initialize`回车，创建空白项目，选择开发板类型，右下角Serial Port点击选择对应的USB接口，如下图所示
-![VSCode配置端口+烧录](/figures/robotics/Arduino/VSCode配置烧录.png)
+![VSCode配置端口+烧录](/figures/robotics/arduino/VSCode配置烧录.png)
 
 ## 样例学习
 官方样例详细解释[Arduino - Built-in Examples](https://docs.arduino.cc/built-in-examples/)，每一个样例都有对应的电路图和示意图
@@ -48,7 +48,7 @@ void loop() {
 }
 ```
 在VSCode中再安装一个[Serial Plotter插件](https://marketplace.visualstudio.com/items?itemName=badlogicgames.serial-plotter)可以绘制端口数据的图像，`ctrl+shift+p`输入`serial plotter`回车，在新窗口中选择对应的端口，比特率选择9600，点击Start即可看到曲线图：
-![逻辑电压读取](/figures/robotics/Arduino/serial_plotter.png)
+![逻辑电压读取](/figures/robotics/arduino/serial_plotter.png)
 **注意**: 每次烧录前，需要点击Serial Plotter中的Stop按钮，暂停端口数据的读取，否则被占用无法烧录程序
 #### Blink
 在Mega 2560官网介绍上可以找到[Pinout.pdf](https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf)对每个针脚功能和编号进行了介绍，如果我们要用哪个针脚可以直接输入对应名称（已进行宏定义声明了）
@@ -130,7 +130,7 @@ void loop() {
 |`AnalogWrite(pin_id, val)`|**D**开头|模拟信号输出，通过PWM波形式，将`val`(0~255)等比例转换为0~5V模拟电压|
 
 同时，通过加入分压电阻，我们可以计算出在读入模拟信号时，Arduino中内置的上拉电阻阻值为$11.67\times 10^3\Omega$，可选的上拉电阻阻值为$162\Omega$，测量模拟输出与分压电路电路图如下:
-![分压电路](/figures/robotics/Arduino/voltage_divider_circuit.png)
+![分压电路](/figures/robotics/arduino/voltage_divider_circuit.png)
 其中$R_{in}$为Arduino的内置电阻，$R_3$为分压电阻，可以将**红色部分**理解为模拟输入部分的电路图。因为如果我们直接连接A0和2号针脚时，模拟输入为$1023$，而串联一个$R_3=10^3\Omega$的分压电阻时，模拟输入为$922$，简单计算
 $$
 \frac{R_{in}}{R_{in}+R_3}=\frac{922}{1023}\Rightarrow R_{in}=\frac{922}{1024-922}\times 10^3\approx 9\times 10^3\Omega
@@ -165,11 +165,11 @@ void loop() {
 }
 ```
 同时绘制`pwm`和`p1`得到如下图像，可以看出PWM波就是通过调整占空比来模拟不同的电压输出，左侧低电压，占空比更小（更多为0V），右侧高电压，占空比更大
-![模拟输入PWM波](/figures/robotics/Arduino/analog_input_pwm.png)
+![模拟输入PWM波](/figures/robotics/arduino/analog_input_pwm.png)
 
 #### 中断控制LED
 Arduino还支持终端信号，例如可以将数字输入信号作为中断触发条件，从而作为LED开关，电路图如下:
-![中断控制LED](/figures/robotics/Arduino/interrupt_control_led_circuit.png)
+![中断控制LED](/figures/robotics/arduino/interrupt_control_led_circuit.png)
 ```ino
 const byte interrupt_pin = 2;  // 中断引脚
 volatile byte state = LOW;    // 用于存储LED状态的变量

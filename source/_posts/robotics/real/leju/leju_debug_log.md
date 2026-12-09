@@ -94,7 +94,7 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/drake/lib
 调取tensorboard报错`TypeError: MessageToJson() got an unexpected keyword argument 'including_default_value_fields`：降级即可解决`pip install tensorboard==2.12.0 protobuf==3.20.2`
 
 在下位机上测试预测时间误差，没看出很大问题
-![Mujoco上MPC计算时间误差图像](/figures/robotics/real/kuavo42/tb_logger_leju_down_mujoco.png)
+![Mujoco上MPC计算时间误差图像](/figures/robotics/real/leju/leju_debug_log/tb_logger_leju_down_mujoco.png)
 
 通过将`~/kuavo-rl-opensource/installed`拷贝到`~/kauvo-rl-controller-xjtu/`下，即更换驱动程序，使`kuavo-rl-controller-xjtu`的程序可以运行，得到的延迟曲线如图所示，虽然延迟不高，但不清楚为什么控制效果仍然非常不好，有明显的颤抖（这个重启下电机即可）
 
@@ -125,7 +125,7 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/drake/lib
 15. 重启电机，启动`kuavo-ros-opensource-beta`，向前走非常不稳，高度站得很低，最后走倒了（日志时间为`~/.ros/stdout/2025-03-10_17-57-33`）
 16. 重启电机，启动`kuavo-ros-opensource-beta`，9号电机编码器直接无法读取到数据了，无法启动（日志时间为`~/.ros/stdout/2025-03-10_17-59-56`）
 
-![真机上时间延迟](/figures/robotics/real/kuavo42/tb_logger_leju_down_real.png)
+![真机上时间延迟](/figures/robotics/real/leju/leju_debug_log/tb_logger_leju_down_real.png)
 
 ### 2025.3.11.
 #### 上午

@@ -113,4 +113,4 @@ using namespace pt;
 
 下图中，黑色边为图 $G$，红色边为 $T$ 和 $T'$，铅笔给出了图 $G'$。
 
-![平面Euler定理](/figures/geometry.assets/plane_Euler_theorem.jpg)
+![平面Euler定理](/figures/coding/algorithm/geometry/plane_Euler_theorem.jpg)

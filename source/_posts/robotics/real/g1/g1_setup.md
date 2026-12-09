@@ -372,11 +372,11 @@ if __name__ == "__main__":
 
 ```
 {% endspoiler %}
-![g1 yolo11m demo](/figures/robotics/real/g1/g1_yolo11_demo.png)
+![g1 yolo11m demo](/figures/robotics/real/g1/g1_setup/g1_yolo11_demo.png)
 
 ### 测试Mid-360
 进入终端时, 会默认弹出来对ROS版本的选择, 我们输入1回车, 就进入foxy版本, 运行`rviz2`命令打开可视化界面, 点击左下角`add`按钮, 找到弹出窗口中的`By topic`, 选择`/utlidar/cloud_livox_mid360`点击`OK`, 然后将左上角的`Fixed Frame`右侧框中输入`livox_frame`即可看到雷达信息
-![g1 mid360 demo](/figures/robotics/real/g1/g1_mid-360_demo.png)
+![g1 mid360 demo](/figures/robotics/real/g1/g1_setup/g1_mid-360_demo.png)
 
 ## 运控开发
 ...

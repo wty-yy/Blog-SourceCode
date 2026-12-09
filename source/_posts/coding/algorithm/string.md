@@ -450,7 +450,7 @@ TNode* merge(TNode *p1, TNode *p2) {  // 线段树合并，也必须用指针，
 
 第二个结论是第一个结论的特例，也就是基于第一问求出每个非叶子节点合并时会被创建多少次，如下图所示
 
-![segment_tree_merge](/figures/string.assets/segment_tree_merge.jpg)
+![segment_tree_merge](/figures/coding/algorithm/string/segment_tree_merge.jpg)
 
 根据上述结果，我们还可以给出线段树合并的开的节点数具体应该是$n\log n/2$，$n$为节点数目，再加上初始时的所有线段树的节点数目$n\log 2n$，于是总的节点数目应该开到$2n\log n$，也就是$n=10^5$，线段树大概要开到$3.6\times 10^6$。
 

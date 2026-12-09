@@ -15,7 +15,7 @@ tags:
 
 SAC算法可以简单理解为一种将Q-Learning用于策略 $\pi_{\theta}(a|s)$ 估计的算法，由于使用了策略网络，所以可以用于解决连续问题，与梯度策略定理(A2C)或策略迭代定理(TRPO,PPO)不同，SAC策略网路的更新目标浅显易赅，就是要近似 $Q_{\pi^*}(s,\cdot)$ 对应的 `softmax` 分布，不过这里的价值状态函数还引入了熵正则项，直观理解就是将原有的奖励 $r_t$ 的基础上**加入了下一个状态的信息熵**，从而变为 $r_t^{\pi} := r_t + \gamma \alpha \mathcal{H}(\pi(\cdot|s_{t+1}))$（其中 $\alpha$ 为温度系数，$\mathcal{H}$ 为信息熵），我们可以用下图来对其进行直观理解，其中红色部分就是SAC折后回报所包含的项：
 
-<p align="center"><img src="/figures/RL/SAC/SAC_rewards.jpg" alt="SAC奖励由红色部分构成" width="500px" text-align="center"></p>
+<p align="center"><img src="/figures/computer/RL/SAC/SAC_rewards.jpg" alt="SAC奖励由红色部分构成" width="500px" text-align="center"></p>
 
 > 参考文献：1. [Soft Actor-Critic Algorithms and Applications](https://arxiv.org/abs/1812.05905)
 

@@ -48,7 +48,7 @@ sudo zerotier-cli info
 
 | network id复制 | 网络IP段配置 |
 |-|-|
-| ![network id复制](/figures/tools/zerotier/network_id.png) | ![IP段配置](/figures/tools/zerotier/ip_config.png) |
+| ![network id复制](/figures/tools/zerotier_local_network/network_id.png) | ![IP段配置](/figures/tools/zerotier_local_network/ip_config.png) |
 
 点击复制按钮复制network id，例如 `48d6023c46856feb`，在终端加入这个网络
 
@@ -71,7 +71,7 @@ sudo zerotier-cli listnetworks
 
 | 编辑对应的设备 | 设备配置 |
 |-|-|
-| ![找到设备](/figures/tools/zerotier/member_config1.png) | ![设备配置](/figures/tools/zerotier/member_config2.png) |
+| ![找到设备](/figures/tools/zerotier_local_network/member_config1.png) | ![设备配置](/figures/tools/zerotier_local_network/member_config2.png) |
 
 授权之后，等几秒到几十秒，再回到终端执行：
 
@@ -105,7 +105,7 @@ sudo zerotier-cli join 48d6023c46856feb
 
 我使用了小米的AX3000T路由器，结果发现一个局域网内的相互无法访问到，网外的设备也无法访问到这个局域网内的设备，只需进入`192.168.31.1`的路由器管理界面，点击：高级设置-端口转发-UPnP状态，打开UPnP，再找到DMZ打开，并在使用ZeroTier的设备上查看IP地址，填入DMZ的IP地址，保存后就可以了。
 
-![小米路由器配置](/figures/tools/zerotier/xiaomi_wifi_config.png)
+![小米路由器配置](/figures/tools/zerotier_local_network/xiaomi_wifi_config.png)
 
 ### 两个planet网络无法同时连接
 

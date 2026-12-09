@@ -362,7 +362,7 @@ keras.utils.plot_model(model, show_shapes=True)  # 并且可以绘制模型结�
 rebuild_model = keras.Model.from_config(model.get_config())  # 可通过Model.from_config重建，类似Layer.from_config进行重建
 ```
 
-![模型结构图](/figures/inside_tensorflow/functional_api_model1.png)
+![模型结构图](/figures/computer/DeepLearning/TensorFlow/Inside-TF-Keras/functional_api_model1.png)
 
 #### 例子2
 
@@ -392,5 +392,5 @@ model = keras.Model(inputs, (x, outputs1))
 keras.utils.plot_model(model, show_shapes=True)
 ```
 
-![模型结构图](/figures/inside_tensorflow/functional_api_model2.png)
+![模型结构图](/figures/computer/DeepLearning/TensorFlow/Inside-TF-Keras/functional_api_model2.png)
 

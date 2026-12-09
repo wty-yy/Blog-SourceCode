@@ -16,7 +16,7 @@ tags:
 cnpm install hexo-tag-dplayer  # 如果安装了cnpm的话，用镜像源下载
 npm install hexo-tag-dplayer  # 或者直接用npm安装
 ```
-![到blog根目录下安装hexo-tag-dplayer](/figures/Blog/Video_cnpm_install.png)
+![到blog根目录下安装hexo-tag-dplayer](/figures/blog/Video/Video_cnpm_install.png)
 
 > 必须到根目录下安装，因为会对`package.json`文件进行修改
 
@@ -25,7 +25,7 @@ npm install hexo-tag-dplayer  # 或者直接用npm安装
 ```markdown
 {%
     dplayer
-    "url=/videos/AGX_rs_ros_node_python_yolov11.mp4"
+    "url=/figures/robotics/jetson_agx_orin/AGX_rs_ros_node_python_yolov11.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放
@@ -41,7 +41,7 @@ npm install hexo-tag-dplayer  # 或者直接用npm安装
 
 {%
     dplayer
-    "url=/videos/AGX_rs_ros_node_python_yolov11.mp4"
+    "url=/figures/robotics/jetson_agx_orin/AGX_rs_ros_node_python_yolov11.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放

@@ -93,7 +93,7 @@ sudo ./src/catkin/bin/catkin_make_isolated --install -DCMAKE_BUILD_TYPE=Release 
 
 > 如果分开编译和安装，可能在安装时报错，因此还是这样编译并安装成功率更高
 
-![全部编译184个包用时33min59s](/figures/robotics/ros1_and_ros2/ros1_compile_finished.png)
+![全部编译184个包用时33min59s](/figures/robotics/ros/ros1_and_ros2/ros1_compile_finished.png)
 
 最后安装下
 ```bash
@@ -126,7 +126,7 @@ source /opt/ros/humble/setup.sh
 rviz2
 ```
 可以得到如下的效果
-![同时显示rviz和rviz2](/figures/robotics/ros1_and_ros2/ros1_and_ros2_show_rviz.png)
+![同时显示rviz和rviz2](/figures/robotics/ros/ros1_and_ros2/ros1_and_ros2_show_rviz.png)
 
 ## ros1_bridge安装
 参考 [ros1_bridge安装及自定义消息](/posts/62745/)

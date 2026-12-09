@@ -85,7 +85,14 @@ source install/setup.sh
 ros2 run my_test my_test.py  # 启动
 ```
 
-**提醒一下**：`#!/usr/bin.env python3`是必须要有的，或者写死python路径（不推荐），`chmod +x path/to/your/script.py`修改可执行权te
+**提醒一下**：`#!/usr/bin/env python3`是必须要有的，或者写死python路径（不推荐），`chmod +x path/to/your/script.py`修改可执行权限。
+
+{% spoiler "my_test.py" %}
+```python
+#!/usr/bin/env python3
+import sys
+import rclpy
+from rclpy.node import Node
 from std_msgs.msg import String
 from threading import Thread
 
@@ -217,7 +224,7 @@ with open(path_urdf_file, 'r') as urdf_file:
 [YouTube -  How do we describe a robot? With URDF! | Getting Ready to build Robots with ROS #7 ](https://www.youtube.com/watch?v=CwdbsvcpOHM)讲解的非常好，URDF本质上就是描述的两两连接处（link）之间的变换（joint），如下图所示。
 
 这个机器包含4个links：`Base, Slider, Arm, Camera`，两两link之间存在相对位置关系，我们用欧拉角（三维旋转平移变换）来表述从父类到子类的变换，分别为：`Slider Joint`（从Base到Slider，后面同理），`Arm Joint, Cam Joint`，不难发现整个机器人仅存在一个link没有joint，通常称之为`Base`或`base_link`，它将作为我们机器人的原点。
-![urdf joint and link example](/figures/robotics/ros2/urdf_joint_and_link.png)
+![urdf joint and link example](/figures/robotics/ros/ros2_note/urdf_joint_and_link.png)
 
 > 两个URDF样例，可以参考：xacro手动编写的简易小车[GitHub - demo/robot_main.xacro](https://github.com/wty-yy/ros-car-cubot/blob/v2-cubot-sim-demo/description/demo/robot_main.xacro)，sw2urdf转化的包含mesh的详细小车[GitHub - cubot_v2/urdf/cubot_v2_sw2urdf.urdf](https://github.com/wty-yy/ros-car-cubot/blob/v2-cubot-sim-demo/description/cubot_v2/urdf/cubot_v2_sw2urdf.urdf)
 
@@ -247,17 +254,17 @@ with open(path_urdf_file, 'r') as urdf_file:
     - `<axis xyz="1 0 0">`：定义type的变换轴，例如`revolute`将axis作为旋转轴（对于`fixed`可以没有）
     - `<limit lower=* upper=* velocity=* effort=*>`：对关节变换进行限制（可以没有）
 
-![urdf常用的Joint类型](/figures/robotics/ros2/urdf_common_joint_types.png)
+![urdf常用的Joint类型](/figures/robotics/ros/ros2_note/urdf_common_joint_types.png)
 
 ### URDF模型显示
 这里以[GitHub - wty-yy/ros-car-cubot tag:v2-cubot-sim-demo](https://github.com/wty-yy/ros-car-cubot/tree/v2-cubot-sim-demo)为例，[`launch/rsp.launch.py`](https://github.com/wty-yy/ros-car-cubot/blob/v2-cubot-sim-demo/launch/rsp.launch.py)文件能够将xacro转为URDF配置，并通过robot state publisher将URDF发布到`/tf`和`/robot_description`两个topic上，并且会创建`/robot_state_publisher robot_description`全局变量（该变量存储的就是URDF文件信息）:
-![URDF robot state publisher struct )](/figures/robotics/ros2/urdf_rsp_struct.png)
+![URDF robot state publisher struct )](/figures/robotics/ros/ros2_note/urdf_rsp_struct.png)
 > 上图来自[YouTube - Creating a rough 3D model of our robot with URDF 208s](https://www.youtube.com/watch?v=BcjHyhV0kIs&t=208s)
 
 如果我们此时打开`rviz2`查看小车的模型会发现两个轮子无法正常显示，这是因为两者存在一个可变的TF(transform)，也就是joint为`continue`关系，TF在一个可选的范围内变换，模型并不知道当前变换的具体值，因此无法显示，这就需要一个`joint_state_publisher`来产生一个虚拟的`/joint_states`节点，告诉`robot_state_publisher`当前TF具体是多少（如果是真机上使用，则需要用真机的`/joint_states`了），执行[`launch/display.launch.py`](https://github.com/wty-yy/ros-car-cubot/blob/v2-cubot-sim-demo/launch/display.launch.py)即可看到完成的小车了。完整显示小车的节点关系图如上图所示，效果对比图如下所示。
 |no joint state|with joint state|
 |-|-|
-|![no joint state](/figures/robotics/ros2/rsp_no_joint_state.png)|![with joint state](/figures/robotics/ros2/rsp_with_joint_state.png)|
+|![no joint state](/figures/robotics/ros/ros2_note/rsp_no_joint_state.png)|![with joint state](/figures/robotics/ros/ros2_note/rsp_with_joint_state.png)|
 
 ### SolidWorks模型转换为URDF
 #### SolidWorks转ROS1的URDF文件
@@ -268,7 +275,7 @@ with open(path_urdf_file, 'r') as urdf_file:
 
 |links|对应坐标系|
 |-|-|
-|![links](/figures/robotics/ros2/sw2urdf_sw_links.png)|![axises](/figures/robotics/ros2/sw2urdf_sw_axises.png)|
+|![links](/figures/robotics/ros/ros2_note/sw2urdf_sw_links.png)|![axises](/figures/robotics/ros/ros2_note/sw2urdf_sw_axises.png)|
 #### ROS1的URDF转ROS2的URDF
 这里使用fish1sheep的转换代码[GitHub - sw2urdf_ROS2](https://github.com/fish1sheep/sw2urdf_ROS2)，我加入了一些简单的功能[GitHub - wty-yy/sw2urdf_ROS2](https://github.com/wty-yy/sw2urdf_ROS2)，使用方法（可参考项目的`README.md`）
 
@@ -322,7 +329,7 @@ ros2 launch urdf_proj gazebo.launch.py  # 启动GAZEBO仿真
 
 |rviz2|gazebo|
 |-|-|
-|![rviz2](/figures/robotics/ros2/rviz2_cubot_urdf.png)|![gazebo](/figures/robotics/ros2/gazebo_cubot_urdf.png)|
+|![rviz2](/figures/robotics/ros/ros2_note/rviz2_cubot_urdf.png)|![gazebo](/figures/robotics/ros/ros2_note/gazebo_cubot_urdf.png)|
 
 #### URDF无法在Gazebo中打开
 > 参考[Robotics Stack Exchange - Where does Gazebo set the GAZEBO_MODEL_PATH environment variable?](https://robotics.stackexchange.com/questions/1170/where-does-gazebo-set-the-gazebo-model-path-environment-variable), [GitHub panda_simulator issues - How do I add an .stl to the gazebo simulation?](https://github.com/justagist/panda_simulator/issues/58)
@@ -447,9 +454,9 @@ def generate_launch_description():
 
 |Gazebo Controller插件逻辑|Gazebo和rsp逻辑关系|
 |-|-|
-|![gazebo control插件逻辑](/figures/robotics/ros2/gazebo_control_plugin_part_struct.png)|![gazebo和rsp逻辑关系](/figures/robotics/ros2/gazebo_control_plugin_full_struct.png)|
+|![gazebo control插件逻辑](/figures/robotics/ros/ros2_note/gazebo_control_plugin_part_struct.png)|![gazebo和rsp逻辑关系](/figures/robotics/ros/ros2_note/gazebo_control_plugin_full_struct.png)|
 
-![节点关系图gazebo+diff drive+rsp+teleop twist keyboard](/figures/robotics/ros2/gazebo_rsp_teleop_twist_keyboard.png)
+![节点关系图gazebo+diff drive+rsp+teleop twist keyboard](/figures/robotics/ros/ros2_note/gazebo_rsp_teleop_twist_keyboard.png)
 
 ### Gazebo中摩擦力/颜色配置
 ```xml
@@ -513,12 +520,12 @@ teleop_node:
 ```
 
 我写了一个launch文件可以同时启动gazebo,rsp,joystick三者[GitHub - launch/launch_all_sim_rsp_joy.launch.py](https://github.com/wty-yy/ros-car-cubot/blob/v2-cubot-sim-demo/launch/launch_all_sim_rsp_joy.launch.py)，直接启动可以看到下图的节点关系：
-![Gazebo + RSP + joystick](/figures/robotics/ros2/gazebo_rsp_joystick_node_graph.png)
+![Gazebo + RSP + joystick](/figures/robotics/ros/ros2_note/gazebo_rsp_joystick_node_graph.png)
 
 这样我们就可以用手柄直接控制仿真中的小车啦！效果如下所示，手柄就可以直接后端控制哦
 {%
     dplayer
-    "url=/videos/gazebo_rsp_joystick_control.mp4"
+    "url=/figures/robotics/ros/ros2_note/gazebo_rsp_joystick_control.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放
@@ -544,10 +551,10 @@ sudo apt install ros-${ROS_DISTRO}-ros2-control ros-${ROS_DISTRO}-ros2-controlle
 ```
 
 ROS2控制器原理简单可以用如下图来理解，分为三个部分，从左到右分别为**控制指令**，**控制器**，**硬件接口（驱动）**，而每个需要使用到的代码语言，接口均需要保证正确才能跑通
-![ros2 control控制小车为例](/figures/robotics/ros2/ros2_control_car_example.png)
+![ros2 control控制小车为例](/figures/robotics/ros/ros2_note/ros2_control_car_example.png)
 
 详细分析每个部分如下图所示，当我们完成驱动器(driver)和控制器(controller)后，我们只需要完成两个配置文件(Yaml, URDF)的修改，即可启动对应的驱动和控制器，从下图看出，硬件接口(Hardware Interface)中只需仿真(Simulator)和真机(Robot)二选一。下面我们分别来介绍如何使用Gazebo和真机作为硬件接口。
-![ros2 controller struct](/figures/robotics/ros2/ros2_controller_struct.drawio.png)
+![ros2 controller struct](/figures/robotics/ros/ros2_note/ros2_controller_struct.drawio.png)
 
 ### GazeboSystem模拟硬件接口
 ```bash
@@ -601,7 +608,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/di
     3. 添加两个controller节点启动命令需要跟随`controller_manager`启动，所以[59行](https://github.com/wty-yy/ros-car-cubot/blob/v2.2-cubot-real-ros2-control/launch/launch_robot.launch.py#L59)用到了`OnProcessStart`函数：`ros2 run controller_manager spawner [diff_cont|joint_broad]`，这两个controller名字正好和第三步的`my_controllers.yaml`中设置的名称一致
 
 成功启动后，我们将看到下图日志信息：
-![ros2 controller成功启动](/figures/robotics/ros2/ros2_controller_start_success.png)
+![ros2 controller成功启动](/figures/robotics/ros/ros2_note/ros2_controller_start_success.png)
 
 控制器启动指令：
 ```bash
@@ -623,7 +630,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r  /cmd_vel:=/d
 
 {%
     dplayer
-    "url=/videos/cubot_real_ros2_control.mp4"
+    "url=/figures/robotics/ros/ros2_note/cubot_real_ros2_control.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放

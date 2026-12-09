@@ -36,7 +36,7 @@ tags:
 
 在YOLOv3中，会在 $3$ 个不同而**缩放尺度(scale)**下每个**网格(cell)**分别预测出 $3$ 个**相对于锚框的边界框**。以下图为例（图片由自己写的数据集预处理代码生成[GitHub]）：
 
-![3个不同网格大小下的标签，红色为真实的标签，橙色为设定好的锚框，在3个不同的网格大小下我们各分配了3个锚框](/figures/CVPR/YOLOv3/test_build_dataset.jpg)
+![3个不同网格大小下的标签，红色为真实的标签，橙色为设定好的锚框，在3个不同的网格大小下我们各分配了3个锚框](/figures/computer/CVPR/yolov3/test_build_dataset.jpg)
 
 这里的网格划分的概念和YOLOv1一致，也就是我们会将每个框正中心所属的网格作为对该框进行预测的网格。在YOLOv1中我们每个网格上会预测2个边界框，而YOLOv3中我们会预测3个边界框，并且宽高是相对于合适大小的锚框的，见下文。
 
@@ -76,7 +76,7 @@ $$
 
 下图是一个非常清晰的网络架构，来自 [知乎 - Algernon](https://zhuanlan.zhihu.com/p/76802514)：
 
-![YOLOv3网络架构](/figures/CVPR/YOLOv3/yolov3-network.jpg)
+![YOLOv3网络架构](/figures/computer/CVPR/yolov3/yolov3-network.jpg)
 
 > 代码：自己实现的[GitHub - (JAX)DarkNet-53 预训练](https://github.com/wty-yy/KataCV/blob/master/katacv/yolov3/darknet53.py)和[GitHub - (JAX)YOLOv3-model 完整模型](https://github.com/wty-yy/KataCV/blob/master/katacv/yolov3/yolov3_model.py)，也有别人用PyTorch实现的[GitHub - (PyTorch)YOLOv3-model](https://github.com/aladdinpersson/Machine-Learning-Collection/blob/master/ML/Pytorch/object_detection/YOLOv3/model.py)
 
@@ -88,7 +88,7 @@ $$
 
 训练结果可以直接查看wandb分享的网页 [ImageNet Result](https://api.wandb.ai/links/wty-yy/21lkb6fg)
 
-![这里我用DarkNet-53在验证集上的结果和ResNet-50结果类似，top1=75%,top5=92%，但是DarkNet-53参数数量还略微大些，推断速度还有待测试](/figures/CVPR/YOLOv3/ResNet50_and_DarkNet53.png)
+![这里我用DarkNet-53在验证集上的结果和ResNet-50结果类似，top1=75%,top5=92%，但是DarkNet-53参数数量还略微大些，推断速度还有待测试](/figures/computer/CVPR/yolov3/ResNet50_and_DarkNet53.png)
 
 #### Neck
 

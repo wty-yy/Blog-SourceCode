@@ -16,7 +16,7 @@ tags:
 
 ## 背包3D模型
 
-| ![backpack](/figures/robotics/real/g1/backpack_wifi/backpack.jpg) | ![backpack_weight](/figures/robotics/real/g1/backpack_wifi/backpack_weight.jpg) |
+| ![backpack](/figures/robotics/real/g1/g1_backpack/backpack.jpg) | ![backpack_weight](/figures/robotics/real/g1/g1_backpack/backpack_weight.jpg) |
 |-|-|
 |<div align='center'>背包安装效果</div>|<div align='center'>背包总重量593.6g</div>|
 
@@ -31,7 +31,7 @@ Onshape在线查看链接：[G1_V21_Five_Parts_and_Screws_Group.step](https://ca
 
 {%
     dplayer
-    "url=/figures/robotics/real/g1/backpack_wifi/G1_V21_exploded_assembly_1080p.mp4"
+    "url=/figures/robotics/real/g1/g1_backpack/G1_V21_exploded_assembly_1080p.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放
@@ -58,7 +58,7 @@ Onshape在线查看链接：[G1_V21_Five_Parts_and_Screws_Group.step](https://ca
 
 在电源适配器的输入端焊上XT30公头，接入靠中间的G1供电口（如下图所示），输出端焊上TYPE-C公头，接入MT3000 Wi-Fi路由器的电源接口，路由器的LAN口接入G1的网口，完成如下图所示的背包安装
 
-| ![backpack_on_g1](/figures/robotics/real/g1/backpack_wifi/backpack_on_g1.jpg) | ![backpack_on_g1_2](/figures/robotics/real/g1/backpack_wifi/backpack_on_g1_2.jpg) |
+| ![backpack_on_g1](/figures/robotics/real/g1/g1_backpack/backpack_on_g1.jpg) | ![backpack_on_g1_2](/figures/robotics/real/g1/g1_backpack/backpack_on_g1_2.jpg) |
 |-|-|
 |<div align='center'>背包安装在G1上</div>|<div align='center'>G1接线</div>|
 
@@ -68,7 +68,7 @@ Onshape在线查看链接：[G1_V21_Five_Parts_and_Screws_Group.step](https://ca
 
 另外的端口转发配置，是指使用中继模式将WiFi连接到另一个居于局域网的路由器上，然后将G1的SSH端口转发到MT3000的WAN口上，这样就可以通过MT3000的IP连接到G1了，下文[连接速度比对](#连接速度比对)有端口转发的方法介绍
 
-| ![MT3000局域网ip配置](/figures/robotics/real/g1/backpack_wifi/MT3000局域网ip配置.png) | ![MT3000端口转发配置](/figures/robotics/real/g1/backpack_wifi/MT3000端口转发配置.png) |
+| ![MT3000局域网ip配置](/figures/robotics/real/g1/g1_backpack/MT3000局域网ip配置.png) | ![MT3000端口转发配置](/figures/robotics/real/g1/g1_backpack/MT3000端口转发配置.png) |
 |-|-|
 |<div align='center'>MT3000局域网ip配置</div>|<div align='center'>MT3000端口转发配置</div>|
 

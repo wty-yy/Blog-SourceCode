@@ -24,7 +24,7 @@ LA1010侧面的针脚可以与正面的图标对应, 总共有16个针脚, 前3�
 ## CAN通讯信号
 这个还要额外要求一个CAN控制器设备, TI开发板必须有个CAN控制器才会发送CAN包, 因为发包必须有控制器返回的ACK消息
 
-| ![img1](/figures/robotics/oscilloscope/pin_select.PNG) | ![img2](/figures/robotics/oscilloscope/can_wiring.jpg) |
+| ![img1](/figures/robotics/oscilloscope_la1010/pin_select.PNG) | ![img2](/figures/robotics/oscilloscope_la1010/can_wiring.jpg) |
 |-|-|
 |<div align='center'>左上角选择需要显示的通道(和你连接的针脚有关)</div>|<div align='center'>接线方法</div>|
 
@@ -72,16 +72,16 @@ void main(void) {
 
 逻辑分析仪中需要做如下配置, 配置完左边三个后, 点击开始采样就可以了, 获取到波形图后, 在右边加入一个解析器, 选择CAN, 调整为合适的波特率(可以再CAN控制器中找到), 然后就可以在右边看到解析出来的信号了:
 
-| ![img1](/figures/robotics/oscilloscope/base_configure.png) | ![img2](/figures/robotics/oscilloscope/can_configure.png) |
+| ![img1](/figures/robotics/oscilloscope_la1010/base_configure.png) | ![img2](/figures/robotics/oscilloscope_la1010/can_configure.png) |
 |-|-|
 |<div align='center'>配置逻辑分析仪</div>|<div align='center'>加入CAN解析器解析信息(解析结果在右下方显示了)</div>|
 
 ### GPIO开关信号
 这个最简单, 我们只需要从[开发板手册](https://www.ti.com/lit/ug/sprui11b/sprui11b.pdf)中找到对应GPIO输出的针脚编号:
-![GPIO与针脚对应关系(0~5部分接口)](/figures/robotics/oscilloscope/GPIO_pins.png)
+![GPIO与针脚对应关系(0~5部分接口)](/figures/robotics/oscilloscope_la1010/GPIO_pins.png)
 
 看到对应的针脚编号就可以去开发板上找对应的数字了, 然后只需要将逻辑分析仪的通道与对应针脚链接即可:
-![GPIO连线(其实没必要连这么多, 只需要连前6个即可)](/figures/robotics/oscilloscope/gpio_wiring.jpg)
+![GPIO连线(其实没必要连这么多, 只需要连前6个即可)](/figures/robotics/oscilloscope_la1010/gpio_wiring.jpg)
 
 参考例程中的`2806xGpioToggle`, 在其中加入我们写的这个简易控制GPIO0~3开关代码:
 ```c
@@ -111,4 +111,4 @@ void main(void) {
 } 	
 ```
 在逻辑分析仪软件中进行配置如下, 启动采样就可以看到波形了, 脉宽与我们设置的100ms十分接近, 由于我们设置了两种初始值, 所以0,2和1,3的波形是相同的:
-![GPIO波形图](/figures/robotics/oscilloscope/gpio_wave.png)
+![GPIO波形图](/figures/robotics/oscilloscope_la1010/gpio_wave.png)

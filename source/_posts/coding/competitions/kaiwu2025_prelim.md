@@ -32,7 +32,7 @@ tags:
 
 | 第1帧地图 | 第1帧周围信息地图 | 第199帧地图 | 第199帧周围信息地图 |
 | - | - | - | - |
-| ![map1](/figures/competitions/kaiwu2025/map1.png) | ![map_around1](/figures/competitions/kaiwu2025/map_around1.png) | ![map199](/figures/competitions/kaiwu2025/map199.png) | ![map_around199](/figures/competitions/kaiwu2025/map_around199.png) |
+| ![map1](/figures/coding/competitions/kaiwu2025_prelim/map1.png) | ![map_around1](/figures/coding/competitions/kaiwu2025_prelim/map_around1.png) | ![map199](/figures/coding/competitions/kaiwu2025_prelim/map199.png) | ![map_around199](/figures/coding/competitions/kaiwu2025_prelim/map_around199.png) |
 
 上图中的颜色分别表示:
 - 蓝色: 英雄
@@ -188,18 +188,18 @@ REW_GLOBAL_SCALE = 1.0  # 奖励缩放系数
 v1.1 wyh训练40h 具身, target_dqn, cnn, buffsize 1e5, gamma=0.9 代码版本[2025 prelim v1.1](https://github.com/wty-yy/kaiwu_taichu/tree/2025_prelim_v1.1)
 | part1 | part2 |
 | - | - |
-| ![part1](/figures/competitions/kaiwu2025/v1.1_wyh_40h_part1.png) | ![part2](/figures/competitions/kaiwu2025/v1.1_wyh_40h_part2.png) | 
+| ![part1](/figures/coding/competitions/kaiwu2025_prelim/v1.1_wyh_40h_part1.png) | ![part2](/figures/coding/competitions/kaiwu2025_prelim/v1.1_wyh_40h_part2.png) |
 
 v1.3 ghw训练20h 具身, ddqn, cnn, buffsize 1e6, gamma=0.995 代码版本[2025 prelim v1.1](https://github.com/wty-yy/kaiwu_taichu/tree/2025_prelim_v1.1)
 | part1 | part2 |
 | - | - |
-| ![part1](/figures/competitions/kaiwu2025/v1.3_ghw_20h_part1.png) | ![part2](/figures/competitions/kaiwu2025/v1.3_ghw_20h_part2.png) | 
+| ![part1](/figures/coding/competitions/kaiwu2025_prelim/v1.3_ghw_20h_part1.png) | ![part2](/figures/coding/competitions/kaiwu2025_prelim/v1.3_ghw_20h_part2.png) |
 
 v1.2 wty训练40h 王者, target_dqn, cnn, buffsize 1e6, gamma=0.9 代码版本[2025 prelim v1.2](https://github.com/wty-yy/kaiwu_taichu/tree/2025_prelim_v1.2)
-![v1.2 wty](/figures/competitions/kaiwu2025/v1.2_wty_40h.jpg)
+![v1.2 wty](/figures/coding/competitions/kaiwu2025_prelim/v1.2_wty_40h.jpg)
 
 v1.1 wty训练26h 王者, target_dqn, cnn, buffsize 1e5, gamma=0.9 代码版本[2025 prelim v1.1](https://github.com/wty-yy/kaiwu_taichu/tree/2025_prelim_v1.1)
-![v1.1 wty](/figures/competitions/kaiwu2025/v1.1_wty_26h.jpg)
+![v1.1 wty](/figures/coding/competitions/kaiwu2025_prelim/v1.1_wty_26h.jpg)
 
 注意: 一定要将`sample_production_and_consumption_ratio`控制在10以下
 
@@ -246,8 +246,8 @@ code
 4. 最后总存在宝箱无法捡完的问题，而且还有明显的重复路径，可能奖励设计还是有问题，需要改进
 
 最终排名，王者前70名进入复赛，具身前50名进入复赛：
-![王者使用模型v1.2](/figures/competitions/kaiwu2025/hok_prelim_result.png)
-![具身使用模型v1.1](/figures/competitions/kaiwu2025/rob_prelim_reseult.png)
+![王者使用模型v1.2](/figures/coding/competitions/kaiwu2025_prelim/hok_prelim_result.png)
+![具身使用模型v1.1](/figures/coding/competitions/kaiwu2025_prelim/rob_prelim_reseult.png)
 
 p.s. 最后结束王者的v1.1才训练出来，估计能排到20多名位置，所以应该还有很多优化空间
 

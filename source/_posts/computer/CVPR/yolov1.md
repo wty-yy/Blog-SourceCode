@@ -72,8 +72,8 @@ def iou(box1: BoxType, box2: BoxType, scale: list | jax.Array = None, keepdim: b
 设 $S, B, C \in \mathbb{Z}^+$ 为三个正整数，分别表示**图像网格化的大小**、**每个网格中边界框个数**、**总分类类别数**。取 $S=7, B=2, C=20$（PASCAL VOC数据集中类别数目为20个），每个网格中模型需要预测出 $B$ 个检测框，取其中置信度较高的作为预测结果，每个网格**仅预测一个物体**。（若数据中多个边界框的中心位于同一网格中，那么任取其中一个，YOLOv1的缺点）
 
 <div style="display: flex; flex-wrap: nowrap; justify-content: space-between;">
-    <img src="/figures/CVPR/YOLOv1/test_build_dataset1.jpg" alt="样本1" width="80%" />
-    <img src="/figures/CVPR/YOLOv1/test_build_dataset2.jpg" alt="样本2" width="80%" />
+    <img src="/figures/computer/CVPR/yolov1/test_build_dataset1.jpg" alt="样本1" width="80%" />
+    <img src="/figures/computer/CVPR/yolov1/test_build_dataset2.jpg" alt="样本2" width="80%" />
 </div>
 <br>
 
@@ -91,7 +91,7 @@ $$
 
 模型分为两部分：`Darknet-24`（特征提取）和部分卷积+全链接（目标检测），其中前半部分的 `Darknet-20` 采用了20个卷积层，参考了GoogleNet和VGG的思路，利用了`(1,1)`和`(3,3)`卷积核交替作用，并使用Leaky损失函数 $\phi(x)=\begin{cases}x,&\quad x > 0,\\ 0.1x,&\quad \text{otherwise}\end{cases}$，网络结构如下图所示：
 
-![network](/figures/CVPR/YOLOv1/network.png)
+![network](/figures/computer/CVPR/yolov1/network.png)
 
 > Darknet-20先在Imagenet上进行预训练达到88%的top5准确率，我自己训练达到了89.4%的top5准确率，然后再加上最后4个卷积层和2个全连接层进行目标识别。在预训模型后再加上部分卷积层[有论文(Object
 detection networks on convolutional feature maps)](https://arxiv.org/pdf/1504.06066.pdf)说明可以提高目标检测准确率。
@@ -150,10 +150,10 @@ python katacv/utils/VOC/translate_tfrecord.py --path /home/wty/Coding/datasets/V
 再通过TFRecord对标签数据进行预处理，并生成 `tf.data.dataset` 数据集类型，代码[katacv/utils/VOC/build_dataset.py](https://github.com/wty-yy/KataCV/blob/master/katacv/utils/VOC/build_dataset.py)。
 
 再在Imagenet2012上对Darknet-20进行预训练，代码[katacv/yolov1/yolov1_pretrain.py](https://github.com/wty-yy/KataCV/blob/master/katacv/yolov1/yolov1_pretrain.py)，训练结果：
-![pretrain在验证集上的结果](/figures/CVPR/YOLOv1/Darknet_pretrain.png)
+![pretrain在验证集上的结果](/figures/computer/CVPR/yolov1/Darknet_pretrain.png)
 
 最后训练目标识别网络，代码[katacv/yolov1/yolov1.py](https://github.com/wty-yy/KataCV/blob/master/katacv/yolov1/yolov1.py)，训练结果：
-![yolov1在验证集上的各种loss](/figures/CVPR/YOLOv1/yolov1_val_loss.png)
+![yolov1在验证集上的各种loss](/figures/computer/CVPR/yolov1/yolov1_val_loss.png)
 
 通过测试我们得到在自己划分的验证集上，YOLOv1的预测结果如下，论文上给出的mAP为57%（还有些差距，估计是学习率调整和数据集划分上的区别）：
 ```
@@ -166,11 +166,11 @@ average coco mAP: 0.279217751483262
 通过Jupyter的易交互性，我们可以实现自定义上传文件并进行识别（视频识别还未完成）[代码](https://github.com/wty-yy/KataCV/tree/master/jupyter_interact/YOLOv1)，效果如下：
 
 <div style="display: flex; flex-wrap: nowrap; justify-content: space-between;">
-    <img src="/figures/CVPR/YOLOv1/test_img0.png" alt="测试1" width="80%" />
-    <img src="/figures/CVPR/YOLOv1/test_img1.png" alt="测试2" width="80%" />
+    <img src="/figures/computer/CVPR/yolov1/test_img0.png" alt="测试1" width="80%" />
+    <img src="/figures/computer/CVPR/yolov1/test_img1.png" alt="测试2" width="80%" />
 </div>
 <div style="display: flex; flex-wrap: nowrap; justify-content: space-between;">
-    <img src="/figures/CVPR/YOLOv1/test_img2.png" alt="测试3" width="80%" />
-    <img src="/figures/CVPR/YOLOv1/test_img3.png" alt="测试4" width="80%" />
+    <img src="/figures/computer/CVPR/yolov1/test_img2.png" alt="测试3" width="80%" />
+    <img src="/figures/computer/CVPR/yolov1/test_img3.png" alt="测试4" width="80%" />
 </div>
 

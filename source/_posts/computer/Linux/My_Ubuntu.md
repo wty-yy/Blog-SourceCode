@@ -27,13 +27,13 @@ tags:
 
 第一次安装 Ubuntu22.04 LTS 记录下安装遇到的问题和解决方法。
 
-![Ubuntu22.04 Orchis主题桌面](/figures/My_Ubuntu.assets/Ubuntu主题桌面.png)
+![Ubuntu22.04 Orchis主题桌面](/figures/computer/Linux/My_Ubuntu/Ubuntu主题桌面.png)
 
-![Ubuntu22.04配置后效果图](/figures/My_Ubuntu.assets/Ubuntu配置后效果图.png)
+![Ubuntu22.04配置后效果图](/figures/computer/Linux/My_Ubuntu/Ubuntu配置后效果图.png)
 
 当前Ubuntu已经能够完美支持微信(原生)和QQ(原生)了，文档处理使用WPS完全足够，已经达到日常办公所需的全部要求，还有更高效的代码运行速度😆（我的毕设就完全是在Ubuntu24.04上完成的）
 
-![Ubuntu24.04配置后效果图](/figures/My_Ubuntu.assets/Ubuntu24.04.png)
+![Ubuntu24.04配置后效果图](/figures/computer/Linux/My_Ubuntu/Ubuntu24.04.png)
 
 刚安装好新系统后，执行 `sudo apt update && sudo apt upgrade` 先将所有的软件更新好，然后重启
 
@@ -97,7 +97,7 @@ wget -qO- URL | sh  # 将远程 *.sh 脚本直接通过管道交给 sh 执行安
 
 所有以 `.` 开头的文件名都是**隐藏文件**，要在Ubuntu的文件管理器中显示可以看下图操作：
 
-|![显示隐藏文件](/figures/My_Ubuntu.assets/显示隐藏文件.png)| ![显示隐藏文件Ubuntu24.04](/figures/My_Ubuntu.assets/显示隐藏文件Ubuntu24.04.png)
+|![显示隐藏文件](/figures/computer/Linux/My_Ubuntu/显示隐藏文件.png)| ![显示隐藏文件Ubuntu24.04](/figures/computer/Linux/My_Ubuntu/显示隐藏文件Ubuntu24.04.png)
 |-|-|
 |显示隐藏文件Ubuntu22.04|显示隐藏文件Ubuntu24.04|
 
@@ -138,7 +138,7 @@ GRUB_TIMEOUT=10  # 从0改成10，表示有10秒的选择时间，否则默认�
 由于Ubuntu会自动更新系统内核导致很多问题，例如Nvidia驱动无法识别等，所以必须关闭自动更新功能，方法如下：
 
 按 `super` 键（win键）搜索 `Software & Updates` 找到 `Updates` 将选项修改为下图样式（所有的更新都选Never或者时间最长）
-![取消全部包的自动更新](/figures/My_Ubuntu.assets/stop_auto_update.png)
+![取消全部包的自动更新](/figures/computer/Linux/My_Ubuntu/stop_auto_update.png)
 
 ### 内核版本修改
 > 参考[CSDN - Ubuntu系统更换Linux内核的详细方法汇总](https://blog.csdn.net/IronmanJay/article/details/132395150)
@@ -156,7 +156,7 @@ sudo dpkg -l | grep linux-image
 ```
 | 查找可安装kernel | 查找当前kernel（前面带有 `ii` 就是已安装的） |
 | - | - |
-| ![查找可安装kernel](/figures/My_Ubuntu.assets/查找可安装kernel.png) | ![查找当前kernel](/figures/My_Ubuntu.assets/查找当前kernel.png) |
+| ![查找可安装kernel](/figures/computer/Linux/My_Ubuntu/查找可安装kernel.png) | ![查找当前kernel](/figures/computer/Linux/My_Ubuntu/查找当前kernel.png) |
 
 用 `apt` 安装或卸载内核：
 ```bash
@@ -515,17 +515,17 @@ sudo apt install ibus-pinyin  # 安装拼音
 
 打开Settings - Region & Language - Manage Installed Languages，在Language Support中设置默认的输入法为 `IBus`。
 
-![选择IBus作为默认输入法](/figures/My_Ubuntu.assets/选择IBus作为默认输入法.png)
+![选择IBus作为默认输入法](/figures/computer/Linux/My_Ubuntu/选择IBus作为默认输入法.png)
 
 重启后，再打开Settings - Keyboard
 
-![设置输入法](/figures/My_Ubuntu.assets/设置输入法.png)
+![设置输入法](/figures/computer/Linux/My_Ubuntu/设置输入法.png)
 
-![设置输入法１](/figures/My_Ubuntu.assets/设置输入法１.png)
+![设置输入法１](/figures/computer/Linux/My_Ubuntu/设置输入法１.png)
 
 然后就可以通过 `super + space`　（Ｕbuntu中 `super` 键就是 `win` 键）切换输入法，进行中文输入。以下是对输入法的一些配置，不要开太多功能，会使得性能下降。可以打开部分混淆词替换和词典。
 
-![配置输入法](/figures/My_Ubuntu.assets/配置输入法１.png)
+![配置输入法](/figures/computer/Linux/My_Ubuntu/配置输入法１.png)
 {% endspoiler %}
 
 ### 主题自定义
@@ -545,12 +545,12 @@ sudo apt install gnome-browser-connector  # 旧版名称为 chrome-gnome-shell
 ```
 安装完后打开网页 (https://extensions.gnome.org/)，点击上方提示安装浏览器插件（若使用 Firefox 需先按上文[Firefox的apt版重装](./#firefox浏览器apt版重装)，再安装 [Firefox addon - GNOME Shell](https://addons.mozilla.org/en-US/firefox/addon/gnome-shell-integration/)），在网页上方点击 `Installed extensions` 右侧的小齿轮按钮可打开配置菜单：
 
-![FireFox浏览器管理插件](/figures/My_Ubuntu.assets/火狐浏览器管理插件.png)
+![FireFox浏览器管理插件](/figures/computer/Linux/My_Ubuntu/火狐浏览器管理插件.png)
 {% endspoiler %}
 
 主题配置可以从 [gnome look](https://www.gnome-look.org/)(一个开源的配置gnome外观的网站) 中选择自己喜欢的配置，我的选择有以下三个，修改文件的方式均是在tweaks - Appearance中进行修改：
 
-![tweaks外观配置](/figures/My_Ubuntu.assets/tweaks外观配置.png)
+![tweaks外观配置](/figures/computer/Linux/My_Ubuntu/tweaks外观配置.png)
 
 1. 窗口外观：[Orchis gtk theme](https://www.pling.com/s/Gnome/p/1357889)，使用方法，将文件解压后，放到 `~/.themes` 文件夹下。
 
@@ -572,7 +572,7 @@ sudo apt install gnome-browser-connector  # 旧版名称为 chrome-gnome-shell
    sudo apt install dconf-editor
    ```
 
-   ![使用dconf-editor修改鼠标大小](/figures/My_Ubuntu.assets/鼠标大小修改.png)
+   ![使用dconf-editor修改鼠标大小](/figures/computer/Linux/My_Ubuntu/鼠标大小修改.png)
 {% endspoiler %}
 
 **好用的插件**
@@ -722,9 +722,9 @@ chmod +x ~/Programs/FlClash/FlClash.AppImage
 **使用方法**：分为如下几步即可完成配置
 | 导入URL（左侧第三个按钮，打开配置，添加配置，URL，提交） | 代理选择（左侧第二个按钮，延迟测试，选择节点） | 仪表盘（打开系统代理，按右下角启动按钮） |
 | --- | --- | --- |
-| ![flclash step1](/figures/My_Ubuntu.assets/flclash/flclash_step1.png) | ![flclash step2](/figures/My_Ubuntu.assets/flclash/flclash_step2.png) | ![flclash step3](/figures/My_Ubuntu.assets/flclash/flclash_step3.png) |
+| ![flclash step1](/figures/computer/Linux/My_Ubuntu/flclash_step1.png) | ![flclash step2](/figures/computer/Linux/My_Ubuntu/flclash_step2.png) | ![flclash step3](/figures/computer/Linux/My_Ubuntu/flclash_step3.png) |
 
-**创建快捷方式**：下载 [FlClash图标](/figures/My_Ubuntu.assets/flclash/flclash.png) 移动到 `~/Pictures/icons` 路径下，执行下面指令即可：
+**创建快捷方式**：下载 [FlClash图标](/figures/computer/Linux/My_Ubuntu/flclash.png) 移动到 `~/Pictures/icons` 路径下，执行下面指令即可：
 ```bash
 mkdir -p ~/.local/share/applications
 cat > ~/.local/share/applications/flclash.desktop <<EOF
@@ -748,7 +748,7 @@ cp ~/.local/share/applications/flclash.desktop ~/.config/autostart/
 **Clash科学上网**：我使用的是 Clash for windows 也就是可视化的Clash，下载链接 [Github - clashdownload](https://github.com/clashdownload/Clash_for_Windows/releases)，参考教程：[Linux/ubuntu下实现科学上网使用 clash for windows 详细步骤](https://www.cfmem.com/2021/09/linux-clash-for-windows-vpnv2ray.html)，对应的YouTube教程：https://www.youtube.com/watch?v=pTlso8m_iRk&t=314s
 
 新的自启动方法：（前提先要完成下面的自定义菜单，将Clash加入菜单快捷方式后）安装完上述的 `gnome-tweaks` 后，打开 `tweaks` 找到左侧 `Startup Applications`，点击 `+` 号添加菜单快捷方式到自启动中。
-![tweaks中设置自启动](/figures/My_Ubuntu.assets/tweaks_autostart.png)
+![tweaks中设置自启动](/figures/computer/Linux/My_Ubuntu/tweaks_autostart.png)
 
 还有一个无需tweaks的自启动方法, 只需将下文创建好的`*.desktop`移动到`~/.config/autostart/`文件夹下即可（没有则创建一个）, 在startup application应用中也可以看到加入的自启动应用了
 
@@ -782,7 +782,7 @@ Exec = /home/username/Programs/Clash/cfw --no-sandbox
 Icon = /home/username/Pictures/icons/clash.png
 ```
 
-> 这里给出我的[Clash图标链接](/figures/My_Ubuntu.assets/clash_icon.png)
+> 这里给出我的[Clash图标链接](/figures/computer/Linux/My_Ubuntu/clash_icon.png)
 
 ```sh
 # 使用下面代码检查正确性
@@ -791,7 +791,7 @@ desktop-file-validate clash.desktop
 update-desktop-database ~/.local/share/applications
 ```
 
-![自定义菜单效果图](/figures/My_Ubuntu.assets/自定义菜单效果图.png)
+![自定义菜单效果图](/figures/computer/Linux/My_Ubuntu/自定义菜单效果图.png)
 
 ### 常用桌面软件与星火商店
 
@@ -859,7 +859,7 @@ sudo vim /opt/netease/netease-cloud-music/netease-cloud-music.bash
 
 在第6行和第7行之间加上 `cd /lib/x86_64-linux-gnu/` 即可，在终端中执行 `netease-cloud-music ` 可以启动，也可在应用界面直接启动。（参考博客的评论：[Ubuntu 22.4网易云音乐启动失败处理方法](https://blog.csdn.net/luoweid/article/details/124484949)）
 
-![网易云脚本修改](/figures/My_Ubuntu.assets/网易云脚本修改.png)
+![网易云脚本修改](/figures/computer/Linux/My_Ubuntu/网易云脚本修改.png)
 {% endspoiler %}
 
 ### LaTeX
@@ -956,14 +956,14 @@ export INFOPATH=/usr/local/texlive/2021/texmf-dist/doc/info:$INFOPATH
 {% endspoiler %}
 
 打开一个tex文件，点击左上角的xelatex（中文文档）, pdflatex（英文文档）就可以生成对应pdf文件了
-![左上角xelatex可以运行带有中文的latex, pdflatex运行英文](/figures/My_Ubuntu.assets/latex_vscode.jpg)
+![左上角xelatex可以运行带有中文的latex, pdflatex运行英文](/figures/computer/Linux/My_Ubuntu/latex_vscode.jpg)
 
 **中文字体配置**，配置给定的字体，英文字体族配置教程（中文类似）：[Specify different fonts for bold and italic with fontspec](https://tex.stackexchange.com/questions/31739/specify-different-fonts-for-bold-and-italic-with-fontspec)，全部为以下10个字体（均已放到[GitHub - Latex-Product/Fonts](https://github.com/wty-yy/LaTex-Projects/tree/main/Fonts) 下），全部安装完成后就可以直接运行我的LaTeX文件了。
 ```bash
 git clone https://github.com/wty-yy/LaTex-Projects.git  # 我的latex文档仓库，有些模板文件可以参考
 ```
 
-![全部字体](/figures/My_Ubuntu.assets/全部字体.png)
+![全部字体](/figures/computer/Linux/My_Ubuntu/全部字体.png)
 
 由于LaTeX可以直接使用到用户安装的字体，所以只要找到字体的正确名称即可，使用以下命令找到相应的字体：
 
@@ -974,7 +974,7 @@ fc-list | grep "home"  # fc-list 列出所有字体，grep "home" 筛选出路�
 
 通过上述方法可以找到相应的字体，看到 `.ttf` 文件后的名称就是在LaTeX中配置的名称：
 
-![显示用户目录下已有字体](/figures/My_Ubuntu.assets/显示已有字体.png)
+![显示用户目录下已有字体](/figures/computer/Linux/My_Ubuntu/显示已有字体.png)
 
 ### WPS缺失字体及PDF导出问题
 
@@ -983,7 +983,7 @@ fc-list | grep "home"  # fc-list 列出所有字体，grep "home" 筛选出路�
 **WPS 2019**：https://www.wps.cn/product/wpslinux
 
 缺失图像字体从这里下载 [百度网盘 - wps_symbol_fonts](https://pan.baidu.com/s/1bFmSqWVDxc7Kc4kbJt3uEQ?_at_=1680680543255)，提取码：m5jw，将解压后的文件夹放到用户字体目录 `~/.local/share/fonts` 中然后重启wps解决问题。
-![wps解决确实字体问题](/figures/My_Ubuntu.assets/wps解决缺失字体问题.png)
+![wps解决确实字体问题](/figures/computer/Linux/My_Ubuntu/wps解决缺失字体问题.png)
 
 2024.5.24更新：Ubuntu 24.04中出现**无法打开与导出PDF**，原因在于Ubuntu 23.04之后就更新为`libtiff.so.6`，因此WPS无法找到 `libtiff.so.5` 文件，需要创建一个软连接指向 `libtiff.so.6`：
 ```
@@ -1193,10 +1193,10 @@ setsid -f ~/.local/bin/doublecmd </dev/null >/dev/null 2>&1
 ```sh
 sudo gedit /etc/security/pam_env.conf
 ```
-![Firefox浏览器双指缩放配置1.png](/figures/My_Ubuntu.assets/Firefox浏览器双指缩放配置1.png)
+![Firefox浏览器双指缩放配置1.png](/figures/computer/Linux/My_Ubuntu/Firefox浏览器双指缩放配置1.png)
 
 并且在Firefox浏览器中网址栏输入 `about:config`，查找 `dom.w3c_touch_events.enabled` 并设置为 `1`：
-![Firefox浏览器双指缩放配置2.png](/figures/My_Ubuntu.assets/Firefox浏览器双指缩放配置2.png)
+![Firefox浏览器双指缩放配置2.png](/figures/computer/Linux/My_Ubuntu/Firefox浏览器双指缩放配置2.png)
 
 登出再登入即可解决问题！
 
@@ -1209,7 +1209,7 @@ sudo gedit /etc/security/pam_env.conf
 然后将带有 `SC` 的字体提到第一位（`CaskaydiaCove Nerd Font`这个字体是我喜欢用的等宽字体，可以在 [GitHub - nerd font - CascadiaCode.zip](https://github.com/ryanoasis/nerd-fonts/releases/download/v2.3.3/CascadiaCode.zip) 下载到该字体）：
 > 查找可用字体详细全称，可以通过 `fc-list | grep "你想找的字体名称"` 查找
 
-![中文字体修正](/figures/My_Ubuntu.assets/中文字体修正.png)
+![中文字体修正](/figures/computer/Linux/My_Ubuntu/中文字体修正.png)
 
 登出用户，再登入即可看到修改后的效果。
 
@@ -1236,14 +1236,14 @@ city_id=1790630
 
 最后修改日期显示为英文：
 
-![修改时间显示](/figures/My_Ubuntu.assets/主题优化-修改时间显示.png)
+![修改时间显示](/figures/computer/Linux/My_Ubuntu/主题优化-修改时间显示.png)
 {% endspoiler %}
 
 ### 自定义动态壁纸
 
 使用Ubuntu自带的Shotwell就能实现自定义动态壁纸，首先确定壁纸文件夹，然后打开Shotwell，点击左上角 File - Import from folder 选择你的图片文件夹，然后点击 Import 加载进来，最后选中你要播放的图片，在点击左上角 File - Set as Desktop Sildeshow，自己设定转换时间即可。
 
-![自定义动态壁纸](/figures/My_Ubuntu.assets/自定义动态壁纸.png)
+![自定义动态壁纸](/figures/computer/Linux/My_Ubuntu/自定义动态壁纸.png)
 
 ### ASUS笔记本电脑集显与独显切换
 

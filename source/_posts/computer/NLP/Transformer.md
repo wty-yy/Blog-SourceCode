@@ -43,7 +43,7 @@ $$
 
 在这里 $1/\sqrt{d_k}$ 的原因：$\forall i\in \{1,\cdots, T\}$ 有 $q_{ij},k_{ij}\sim \mathcal{N}(0,\sigma^2), (j = 1,\cdots, d_k)$，则 $\sum_{j=1}^{d_k}q_{ij}k_{ij}\sim \mathcal{N}(0,d_k\sigma^4)$，由于 $\sigma\approx 1$，所以系数 $1/\sqrt{d_k}$ 可以保持输出的方差在 $1$ 左右，避免发散。
 
-![Self-Attention](/figures/NLP/transformer/scaled_dot_product_attn.svg)
+![Self-Attention](/figures/computer/NLP/Transformer/scaled_dot_product_attn.svg)
 
 #### 注意力矩阵的修正
 
@@ -94,7 +94,7 @@ $$
 
 其中 $\text{Concate}(W_1,W_2,\cdots,W_n)$ 表示将矩阵 $W_i$ 按照最后一个维度进行连接，$W^0\in \mathbb{R}^{(hd_v)\times d_e}$，其中 $d_e$ 表示 Multi-Attention 最终输出的每个 `Token` 的编码 (Embed) 维度。
 
-![Multihead-Attention](/figures/NLP/transformer/multihead_attention.svg)
+![Multihead-Attention](/figures/computer/NLP/Transformer/multihead_attention.svg)
 
 ### 代码实现
 
@@ -134,7 +134,7 @@ class CausalSelfAttention(nn.Module):
 
 Transformer Block (Transformer Layer)就是一种带有残差连接和 Layer Normalization 的 Attention 架构，在论文  中介绍了两种 Layer Norm 的放置位置，如下图所示：
 
-![Transformer Layer](/figures/NLP/transformer/transformer_layer.png)
+![Transformer Layer](/figures/computer/NLP/Transformer/transformer_layer.png)
 
 左图为论文[1]中所提出的原始 Transformer Layer 结构，右图为该论文给出将 Layer Norm 前置的结构，通过实验验证了前置的效果优于后置的。这里的残差连接和 ResNet 理念一致，因为一个 Transformer 模型需要非常多的 Transformer Block (Transformer Layer)，残差连接就是为了深度提升的同时保持原始特征不丢失。
 
@@ -283,9 +283,9 @@ train.py  # 模型训练（支持Tensorboard记录训练曲线，wandb上传）
 
 `predict.py` 执行效果：
 
-![miniGPT Predict](/figures/NLP/transformer/minigpt_chat.gif)
+![miniGPT Predict](/figures/computer/NLP/Transformer/minigpt_chat.gif)
 
 具体文本：
 
-![miniGPT Predict](/figures/NLP/transformer/minigpt_chat.png)
+![miniGPT Predict](/figures/computer/NLP/Transformer/minigpt_chat.png)
 

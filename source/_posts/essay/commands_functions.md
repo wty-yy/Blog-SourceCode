@@ -475,7 +475,7 @@ plt.show()
 print("曲线下近似面积:", np.trapz(hists, bins))  # 0.9999800000000001
 ```
 
-![normal distribution density plot](/figures/essay/normal_plot.png)
+![normal distribution density plot](/figures/essay/commands_functions/normal_plot.png)
 
 #### 同时绘制多个图像
 
@@ -504,7 +504,7 @@ plt.savefig('figure/MNIST前100张图像')
 plt.show()
 ```
 
-![MNIST前100张图像](/figures/essay/many_number_plot.png)
+![MNIST前100张图像](/figures/essay/template_dotfile/many_number_plot.png)
 
 #### 绘制等高线
 
@@ -542,7 +542,7 @@ plt.savefig("figure/bivariate_normal_distribution_density_plot.png", dpi=300)
 plt.show()
 ```
 
-![bivariate normal distribution density plot](/figures/essay/bivariate_normal_plot.png)
+![bivariate normal distribution density plot](/figures/essay/template_dotfile/bivariate_normal_plot.png)
 
 > 更多等高线的例子请见：[训练线性模型 - 代码实现](/posts/24285/#弹性网络-2)
 
@@ -603,7 +603,7 @@ fig.subplots_adjust(bottom=0.20)
 plt.savefig("subplot_and_merge_handles.png", dpi=300)
 plt.show()
 ```
-![子图图例合并及均值+方差绘制](/figures/essay/subplot_and_merge_handles.png)
+![子图图例合并及均值+方差绘制](/figures/essay/commands_functions/subplot_and_merge_handles.png)
 
 #### 在坐标系上绘制箭头
 通过`ax.spines`修改坐标轴的相关参数，用`marker`方式绘制箭头的头部。
@@ -661,7 +661,7 @@ fig.tight_layout()
 plt.savefig("ppo_D_neg.png", dpi=300)
 plt.show()
 ```
-![ppo clip loss](/figures/RL/PPO/PPO_clip_loss_fix.png)
+![ppo clip loss](/figures/computer/RL/PPO/PPO_clip_loss_fix.png)
 
 ### numpy
 
@@ -887,7 +887,7 @@ subprocess.run(['ffmpeg', '-y', '-i', str(path_video), str(path_video.with_stem(
 生成效果:
 {%
     dplayer
-    "url=/videos/cv2_video_writer_demo.mp4"
+    "url=/figures/essay/commands_functions/cv2_video_writer_demo.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放

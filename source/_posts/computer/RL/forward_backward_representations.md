@@ -18,7 +18,7 @@ tags:
 ## 思路
 
 这种无奖励强化学习本质上是通过采样的方式，将奖励 $r(s)$ 通过 $B(s)$ 映射到低维空间 $\mathbb{R}^d$ 中，得到低维空间表示 $z\in\mathbb{R}^d$，再通过 $\pi$ 将低维空间中映射到策略空间 $\Pi$ 中。但训练还差对价值函数 $Q^{\pi}(s,a)$ 估计，因此还需引入 $F(s,a|\pi)\in\mathbb{R}^d$ 将策略重新映射回低维空间，通过内积得到价值函数估计 $Q^{\pi}(s,a) = \lang F(s,a|\pi), B(s)\rang = F(s,a|\pi)^TB(s)$，流程图如下所示：
-<img src=/figures/RL/FB_representations/FB_diagram.png width=50%/>
+<img src=/figures/computer/RL/forward_backward_representations/FB_diagram.png width=50%/>
 
 > 这里将低维空间 $z$ 限制在半径为 $\sqrt{d}$ 的球面上，便于表示，也便于作为神经网络的输入
 
@@ -151,7 +151,7 @@ $$
 > 策略神经网络 $\pi(\cdot|s,z)$ 可以将 $z$ 和 $s$ 一同作为网络输入
 
 <center>
-<img src="/figures/RL/FB_representations/pi_s_distribution.jpg" alt="Pi和s对应分布的理解" width="400" />
+<img src="/figures/computer/RL/forward_backward_representations/pi_s_distribution.jpg" alt="Pi和s对应分布的理解" width="400" />
 <br>
 Pi 和 s 对应分布的理解
 </center>

@@ -82,7 +82,7 @@ We try different model struct, origin and deeper model, after compare, we found 
 
 我们尝试测试origin和deeper两种模型，更深的模型几乎完全碾压了浅的模型。
 
-![compare origin with deeper model](/figures/RL/A2C/cartpole/A2C-model-origin-deeper.png)
+![compare origin with deeper model](/figures/computer/RL/A2C/A2C-model-origin-deeper.png)
 
 #### 测试结果2（完全失效策略的调参思路）
 
@@ -90,13 +90,13 @@ We also find the deeper model can avoid complete failure of the policy since ran
 
 我们还发现更深的模型可以避免因环境随机性导致策略完全失效，以下是我们重启origin模型两侧得到的完全不同的两个结果（其中一个几乎无法走出10步，而另一个几乎获得了最优策略）
 
-![big variance](/figures/RL/A2C/cartpole/A2C-v3-p5-two-test-compare.png)
+![big variance](/figures/computer/RL/A2C/A2C-v3-p5-two-test-compare.png)
 
 The training results of 5 restarts of the deeper model are given below:
 
 以下给出了5次重启deeper model的训练结果：
 
-![deeper 5 restart](/figures/RL/A2C/cartpole/A2C-deeper-5-restart.png)
+![deeper 5 restart](/figures/computer/RL/A2C/A2C-deeper-5-restart.png)
 
 #### 测试结果3（比对不同奖励的影响）
 
@@ -109,18 +109,18 @@ $$
 1. 在critic评估正确的情况下，critic可以在actor最终失败前 $n$ 步预判出actor的错误，从而可以对其进行修正。
 2. 在critic评估错误的情况下，在失败前的相同步数时，更大的 $r_{neg}$，可以获得更大的TD error，从而迅速更正critic的的错误。
 
-![compare-rewards](/figures/RL/A2C/cartpole/A2C-compare-diff-rewards.png)
+![compare-rewards](/figures/computer/RL/A2C/A2C-compare-diff-rewards.png)
 
 $r_{reg}$ 越大越好？虽然 $n$ 和 $r_{neg}$ 是成类似 $log$ 函数的关系，进一步测试了在`deeper`模型下不同的失败损失大小：
 
-![compare-rewards-deeper](/figures/RL/A2C/cartpole/A2C-reward-compare-deeper.png)
+![compare-rewards-deeper](/figures/computer/RL/A2C/A2C-reward-compare-deeper.png)
 
 #### 测试结果4（比对不同优化器）
 
 我们尝试两种优化器 Adam 和 SGD（学习率上文已经给出），在deeper网络结构下的比较：
 
-![compare-optimizer](/figures/RL/A2C/cartpole/A2C-compare-Adam-SGD.png)
+![compare-optimizer](/figures/computer/RL/A2C/A2C-compare-Adam-SGD.png)
 
 可以看出基本上Adam碾压了SGD，但是SGD优化器竟有时可以在第一个step中达到最优，虽然支撑不了几步：
 
-![SGD-intersting](/figures/RL/A2C/cartpole/A2C-SGD-intersting.png)
+![SGD-intersting](/figures/computer/RL/A2C/A2C-SGD-intersting.png)

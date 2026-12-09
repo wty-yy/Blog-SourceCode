@@ -52,7 +52,7 @@ tiny边缘检测，计算图像梯度，NMS，角点检测（平移不变性，�
 
 中间**空的区域原理**，$K\neq 1$的情况.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216082130478.png" alt="image-20230216082130478" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216082130478.png" alt="image-20230216082130478" style="zoom:50%;" />
 
 决策边界是两个不同分类区域之间的边界，决策边界可能是有噪声的；它会受到离群点的影响，如何平滑决策边界？使用更多的近邻！
 
@@ -62,109 +62,109 @@ tiny边缘检测，计算图像梯度，NMS，角点检测（平移不变性，�
 
 贝叶斯规则（贝叶斯公式）
 
-<img src="/figures/CVPR_reviews.figure/image-20230215162533241.png" alt="image-20230215162533241" style="zoom: 50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215162533241.png" alt="image-20230215162533241" style="zoom: 50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215162600296.png" alt="image-20230215162600296" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215162600296.png" alt="image-20230215162600296" style="zoom:50%;" />
 
 多元高斯分布，确定 $\boldsymbol{x}$ 的概率分布
 
-<img src="/figures/CVPR_reviews.figure/image-20230215162856082.png" alt="image-20230215162856082" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215162856082.png" alt="image-20230215162856082" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215162921390.png" alt="image-20230215162921390" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215162921390.png" alt="image-20230215162921390" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215163106362.png" alt="image-20230215163106362" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215163106362.png" alt="image-20230215163106362" style="zoom:50%;" />
 
 ### 线性分类器
 
 打分机制，从三种不同视角查看分类器结果（代数视角，视觉视角，几何视角）
 
-<img src="/figures/CVPR_reviews.figure/image-20230215163632931.png" alt="image-20230215163632931" style="zoom: 33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215163632931.png" alt="image-20230215163632931" style="zoom: 33%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215163655099.png" alt="image-20230215163655099" style="zoom: 33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215163655099.png" alt="image-20230215163655099" style="zoom: 33%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215163813887.png" alt="image-20230215163813887" style="zoom: 33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215163813887.png" alt="image-20230215163813887" style="zoom: 33%;" />
 
 ### 支持向量机
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164017473.png" alt="image-20230215164017473" style="zoom: 33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164017473.png" alt="image-20230215164017473" style="zoom: 33%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164047599.png" alt="image-20230215164047599" style="zoom: 33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164047599.png" alt="image-20230215164047599" style="zoom: 33%;" />
 
 打分函数：Hinge损失
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164109866.png" alt="image-20230215164109866" style="zoom: 33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164109866.png" alt="image-20230215164109866" style="zoom: 33%;" />
 
 多分类的计算结果；交叉熵损失
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164248396.png" alt="image-20230215164248396" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164248396.png" alt="image-20230215164248396" style="zoom:33%;" />
 
 交叉熵损失 vs SVM损失
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164404184.png" alt="image-20230215164404184" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164404184.png" alt="image-20230215164404184" style="zoom:33%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164426561.png" alt="image-20230215164426561" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164426561.png" alt="image-20230215164426561" style="zoom:33%;" />
 
 ## 深度神经网络
 
 如何描述非线性可分问题的解决思路（通过非线性变换）
 
-<img src="/figures/CVPR_reviews.figure/image-20230215164735971.png" alt="image-20230215164735971" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215164735971.png" alt="image-20230215164735971" style="zoom:50%;" />
 
 神经网络作为可学习的特征转换
 
-<img src="/figures/CVPR_reviews.figure/image-20230215165326217.png" alt="image-20230215165326217" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215165326217.png" alt="image-20230215165326217" style="zoom:33%;" />
 
 实现非线性变化的原理：激活函数（Sigmoid, tanh, ReLU）掌握梯度计算结果（用于梯度下降法）.
 
-<img src="/figures/CVPR_reviews.figure/image-20230215165404247.png" alt="image-20230215165404247" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215165404247.png" alt="image-20230215165404247" style="zoom:33%;" />
 
 ### 梯度下降法（重点）
 
 通过上游梯度计算下游梯度，掌握梯度反向传播原理. 可能考察标量和矢量计算，不会考察矩阵计算. 
 
-<img src="/figures/CVPR_reviews.figure/image-20230215170336025.png" alt="image-20230215170336025" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215170336025.png" alt="image-20230215170336025" style="zoom:33%;" />
 
 流式传播可以便于求解梯度，计算速度更快.
 
-<img src="/figures/CVPR_reviews.figure/image-20230215171233691.png" alt="image-20230215171233691" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215171233691.png" alt="image-20230215171233691" style="zoom:33%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215171253019.png" alt="image-20230215171253019" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215171253019.png" alt="image-20230215171253019" style="zoom:33%;" />
 
 其他激活函数的梯度
 
-<img src="/figures/CVPR_reviews.figure/image-20230215171315062.png" alt="image-20230215171315062" style="zoom: 70%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215171315062.png" alt="image-20230215171315062" style="zoom: 70%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215171942275.png" alt="image-20230215171942275" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215171942275.png" alt="image-20230215171942275" style="zoom:33%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230215172301822.png" alt="image-20230215172301822" style="zoom:33%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230215172301822.png" alt="image-20230215172301822" style="zoom:33%;" />
 
 ### 优化算法
 
 数值梯度，解析梯度. 
 
-<img src="/figures/CVPR_reviews.figure/image-20230216092258290.png" alt="image-20230216092258290" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216092258290.png" alt="image-20230216092258290" style="zoom:50%;" />
 
 随机梯度下降法(SGD)
 
-<img src="/figures/CVPR_reviews.figure/image-20230216092213394.png" alt="image-20230216092213394" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216092213394.png" alt="image-20230216092213394" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216092425016.png" alt="image-20230216092425016" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216092425016.png" alt="image-20230216092425016" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216092724864.png" alt="image-20230216092724864" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216092724864.png" alt="image-20230216092724864" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216092809655.png" alt="image-20230216092809655" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216092809655.png" alt="image-20230216092809655" style="zoom:50%;" />
 
 **动量(Momentum)的定义**，掌握Adam算法原理，解释优化的道理.
 
-![image-20230216093028143](/figures/CVPR_reviews.figure/image-20230216093028143.png)
+![image-20230216093028143](/figures/computer/CVPR/CVPR_reviews/image-20230216093028143.png)
 
 上述定义中 $\alpha$ 称为**学习率（步长）**，两种动量定义：
 
-![image-20230216093419050](/figures/CVPR_reviews.figure/image-20230216093419050.png)
+![image-20230216093419050](/figures/computer/CVPR/CVPR_reviews/image-20230216093419050.png)
 
 **牛顿动量**：使用<u>速度更新到达新的一点</u>，计算这一点的梯度并与速度混合作为当前的更新方向，$\tilde{x}$ 为Newton动量中的参数位置，主要因为只想去更新 $\tilde{x},f(\tilde{x})$
 
-<img src="/figures/CVPR_reviews.figure/image-20230216094939693.png" alt="image-20230216094939693" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216094939693.png" alt="image-20230216094939693" style="zoom:50%;" />
 
 **AdaGrad归一化原理**：缩放每个参数反比于其所有梯度历史平方值总和的平方根，也称为“参数学习率”或“自适应学习率”。**特点**：沿着“陡峭”方向的前进受到阻碍； 沿“平坦”方向前进加快 .
 $$
@@ -172,13 +172,13 @@ w_s^{(i)} \leftarrow w_s^{(i-1)} + ||\nabla w^{(i)}||_2^2,\quad  \boldsymbol{v_i
 $$
 其中 $w^{(i)}$ 表示第 $i$ 次更新前的梯度值，$w^{(i)}_s$ 表示第 $i$ 次更新前全部梯度的二范数平方.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216095158817.png" alt="image-20230216095158817" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216095158817.png" alt="image-20230216095158817" style="zoom:50%;" />
 
 **RMSProp**: “Leaky Adagrad”，带有衰减系数的Adagrad，令衰减系数为 $\delta\in (0,1)$.
 $$
 w_s^{(i)} \leftarrow \delta w_s^{(i-1)} + (1-\delta)||\nabla w^{(i)}||_2^2,\quad  \boldsymbol{v_i} =  -\alpha\frac{\nabla w^{(i)}}{\sqrt{w_s^{(i)}}}
 $$
-<img src="/figures/CVPR_reviews.figure/image-20230216100342662.png" alt="image-20230216100342662" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216100342662.png" alt="image-20230216100342662" style="zoom:50%;" />
 
 **自适应矩估计(Adam)**：RMSProp + Momentum，Adam同时兼顾了动量 $\boldsymbol{v}_1$ 和RMSProp（动量修正 $v_2$）的优点.
 
@@ -198,11 +198,11 @@ $$
 \end{aligned}\right.
 \quad \Rightarrow \quad \boldsymbol{v} = -\alpha\frac{\boldsymbol{v'}}{\sqrt{v_2'}}
 $$
-<img src="/figures/CVPR_reviews.figure/image-20230216101728613.png" alt="image-20230216101728613" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216101728613.png" alt="image-20230216101728613" style="zoom:50%;" />
 
 > Adam算法中取beta1 = 0.9, beta2 = 0.999,  learning_rate = 1e-3, 5e-4, 1e-4对于很多模型来说是一个好的起始点!
 
-<img src="/figures/CVPR_reviews.figure/image-20230216102352560.png" alt="image-20230216102352560" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216102352560.png" alt="image-20230216102352560" style="zoom:50%;" />
 
 - Adam 在很多情况下都是不错的默认选择 
 - SGD+Momentum 可以优于Adam，但是需要更多的调整
@@ -216,25 +216,25 @@ $$
 
 卷积核加入填充（padding），步伐（stride）后计算输出结果的大小. 
 
-<img src="/figures/CVPR_reviews.figure/image-20230216110159320.png" alt="image-20230216110159320" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216110159320.png" alt="image-20230216110159320" style="zoom:50%;" />
 
 掌握例子：
 
-<img src="/figures/CVPR_reviews.figure/image-20230216105653924.png" alt="image-20230216105653924" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216105653924.png" alt="image-20230216105653924" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216105843862.png" alt="image-20230216105843862" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216105843862.png" alt="image-20230216105843862" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216105949854.png" alt="image-20230216105949854" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216105949854.png" alt="image-20230216105949854" style="zoom:50%;" />
 
 1x1卷积：堆叠1x1卷积层等价于对每个位置进行 全连接层。
 
-<img src="/figures/CVPR_reviews.figure/image-20230216110110263.png" alt="image-20230216110110263" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216110110263.png" alt="image-20230216110110263" style="zoom:50%;" />
 
 ### 池化的原理
 
 池化层: 另外一种下采样（downsmaple）方式，输出结果的大小：
 
-<img src="/figures/CVPR_reviews.figure/image-20230216110702869.png" alt="image-20230216110702869" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216110702869.png" alt="image-20230216110702869" style="zoom:50%;" />
 
 ### RNN的经典架构
 
@@ -248,27 +248,27 @@ flatten：将卷积的输出图像 $3\times H\times W$ 展平为一维向量.
 
 FC：最后用一个全连接层作为输出层.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216111312108.png" alt="image-20230216111312108" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216111312108.png" alt="image-20230216111312108" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216111444429.png" alt="image-20230216111444429" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216111444429.png" alt="image-20230216111444429" style="zoom:50%;" />
 
 ### 归一化原理
 
 #### 批归一化（Batch Normalization）
 
-<img src="/figures/CVPR_reviews.figure/image-20230216112234516.png" alt="image-20230216112234516" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216112234516.png" alt="image-20230216112234516" style="zoom:50%;" />
 
 前面一层的输出维度为 $D$，如果是图像 $3\times H\times W$，则可以将 $H\times W$ 展平后视为 $D$ ，$N$ 表示 mini-batch的大小.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216112302840.png" alt="image-20230216112302840" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216112302840.png" alt="image-20230216112302840" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216112527751.png" alt="image-20230216112527751" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216112527751.png" alt="image-20230216112527751" style="zoom:50%;" />
 
 估计参数时依赖整个mini-batch的数据，但在测试时不能这样做! 所以在**测试时需利用训练数据的平均值进行代替**.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216112633117.png" alt="image-20230216112633117" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216112633117.png" alt="image-20230216112633117" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216114155617.png" alt="image-20230216114155617" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216114155617.png" alt="image-20230216114155617" style="zoom:50%;" />
 
 **批归一化优点**：
 
@@ -285,11 +285,11 @@ FC：最后用一个全连接层作为输出层.
 
 **层归一化（Layer Normalization）**：
 
-<img src="/figures/CVPR_reviews.figure/image-20230216113344574.png" alt="image-20230216113344574" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216113344574.png" alt="image-20230216113344574" style="zoom:50%;" />
 
 **实例归一化（Instance Normalization）**：
 
-<img src="/figures/CVPR_reviews.figure/image-20230216113416765.png" alt="image-20230216113416765" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216113416765.png" alt="image-20230216113416765" style="zoom:50%;" />
 
 ## CNN 网络结构
 
@@ -315,7 +315,7 @@ VGG-16比AlexNet大得多！VGG 设计规则：
 - 所有最大池化层为 2x2 大小，stride为2；
 - 池化层后，通道数加倍.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216114751376.png" alt="image-20230216114751376" style="zoom: 67%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216114751376.png" alt="image-20230216114751376" style="zoom: 67%;" />
 
 ### GoogLeNet
 
@@ -325,7 +325,7 @@ GoogLeNet为了实现高效性的创新: 减少参数量，存储空间和计算
 
 **Inception 模块**：**局部单元由多个分支组成**，局部结构在网络中重复出现多次，使用 1x1 “Bottleneck” 来在卷积操作前减少通道数.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216115216699.png" alt="image-20230216115216699" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216115216699.png" alt="image-20230216115216699" style="zoom:50%;" />
 
 **Global Average Pooling（全局均值池化层）**：不再在最后使用大型FC层! 改为使用 global average pooling 来进行维度压缩,并使用一个liner层计算分数.
 
@@ -341,11 +341,11 @@ GoogLeNet为了实现高效性的创新: 减少参数量，存储空间和计算
 
 **残差层(Residual Block)**：**加入shortcut通道直接跨过卷积层.** Residual network 是多个residual blocks的堆叠
 
-<img src="/figures/CVPR_reviews.figure/image-20230216115818769.png" alt="image-20230216115818769" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216115818769.png" alt="image-20230216115818769" style="zoom:50%;" />
 
 **瓶颈模块(Bottleneck Block)**：通过 1x1 的卷积层，减少卷积计算量：
 
-<img src="/figures/CVPR_reviews.figure/image-20230216120216016.png" alt="image-20230216120216016" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216120216016.png" alt="image-20230216120216016" style="zoom:50%;" />
 
 **其他特点**：
 
@@ -359,7 +359,7 @@ GoogLeNet为了实现高效性的创新: 减少参数量，存储空间和计算
 - 在所有 ILSVRC 和 COCO 2015 比赛获得第一名；
 - 现在还是广泛应用!
 
-<img src="/figures/CVPR_reviews.figure/image-20230216120324917.png" alt="image-20230216120324917" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216120324917.png" alt="image-20230216120324917" style="zoom:50%;" />
 
 **比赛总结**：
 
@@ -369,7 +369,7 @@ GoogLeNet为了实现高效性的创新: 减少参数量，存储空间和计算
 - AlexNet: 低计算量, 高参数量.
 - ResNet: 简单设计, 比较高效，高准确率.
 
-<img src="/figures/CVPR_reviews.figure/image-20230216120809776.png" alt="image-20230216120809776" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216120809776.png" alt="image-20230216120809776" style="zoom:50%;" />
 
 > 年度 ImageNet在2017后不再举办，改为Kaggle.
 
@@ -406,31 +406,31 @@ Adaboost算法关键点：
 - 强(非线性)分类器是由所有弱(线性)分类器的组合构建的。
 - 前一个错误分类的样本将在以后的轮次中得到更多的强调。
 
-<img src="/figures/CVPR_reviews.figure/image-20230216151554206.png" alt="image-20230216151554206" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216151554206.png" alt="image-20230216151554206" style="zoom:50%;" />
 
 特征，积分图像
 
-<img src="/figures/CVPR_reviews.figure/image-20230216152031702.png" alt="image-20230216152031702" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216152031702.png" alt="image-20230216152031702" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216152045588.png" alt="image-20230216152045588" style="zoom: 50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216152045588.png" alt="image-20230216152045588" style="zoom: 50%;" />
 
 ### 级联处理
 
 把二个以上的设备通过某种方式连接起来，能起到扩容的效果就是**级联**。
 
-<img src="/figures/CVPR_reviews.figure/image-20230216152337372.png" alt="image-20230216152337372" style="zoom: 50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216152337372.png" alt="image-20230216152337372" style="zoom: 50%;" />
 
 ## 语义分割
 
 没啥想考的，理解对网络的要求
 
-<img src="/figures/CVPR_reviews.figure/image-20230216153808894.png" alt="image-20230216153808894" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216153808894.png" alt="image-20230216153808894" style="zoom:50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216153831448.png" alt="image-20230216153831448" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216153831448.png" alt="image-20230216153831448" style="zoom:50%;" />
 
 ## 目标检测
 
-<img src="/figures/CVPR_reviews.figure/image-20230216154101351.png" alt="image-20230216154101351" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216154101351.png" alt="image-20230216154101351" style="zoom:50%;" />
 
 上述算法问题在于如果图中存在多个目标时，每张图片具有不同数量的输出值，难以处理.
 
@@ -450,13 +450,13 @@ $$
 
 ### 检测评估标准
 
-<img src="/figures/CVPR_reviews.figure/image-20230216164126309.png" alt="image-20230216164126309" style="zoom: 50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216164126309.png" alt="image-20230216164126309" style="zoom: 50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216164203178.png" alt="image-20230216164203178" style="zoom: 50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216164203178.png" alt="image-20230216164203178" style="zoom: 50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216164232790.png" alt="image-20230216164232790" style="zoom: 50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216164232790.png" alt="image-20230216164232790" style="zoom: 50%;" />
 
-<img src="/figures/CVPR_reviews.figure/image-20230216164249470.png" alt="image-20230216164249470" style="zoom:50%;" />
+<img src="/figures/computer/CVPR/CVPR_reviews/image-20230216164249470.png" alt="image-20230216164249470" style="zoom:50%;" />
 
 ### R-CNN
 
@@ -467,7 +467,7 @@ R-CNN(Region-based CNN)是基于区域的CNN. 分为四种：
 - **Faster R-CNN**: 利用CNN来计算候选区域
 - **Single-Stage**:全卷积检测器
 
-![image-20230216164537272](/figures/CVPR_reviews.figure/image-20230216164537272.png)
+![image-20230216164537272](/figures/computer/CVPR/CVPR_reviews/image-20230216164537272.png)
 
 深度学习：R-CNN，每个版本解决了什么问题（要非常清楚）. 细节：计算IoU，NMS，AP，mAP原理.
 

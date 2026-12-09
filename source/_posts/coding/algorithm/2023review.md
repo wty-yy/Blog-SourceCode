@@ -477,7 +477,7 @@ struct StrHash {
     要证明上述加粗部分，只需证`T[1,...,len(p)]`的后缀包含`ans`，只需证`T[1,...,len(p)]`的endpos集合与`ans`的endpos集合相同。
     如果`ans`只在`T`中出现一次，显然成立，因为endpos中就一个元素，必然是`ans`结束的位置；假设`ans`在`T`中出现过多次（不妨令为2次），设其出现位置从左到右分别为`ans1,ans2`，那么`ans1`和`ans2`必然有交集（除非`S=ans`，这种情况结论同样成立），因为串长度为`L`，而`T`的长度就`2L`，而`ans2-ans1`的部分一定就是`ans`串的周期串`b`（证明和KMP找最小周期串相同），再发现`T=S+S`，所以`ans1`一定会和`T`中第二个`S`存在交集`a`，并且我们断言这个`a`就是`b`的后缀，如果不是，那么由于周期串的性质，`ans1`左侧一定还存在`ans`串，与`ans1`是最左侧的`ans`串矛盾；并且我们发现，第二个`S`的交集`a`正好就是第一个`S`与`ans1`的差，所以`a+ans1`的出现次数一定和`ans`的出现次数相同，我们又发现这个串是`T`的前缀，所以`a+ans1`就是`T[1,...,len(p)]`。
     **QED**
-    ![72. SPOJ - BEADS - Glass Beads](/figures/ACM/72.SPOJ-BEADS-Glass_Beads.jpg)
+    ![72. SPOJ - BEADS - Glass Beads](/figures/coding/algorithm/2023review/72.SPOJ-BEADS-Glass_Beads.jpg)
     本题还有**后缀数组**的做法，类似的，将`T=S+S`加入到后缀数组中，然后从小到大查询后缀大小，如果该后缀长度`>=L`，则说明找到答案，再利用`height`数组找到重复出现的最小的开头位置即为答案。
 73. SPOJ - SUBST1 - New Distinct Substrings - 求不同的子串个数
     本题有两种方法：第一种是SAM的DAG图上的DP，另f(u)表示从u节点出发，能走出的路径数目，于是$f(u) = 1+\sum_{(u,v)}f(v)_{}$（$(u,v)$表示节点$u,v$之间有一条有向边），那么$f(0)-1$就是本题的解，也就是从根节点出发走出的所有的路径数。 

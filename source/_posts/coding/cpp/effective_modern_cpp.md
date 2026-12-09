@@ -919,7 +919,7 @@ int main() {
 ```
 
 ### Item19：std::shared_ptr
-![shared_ptr结构图](/figures/program_language/cpp/shared_ptr_struct.png)
+![shared_ptr结构图](/figures/coding/cpp/effective_modern_cpp/shared_ptr_struct.png)
 - `shared_ptr`是支持多个指向统一个地址的指针，因此还需要维护一个Control Block，包含对当前还存在的指针计数`reference count`，每次创建另一个指向该地址的共享指针，**必须要共用同一个Control Block**否则会出现多次释放的异常，后续用到的`weak_ptr`就是对`shared_ptr`进行管理的指针，它可以创建`shared_ptr`保证他们共享同一个Control Block
 - 注意，`shared_ptr`同样也可以指定删除函数，但是无需在构造模板是声明，它将其存储在Control Block中，因此所有的`shared_ptr`都会共用同一个删除函数，并最终只会在`reference count=0`时调用一次
 ```cpp

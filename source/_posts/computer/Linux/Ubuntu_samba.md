@@ -65,19 +65,19 @@ sudo smbpasswd -a wty  # wty为Ubuntu的用户名（还可以是root用户）
 ### 连接Samba
 
 首先使用`ip addr`找到当前网卡的IPv4地址（如下图所示，本机地址为`192.168.3.10`）：
-![ip addr获取IPv4地址](/figures/Linux/ip_addr.png)
+![ip addr获取IPv4地址](/figures/computer/Linux/Ubuntu_samba/ip_addr.png)
 
 #### Windows可视化界面连接
 Windows通过文件管理器在地址栏中输入`\\IP地址`回车，就会弹出登陆界面，输入刚才创建的用户名和密码即可连接：
-![Windows文件管理器连接Samba](/figures/Linux/Windows_connect_Samba.png)
+![Windows文件管理器连接Samba](/figures/computer/Linux/Ubuntu_samba/Windows_connect_Samba.png)
 
 #### Ubuntu可视化界面连接
 我使用的是Ubuntu22.04可以直接用文件管理器继续连接，效果非常好，使用方法如下：
 
 首先打开文件管理器，点击左侧`Other Locations`，在右侧底部可以输入服务器链接，使用Samba服务就是以`smb://开头`后面输入你的ip地址，如下图所示：
-![Ubuntu文件管理器连接Samba](/figures/Linux/Ubuntu_connect_Samba.png)
+![Ubuntu文件管理器连接Samba](/figures/computer/Linux/Ubuntu_samba/Ubuntu_connect_Samba.png)
 最后点击`connect`即可连接，打开你创建的文件夹，再输入刚才创建的用户名及密码，即可使用：
-![用户名密码登陆](/figures/Linux/Ubuntu_connect_Samba2.png)
+![用户名密码登陆](/figures/computer/Linux/Ubuntu_samba/Ubuntu_connect_Samba2.png)
 
 #### Linux命令行连接
 

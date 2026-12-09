@@ -37,7 +37,7 @@ Workflow and style conventions for authoring and updating posts in `/home/yy/Doc
 
 ## 3. Figures & Image Sizing
 
-- **Directory convention**: Place post images under `/home/yy/Documents/blog/source/figures/<section>/<post_slug>/` (for example `computer/Linux/remote_control.md` -> `source/figures/Linux/remote_control/`), rename them descriptively (English lowercase with underscores), and reference them via `/figures/<section>/<post_slug>/<filename>`.
+- **Directory convention**: Place ALL post images and videos under `/home/yy/Documents/blog/source/figures/<post_rel_dir>/<post_slug>/` matching the exact relative path of `source/_posts/<post_rel_dir>/<post_slug>.md` (for example `computer/Linux/remote_control.md` -> `source/figures/computer/Linux/remote_control/`, `robotics/real/go2/go2_upper_shell.md` -> `source/figures/robotics/real/go2/go2_upper_shell/`), rename them descriptively (English lowercase with underscores), compress static images with local `tinyimg.py` (delete `*_origin.*` and `chmod 644`), and reference them via `/figures/<post_rel_dir>/<post_slug>/<filename>`.
 - **Audit screenshots first**: Inspect every user-provided image with `read_file` before importing; exclude accidental/unrelated captures or images exposing private info, and notify the user clearly.
 - **Prevent oversized images**: Never let a single vertical/mobile/dialog screenshot fill the whole desktop viewport. For compact dialogs or tall mobile captures, constrain width using an explicit `<p>` wrapper so Fluid's `.markdown-body > p > img` selector preserves centering, `<figcaption>` captions, and Fancybox click-to-zoom:
   ```html
@@ -45,7 +45,18 @@ Workflow and style conventions for authoring and updating posts in `/home/yy/Doc
   ```
 - **Side-by-side pairs & generated diagrams**: Use a 2-column Markdown table for related screenshot pairs. If generating annotated screenshots or architecture diagrams (via Pillow or headless Chrome), inspect every generated image with `read_file` to verify zero missing glyphs, clipping, or misalignment.
 
-## 4. Build & Verification Checklist
+## 4. Bilingual Posts (Optional)
+
+- **Sibling file convention**: To add an English version of an existing post `foo.md` without cluttering the Chinese feed, create `foo_en.md` in the **same directory** with:
+  ```yaml
+  hide: true
+  lang: en
+  abbrlink: <zh_abbrlink>-en
+  ```
+- **Automatic pairing & UI**: `scripts/bilingual.js` automatically pairs `foo.md` ↔ `foo_en.md` (or via explicit `bilingual_pair`), injects `hreflang` links, shows the top navbar language toggle ONLY on bilingual posts + Home/list pages, switches languages smoothly in place while preserving scroll position, and translates navbar menus/cards when switched to `EN`. Posts without `_en.md` require zero edits.
+- **Shared assets**: Reuse the exact `/figures/...` paths from the Chinese post.
+
+## 5. Build & Verification Checklist
 
 1. **Protect existing preview server**: Check whether a user `hexo s` process is already running on port `4000`; never kill it. If an isolated HTTP check is needed, serve `public/` on a temporary non-4000 port and stop it afterward.
 2. Run `hexo g` (never modify `node_modules/`).

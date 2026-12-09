@@ -62,7 +62,7 @@ $ blkid
 ```
 
 再通过命令 `sudo filefrag -v /swapfile` 找到 `/swapfile` 的offset值（**找第一行第四列值**，例如我的是 `51759104`）
-![swapfile磁盘偏移量](/figures/My_Ubuntu.assets/swapfile磁盘偏移量.png)
+![swapfile磁盘偏移量](/figures/computer/Linux/Ubuntu_hibernate/swapfile磁盘偏移量.png)
 
 ### 4. 配置内核文件
 
@@ -72,7 +72,7 @@ sudo gedit /etc/default/grub  # Ubuntu 22.04
 sudo gnome-text-editor /etc/default/grub  # Ubuntu 24.04
 ```
 在 `GRUB_CMDLINE_LINUX_DEFAULT="quiet splash ` 的后面加上 **resume=UUID=xxx resume_offset=xxx**，其中UUid后面填写你的磁盘UUid值、resume_offset后面填写offset值，如下图所示：
-![内核配置swap空间位置](/figures/My_Ubuntu.assets/内核配置swap空间位置.png)
+![内核配置swap空间位置](/figures/computer/Linux/Ubuntu_hibernate/内核配置swap空间位置.png)
 
 最后更新配置设置：
 
@@ -105,7 +105,7 @@ ResultActive=yes
 ```
 
 最后从 `Gnome extension` （Gnome extension安装方法见上文 [主题自定义](./#主题自定义)）中安装插件 [Hibernate Status Button](https://extensions.gnome.org/extension/755/hibernate-status-button/)，就能在关机选项中看到休眠选项了：
-![休眠选项](/figures/My_Ubuntu.assets/休眠选项.png)
+![休眠选项](/figures/computer/Linux/Ubuntu_hibernate/休眠选项.png)
 
 ### 6. 设置休眠模式为默认模式
 
@@ -118,7 +118,7 @@ sudo gnome-text-editor /etc/systemd/logind.conf  # Ubuntu 24.04
 ```
 
 找到 `#HandleLidSwitch=suspend` 这一行，删除注释符 `#`，替换为 `HandleLidSwitch=hibernate`，如下图所示：
-![修改默认和盖休眠](/figures/My_Ubuntu.assets/修改默认和盖休眠.png)
+![修改默认和盖休眠](/figures/computer/Linux/Ubuntu_hibernate/修改默认和盖休眠.png)
 
 保存文件并执行命令 `systemctl restart systemd-logind` 执行修改。
 

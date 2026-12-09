@@ -71,20 +71,20 @@ YOLOv8目标识别效果：
 
 完成绘制单位加入后，可以按照插入顺序得到待绘制单位序列 $U$，但生成的切片可能存在覆盖关系，因此需要引入最大覆盖率阈值 $\alpha$，当被覆盖单位面积超过该单位切片面积的 $\alpha$ 倍时，对被覆盖单位进行去除，对单位完成筛选之后，再按照图层等级的从高到低进行绘制，并将识别类别 $C$ 中的边界框信息进行记录，用于后续识别模型训练。
 
-![生成算法伪代码](/figures/Paper/undergraduate/生成算法伪代码.png)
+![生成算法伪代码](/figures/computer/ClashRoyale/katacr/生成算法伪代码.png)
 
 下图是一些生成图像，生成的单位数量均为 $20$，从左侧为小型切片 $\alpha=0.5$，中间为大型切片 $\alpha=0.5$，右侧为大型切片 $\alpha=0.8$；
 <div align="center">
-  <img src="/figures/Paper/undergraduate/nu20,small,0.5.jpg" width="32%">
-  <img src="/figures/Paper/undergraduate/nu20,big,0.5.jpg" width="32%">
-  <img src="/figures/Paper/undergraduate/nu20,big,0.8.jpg" width="32%">
+  <img src="/figures/computer/ClashRoyale/katacr/nu20,small,0.5.jpg" width="32%">
+  <img src="/figures/computer/ClashRoyale/katacr/nu20,big,0.5.jpg" width="32%">
+  <img src="/figures/computer/ClashRoyale/katacr/nu20,big,0.8.jpg" width="32%">
 </div>
 
 生成的单位数量均为 $40$，从左侧为小型切片 $\alpha=0.5$，中间为大型切片 $\alpha=0.5$，右侧为大型切片 $\alpha=0.8$。
 <div align="center">
-  <img src="/figures/Paper/undergraduate/nu40,small,0.5.jpg" width="32%">
-  <img src="/figures/Paper/undergraduate/nu40,big,0.5.jpg" width="32%">
-  <img src="/figures/Paper/undergraduate/nu40,big,0.8.jpg" width="32%">
+  <img src="/figures/computer/ClashRoyale/katacr/nu40,small,0.5.jpg" width="32%">
+  <img src="/figures/computer/ClashRoyale/katacr/nu40,big,0.5.jpg" width="32%">
+  <img src="/figures/computer/ClashRoyale/katacr/nu40,big,0.8.jpg" width="32%">
 </div>
 
 ## 数据集分析
@@ -111,14 +111,14 @@ YOLOv8目标识别效果：
 
 综合，识别带目标追踪的识别速度 FPS(T) 和小目标的识别准确率 mAP(S)，我们最终选定使用模型 YOLOv8-l $\times 2$ 作为最终目标识别模型。
 
-![YOLO模型对比测试结果](/figures/Paper/undergraduate/YOLO模型对比测试结果.png)
+![YOLO模型对比测试结果](/figures/computer/ClashRoyale/katacr/YOLO模型对比测试结果.png)
 
 # 图像感知特征提取
 
 在感知特征提取中，将同时用到三种模型（[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [YOLOv8](https://github.com/ultralytics/ultralytics), ResNet）作为一阶段图像特征提取，分别可以得到当前时刻下三个预处理信息：剩余时间（OCR） 、竞技场中的预测框（YOLO） 、当前手牌及总圣水（图像分类器） 。下面将介绍特征提取器的设计方法，可以将预处理信息进一步转化为决策模型的输入信息，它们分别为环境状态信息提取（State）、执行动作信息提取（Action）和环境奖励信息提取（Reward）。
 
 <div align="center">
-<img src="/figures/Paper/undergraduate/introduction.png" width="32%">
+<img src="/figures/computer/ClashRoyale/katacr/introduction.png" width="32%">
 </div>
 
 ## 状态特征
@@ -132,7 +132,7 @@ YOLOv8目标识别效果：
 
 ### 关联性推理
 <div align="center">
-  <img src="/figures/Paper/undergraduate/关联性推理.png" width="40%">
+  <img src="/figures/computer/ClashRoyale/katacr/关联性推理.png" width="40%">
 </div>
 
 由于等级信息和血条信息相对部队边界框更容易识别，并且每个部队都**存在一个与之唯一对应的等级和生命值信息**，且部队与等级或生命值信息的相对位置基本不变，所以即使部队识别框出现：消失、类别识别错误、派别识别错误时，利用之前与之关联的等级和生命值信息中进行修正，效果如上图。
@@ -141,7 +141,7 @@ YOLOv8目标识别效果：
 
 ### 错误动作先验信息
 <div align="center">
-  <img src="/figures/Paper/undergraduate/错误动作先验信息.png" width="80%">
+  <img src="/figures/computer/ClashRoyale/katacr/错误动作先验信息.png" width="80%">
 </div>
 
 在执行动作之前，状态特征中应不包含任何**直接与该动作相关的先验信息**，否则模仿学习依赖该先验信息直接给出动作预测，而真实交互环境中由于不再出现这类动作的先验信息（例如一个放置该牌的虚影，或者提前的圣水数字变换），所以导致模型无法做出决策，错误状态信息上图所示。
@@ -195,7 +195,7 @@ s_j = \max\left\{\frac{1}{1-r_a}, \frac{1}{r_a(j-t_i+1)}\right\},\quad (t_i\leqs
 $$
 则训练轨迹中结束帧的采样分布为 $\left\{\frac{s_j}{\sum_{j=1}^{N}s_j}\right\}_{j=1}^N$，下图中展示了离线数据集一段轨迹所对应的重采样频次与动作预测值。
 
-![重采样](/figures/Paper/undergraduate/重采样.png)
+![重采样](/figures/computer/ClashRoyale/katacr/重采样.png)
 
 ## 决策模型设计
 
@@ -219,7 +219,7 @@ $$
 $$
 其中 $T_{delay},\boldsymbol{a}_i^{pos},a_i^{select},a_i^{delay}$ 分别为最大间隔帧数阈值、目标动作的部署坐标、手牌编号以及部署延迟，注意每条轨迹下只考虑 $a_i^{delay} < T_{delay}$ 对应的梯度。
 
-![决策模型对比](/figures/Paper/undergraduate/决策模型对比.png)
+![决策模型对比](/figures/computer/ClashRoyale/katacr/决策模型对比.png)
 
 上表中记录了为每个模型的前 10 次训练结果中，与环境交互 20 个回合得到的最高平均奖励，从中可以看出，将离散预测改为连续预测提高了 37% 的性能、StARformer架构从 2L 修改为 3L 的改动提高了 24% 的模型性能。表中每列的含义分别为：
 
@@ -232,7 +232,7 @@ $$
 我使用的验证环境：手机系统为鸿蒙、电脑系统为 Ubuntu24.04 LTS、CPU: R9 7940H、GPU: RTX GeForce 4060 Laptop，平均决策用时 120ms，图像感知融合用时 240ms。
 
 下图展示了部分模型前 $10$ 个训练结果的验证曲线。
-![验证曲线](/figures/Paper/undergraduate/验证曲线.png)
+![验证曲线](/figures/computer/ClashRoyale/katacr/验证曲线.png)
 
 # 后续工作
 

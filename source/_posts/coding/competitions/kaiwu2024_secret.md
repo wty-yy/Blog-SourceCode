@@ -21,11 +21,11 @@ tags:
 
 PPO算法可以在上述源码中 [diy文件夹](https://github.com/wty-yy/kaiwu_taichu/tree/2024/secret_realm/code/diy) 下找到，v1.2的训练总时长为33+20+31.5+12.5=97小时（8~12进程）效果如下图所示，训练12.5小时已经能达到1350分了。
 
-![海选赛最终成绩](/figures/competitions/kaiwu/result4.png)
-![自测v1.2.2部分结果（没用1.2.2因为出现了5次测试中出现了一次1381的均分）](/figures/competitions/kaiwu/result1.png)
-![自测v1.2部分结果（5次测试均在1382和1383）](/figures/competitions/kaiwu/result3.png)
-![比赛部分对局结果](/figures/competitions/kaiwu/result2.png)
-![最终比赛时出现的错误寻路结果](/figures/competitions/kaiwu/bad1.png)
+![海选赛最终成绩](/figures/coding/competitions/kaiwu2024_secret/result4.png)
+![自测v1.2.2部分结果（没用1.2.2因为出现了5次测试中出现了一次1381的均分）](/figures/coding/competitions/kaiwu2024_secret/result1.png)
+![自测v1.2部分结果（5次测试均在1382和1383）](/figures/coding/competitions/kaiwu2024_secret/result3.png)
+![比赛部分对局结果](/figures/coding/competitions/kaiwu2024_secret/result2.png)
+![最终比赛时出现的错误寻路结果](/figures/coding/competitions/kaiwu2024_secret/bad1.png)
 
 代码基础框架和学习期相同，本次难点在于分布式框架的使用，由于我不喜欢用DQN，只能尝试写PPO
 
@@ -70,7 +70,7 @@ PPO算法可以在上述源码中 [diy文件夹](https://github.com/wty-yy/kaiwu
 > 下面的逻辑分析都是通过查看源码获得，分析方法主要是基于Python中的traceback函数，自己写了一个打印回调信息的函数 [`show_debug`](https://github.com/wty-yy/kaiwu_taichu/tree/2024/secret_realm/code/diy/utils/__init__.py#L32)，对源码中的每个部分分别加入该函数进行调试。逻辑分析的过程请见[code_logic.md](https://github.com/wty-yy/kaiwu_taichu/blob/2024/assets/code_logic.md)，里面有更详细的调用关系，以下内容为精简版。
 
 用drawio简单画了个示意图（画的挺烂的😟），对每个部分的详细介绍请见下文
-![开悟分布式架构（极简版）](/figures/competitions/kaiwu/kaiwu_workframe.png)
+![开悟分布式架构（极简版）](/figures/coding/competitions/kaiwu2024_secret/kaiwu_workframe.png)
 
 **local/remote训练模式**：配置参数 `wrapper_type` 即可对其进行修改，有两个配置：
 - `"local"`：也就是学习期的本地训练，该模式下，系统不会对你的 `Agent` 进行包装，仅包含**一个训练进程aisrv**，也就是RL最简单的训练模式，初始化环境、智能体、buffer，通过智能体与环境交互获得样本存储在buffer中，训练时从中进行采样，更新value和policy网络。
@@ -160,7 +160,7 @@ def clean_ckpt_memory():
 
 ### Tensorboard使用方法
 由于实在不习惯官方给的记录软件，还是用了传统的Tensorboard，效果图如下
-![Tensorboard效果图（上面是12个环境每个环境结束时记录的信息，下面为learner训练记录的信息）](/figures/competitions/kaiwu/tb1.png)
+![Tensorboard效果图（上面是12个环境每个环境结束时记录的信息，下面为learner训练记录的信息）](/figures/coding/competitions/kaiwu2024_secret/tb1.png)
 
 在 `agent.py` 里面实现了一个下面这个初始化 `writer` 的[`init_writer` 函数](https://github.com/wty-yy/kaiwu_taichu/tree/2024/secret_realm/code/diy/algorithm/agent.py#L28)
 

@@ -414,7 +414,7 @@ target_link_libraries(matplotlib PUBLIC python3.11)  # 换成你的python版本,
 执行上述`matplotlib.cpp`文件会生成`./build/love.png`图像，绘制效果如下（和Python完全一致，就是调用Python嘛😂）
 
 <div align="center">
-<img src=/figures/tools/cmake_matplotlib_love.png alt="matplotlib.cpp love.png" width=50%/>
+<img src=/figures/tools/cmake/cmake_matplotlib_love.png alt="matplotlib.cpp love.png" width=50%/>
 </div>
 
 #### tensorboard
@@ -475,7 +475,7 @@ target_link_libraries(tensorboard PUBLIC tensorboard_logger protobuf)
 
 通过修改`CMakeLists.txt`可以分别对`tensorboard.cpp`和`test_tensorboard_logger.cc`进行编译&执行，在`./build/demo/`文件夹下创建日志文件，我们在Python中安装`pip install tensorboard`，执行`tensorboard --logdir ./build/demo`进入`localhost:6006`即可看到绘制的日志内容：
 
-![tensorboard中的scalars](/figures/tools/cmake_tensorboard.png)
+![tensorboard中的scalars](/figures/tools/cmake/cmake_tensorboard.png)
 
 #### libtorch
 最后我们来尝试下libtorch的效果，这就是PyTorch的底层库，有两种安装方法（这里先以CPU版本为例，后续添加CUDA版本）：

@@ -33,7 +33,7 @@ tags:
 ## 失败方法（请勿尝试）
 首先参考宇树官网给出的[重刷整个硬盘镜像](https://support.unitree.com/home/zh/developer/module_update#heading-9)的方法，下载了`go2_nx_Jetpack5.1.1_20250930.img.bz2`版本，然后将拓展坞拆开，取下nvme，装在读卡器上，直接将img刷到硬盘上
 
-| ![img1](/figures/robotics/real/go2/go2_nx_100top.jpg) | ![img2](/figures/robotics/real/go2/go2_nx_nvme.jpg) |
+| ![img1](/figures/robotics/real/go2_g1_flash_image/go2_nx_100top.jpg) | ![img2](/figures/robotics/real/go2_g1_flash_image/go2_nx_nvme.jpg) |
 |-|-|
 |<div align='center'>拆开后的NX</div>|<div align='center'>取下来的NVME硬盘</div>|
 
@@ -53,7 +53,7 @@ tags:
 下载完成镜像后，解压`sudo tar -xpjvf [filename].tar.bz2`，**注意一定要加sudo**，因为有镜像文件`rootfs`下的用户必须为root，否则加载进系统时必定会黑屏！
 
 进入恢复模式，先关掉机械狗，连上电脑，如下方法启动，lsusb看到`NVIDIA Corp. APX`就说明OK了
-| ![img1](/figures/robotics/real/go2/go2_type-c_computer.jpg) | ![img2](/figures/robotics/real/go2/go2_insert_PIN.jpg) |
+| ![img1](/figures/robotics/real/go2_g1_flash_image/go2_type-c_computer.jpg) | ![img2](/figures/robotics/real/go2_g1_flash_image/go2_insert_PIN.jpg) |
 |-|-|
 |<div align='center'>将type-C连接到电脑</div>|<div align='center'>先关掉Go2，用SIM卡针按住侧面的PIN，再启动Go2给NX上电，电脑上执行lsusb，看到有`Bus 00* Device 00*: ... NVIDIA Corp. APX`就说明进入刷机模式了，松开PIN</div>|
 
@@ -76,7 +76,7 @@ sudo ./tools/kernel_flash/l4t_initrd_flash.sh --external-device nvme0n1p1 -p "-c
 
 等几分钟，显示Flash is successful说明刷机完了，就可以连上网线，将电脑的静态网段改成`192.168.123.*`，尝试`ping 192.168.123.18`能通说明装成功了，通过ssh连接`ssh unitree@192.168.123.18`密码123，或者直接连显示屏应该就能显示了。
 
-![官方连接说明图](/figures/robotics/real/go2/go2_connect.jpg)
+![官方连接说明图](/figures/robotics/real/go2_g1_flash_image/go2_connect.jpg)
 
 可能出现的问题：如果启动后还是黑屏，一定检查`ls -alh Linux_for_Tegra/rootfs`下的全线是否都是root的，非常重要因为会直接将这个系统镜像拷贝到Jetson上，包括用户权限，所以必须是正确的，如果不是，请重新用`sudo tar -xpjvf *.tar.bz2`解压
 ```bash
@@ -324,13 +324,13 @@ md5sum Jetpack_6.2_nx.tar.bz2
 
 | 背盖螺丝 | NVMe螺丝 |
 | - | - |
-| ![screws](/figures/robotics/real/g1/flash/screws.png) | ![nvme](/figures/robotics/real/g1/flash/ssd.png) |
+| ![screws](/figures/robotics/real/go2_g1_flash_image/screws.png) | ![nvme](/figures/robotics/real/go2_g1_flash_image/ssd.png) |
 
 拆卸时候注意，背板上方有两个搭扣，下方有粘胶，拆的时候需要从下方撬开，最后向上方推开取下外壳，泡沫背板同理，下方同样有粘胶，需从下撕开。
 
 | 拆开后的背板 | 背板外壳 |
 | - | - |
-| ![back](/figures/robotics/real/g1/flash/back.jpg) | ![back_shell](/figures/robotics/real/g1/flash/back_shell.jpg) |
+| ![back](/figures/robotics/real/go2_g1_flash_image/back.jpg) | ![back_shell](/figures/robotics/real/go2_g1_flash_image/back_shell.jpg) |
 
 ## 刷镜像
 
@@ -378,7 +378,7 @@ sudo udisksctl power-off -b /dev/sda
 
 连接USB 3.0线，A口连电脑，C口连机器人，如下图所示
 
-<div align='center'><img src="/figures/robotics/real/g1/flash/flash_firmware.jpg" alt="烧录固件连接的type-c接口直接连到主板上" width="50%"/><br>烧录固件连接的type-c接口直接连到主板上</div>
+<div align='center'><img src="/figures/robotics/real/go2_g1_flash_image/flash_firmware.jpg" alt="烧录固件连接的type-c接口直接连到主板上" width="50%"/><br>烧录固件连接的type-c接口直接连到主板上</div>
 <br>
 
 按照说明书[Unitree G1-NX更新模块固件方法.pdf](https://drive.google.com/drive/folders/1h3Mae8UTdc5ZoJyjZYhsr5e0AurqlyJA)进入恢复模式：

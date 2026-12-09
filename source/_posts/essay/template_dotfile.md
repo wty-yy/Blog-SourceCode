@@ -767,14 +767,14 @@ chmod +x clean_cache.sh
 ```md
 |fig1|fig2|
 |-|-|
-|![img1](/figures/essay/bivariate_normal_plot.png)|![img2](/figures/essay/many_number_plot.png)|
-|<img width=50% src="/figures/essay/bivariate_normal_plot.png"/>|<img width=100% src="/figures/essay/many_number_plot.png"/>|
+|![img1](/figures/essay/template_dotfile/bivariate_normal_plot.png)|![img2](/figures/essay/template_dotfile/many_number_plot.png)|
+|<img width=50% src="/figures/essay/template_dotfile/bivariate_normal_plot.png"/>|<img width=100% src="/figures/essay/template_dotfile/many_number_plot.png"/>|
 ```
 效果如下:
 |fig1|fig2|
 |-|-|
-|![img1](/figures/essay/bivariate_normal_plot.png)|![img2](/figures/essay/many_number_plot.png)|
-|<img width=50% src="/figures/essay/bivariate_normal_plot.png"/>|<img width=100% src="/figures/essay/many_number_plot.png"/>|
+|![img1](/figures/essay/template_dotfile/bivariate_normal_plot.png)|![img2](/figures/essay/template_dotfile/many_number_plot.png)|
+|<img width=50% src="/figures/essay/template_dotfile/bivariate_normal_plot.png"/>|<img width=100% src="/figures/essay/template_dotfile/many_number_plot.png"/>|
 
 ### 折叠
 ```html

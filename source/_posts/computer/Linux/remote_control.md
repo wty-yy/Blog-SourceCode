@@ -24,7 +24,7 @@ banner\_img:
 
 本文记录一套**完全免费、开源、无需公网中继服务器**的远程投屏方案：**`ZeroTier` 虚拟局域网 + `RustDesk` IP 直连**。本方案在 **Ubuntu 24.04 LTS (X11) + RTX 4080 + 三块 2K 显示器** 环境下实测，手机端与电脑端均可走硬件视频编码（`H.265` / `AV1`），直连延迟约 `13ms`，同时具备多屏一键切换、双向剪贴板和文件传输能力，非常贴合日常远程办公需求
 
-| ![手机端 RustDesk 通过 ZeroTier 直连 Ubuntu 实测效果](/figures/Linux/remote_control/rustdesk_android_streaming.jpg) | ![桌面端 RustDesk（Ubuntu，Windows 类似）直连效果](/figures/Linux/remote_control/rustdesk_desktop_streaming.png) |
+| ![手机端 RustDesk 通过 ZeroTier 直连 Ubuntu 实测效果](/figures/computer/Linux/remote_control/rustdesk_android_streaming.jpg) | ![桌面端 RustDesk（Ubuntu，Windows 类似）直连效果](/figures/computer/Linux/remote_control/rustdesk_desktop_streaming.png) |
 | :---: | :---: |
 | 手机端（Android）ZeroTier 直连实测效果 | 桌面端（Ubuntu，Windows 类似）直连与顶栏多屏切换效果 |
 
@@ -35,7 +35,7 @@ banner\_img:
 - **协议与编码瓶颈**：VNC（RFB 协议）将屏幕变化区域切成静态图像块，由 CPU 软编码（Tight / JPEG / ZRLE）通过 TCP 传输；一滚动网页、拖动窗口或看视频，CPU 与带宽开销就会暴涨，公网稍有丢包还会触发 TCP 队头阻塞。`noVNC` 又在其上叠加了 `websockify` 转发和浏览器 JS/Canvas 解码，延迟进一步放大
 - **网络中转瓶颈**：`ZeroTier` 在遇到对称型 NAT 或严格防火墙时，如果打洞失败退化为 `RELAY`（绕行海外官方根服务器），延迟会飙升到 `200~400ms+`，此时换任何远程协议都会卡顿
 
-![Ubuntu 远程投屏链路对比](/figures/Linux/remote_control/remote_architecture.png)
+![Ubuntu 远程投屏链路对比](/figures/computer/Linux/remote_control/remote_architecture.png)
 
 对于 Linux 独显主机、单人远程使用、控制端覆盖 **Windows / Android / Ubuntu** 的场景，常见开源免费方案对比如下（Parsec 不支持 Linux 作为被控端，直接排除）：
 
@@ -61,7 +61,7 @@ RustDesk 默认通过官方公共中继服务器连接，国内直连很容易�
 
 | 复制 Network ID | 配置网络 IP 段 |
 | :---: | :---: |
-| ![network id复制](/figures/tools/zerotier/network_id.png) | ![IP段配置](/figures/tools/zerotier/ip_config.png) |
+| ![network id复制](/figures/tools/zerotier_local_network/network_id.png) | ![IP段配置](/figures/tools/zerotier_local_network/ip_config.png) |
 
 ```bash
 # 安装 ZeroTier 并确认服务已启动
@@ -94,7 +94,7 @@ sudo zerotier-cli peers
 
 整体搭建只需 4 步，全部操作在 5 分钟内即可完成：
 
-![ZeroTier + RustDesk 全流程部署速览](/figures/Linux/remote_control/rustdesk_setup_workflow.png)
+![ZeroTier + RustDesk 全流程部署速览](/figures/computer/Linux/remote_control/rustdesk_setup_workflow.png)
 
 ### 1. Ubuntu 被控端安装与配置
 
@@ -982,7 +982,7 @@ adb install -r ~/Downloads/rustdesk-1.5.4-aarch64-signed.apk
 
 连接成功后，手机端底部蓝栏与右上角状态浮窗的常用功能如下：
 
-![RustDesk 手机端操作栏与状态浮窗标注](/figures/Linux/remote_control/rustdesk_android_toolbar_guide.png)
+![RustDesk 手机端操作栏与状态浮窗标注](/figures/computer/Linux/remote_control/rustdesk_android_toolbar_guide.png)
 
 - **多显示器一键切换（图标 2）**：像本机接了三块 2K 显示器（`DP-2` / `DP-4` / `HDMI-0`），无需像 VNC 那样记住 `5900/5901/5902` 三个端口，直接点显示器图标选 **`1 / 2 / 3`** 就能瞬间切屏；在 Windows / Ubuntu 桌面端还可以将多块屏拆成独立窗口同时平铺查看
 - **触控模式 vs 鼠标模式（图标 4）**：手机小屏远程办公点代码行或小按钮时，建议切换为**鼠标模式**（整个屏幕当触控板，光标定位比直接手指戳精准很多）
@@ -996,7 +996,7 @@ adb install -r ~/Downloads/rustdesk-1.5.4-aarch64-signed.apk
 
 ### 1. 报错 `No route to host (os error 113)`
 
-<p><img src="/figures/Linux/remote_control/rustdesk_no_route_error.png" alt="RustDesk 连接报错 No route to host" style="max-width: 360px; width: 100%;" /></p>
+<p><img src="/figures/computer/Linux/remote_control/rustdesk_no_route_error.png" alt="RustDesk 连接报错 No route to host" style="max-width: 360px; width: 100%;" /></p>
 
 当 Ubuntu 同时加入了多个 ZeroTier 网络（例如存在两张虚拟网卡 `10.10.9.x` 和 `10.11.1.x`）时，如果控制端填了另一个网段的 IP，就会直接弹出 `Failed to connect to <ip>:21118: No route to host (os error 113)`
 

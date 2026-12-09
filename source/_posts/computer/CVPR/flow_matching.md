@@ -200,7 +200,7 @@ $$
 设 $d=2$，我们的目标分布是 $[-2,2]^2$ 上长度为 $1$ 均匀分布的正方形棋盘，下左图所示
 | 目标分布 | 生成分布 |
 |-|-|
-|![target distribution](/figures/CVPR/flow_matching/target_data.png)|![generation](/figures/CVPR/flow_matching/generated_samples.png)|
+|![target distribution](/figures/computer/CVPR/flow_matching/target_data.png)|![generation](/figures/computer/CVPR/flow_matching/generated_samples.png)|
 
 网络使用的是5层512神经元的MLP，训练50秒得到，完整代码如下
 
@@ -405,11 +405,11 @@ if __name__ == "__main__":
 
 |step0|step1|step2|step3|step4|
 |-|-|-|-|-|
-|![step0](/figures/CVPR/flow_matching/mnist_cond_gen_0_steps.png)|![step1](/figures/CVPR/flow_matching/mnist_cond_gen_1_steps.png)|![step2](/figures/CVPR/flow_matching/mnist_cond_gen_2_steps.png)|![step3](/figures/CVPR/flow_matching/mnist_cond_gen_3_steps.png)|![step4](/figures/CVPR/flow_matching/mnist_cond_gen_4_steps.png)|
+|![step0](/figures/computer/CVPR/flow_matching/mnist_cond_gen_0_steps.png)|![step1](/figures/computer/CVPR/flow_matching/mnist_cond_gen_1_steps.png)|![step2](/figures/computer/CVPR/flow_matching/mnist_cond_gen_2_steps.png)|![step3](/figures/computer/CVPR/flow_matching/mnist_cond_gen_3_steps.png)|![step4](/figures/computer/CVPR/flow_matching/mnist_cond_gen_4_steps.png)|
 
 |step10|step100|step300|step1000|
 |-|-|-|-|
-|![step10](/figures/CVPR/flow_matching/mnist_cond_gen_10_steps.png)|![step100](/figures/CVPR/flow_matching/mnist_cond_gen_100_steps.png)|![step300](/figures/CVPR/flow_matching/mnist_cond_gen_300_steps.png)|![step1000](/figures/CVPR/flow_matching/mnist_cond_gen_1000_steps.png)|
+|![step10](/figures/computer/CVPR/flow_matching/mnist_cond_gen_10_steps.png)|![step100](/figures/computer/CVPR/flow_matching/mnist_cond_gen_100_steps.png)|![step300](/figures/computer/CVPR/flow_matching/mnist_cond_gen_300_steps.png)|![step1000](/figures/computer/CVPR/flow_matching/mnist_cond_gen_1000_steps.png)|
 
 {% spoiler "MNIST手写数字生成完整代码" %}
 ```python

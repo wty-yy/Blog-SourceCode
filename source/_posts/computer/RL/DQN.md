@@ -102,7 +102,7 @@ We test different batch size, interestingly, only small batch size can reach the
 
 我们尝试了不同的batch size大小，有趣的是，只有当小的batch大小才能达到最优步数（500步）：
 
-![batch-1-6-16](/figures/RL/DQN/cartpole/DQN-batch-1-6-16.png)
+![batch-1-6-16](/figures/computer/RL/DQN/DQN-batch-1-6-16.png)
 
 #### 测试结果2 (batch size merge)
 
@@ -112,11 +112,11 @@ Following figures is average of multi-test with means and 95% confidence range (
 
 DQN-$i$ means the batch size is $i$，DQN-i表示使用了batch size为i进行测试。
 
-![1,2,3,4](/figures/RL/DQN/cartpole/DQN-batch-1-2-3-4.png)
+![1,2,3,4](/figures/computer/RL/DQN/DQN-batch-1-2-3-4.png)
 
-![4,6,8,16](/figures/RL/DQN/cartpole/DQN-batch-4-6-8-16.png)
+![4,6,8,16](/figures/computer/RL/DQN/DQN-batch-4-6-8-16.png)
 
-![1,4,8,16](/figures/RL/DQN/cartpole/DQN-batch-1-4-8-16.png)
+![1,4,8,16](/figures/computer/RL/DQN/DQN-batch-1-4-8-16.png)
 
 #### 测试结果3 (model structure)
 
@@ -124,7 +124,7 @@ We build a deeper model: Input(4) - Dense(128) - Dense(64) - Dense(16) - Output(
 
 `r10 > r20-deeper > r50-deeper`
 
-![compare structure](/figures/RL/DQN/cartpole/DQN-deeper-compare.png)
+![compare structure](/figures/computer/RL/DQN/DQN-deeper-compare.png)
 
 #### 测试结果4 (negative reward)
 
@@ -132,4 +132,4 @@ We test different negative reward: -10, -20, -50, found there has little effect 
 
 `r50 > r10 > r20`
 
-![compare negative reward](/figures/RL/DQN/cartpole/DQN-reward-compare.png)
+![compare negative reward](/figures/computer/RL/DQN/DQN-reward-compare.png)

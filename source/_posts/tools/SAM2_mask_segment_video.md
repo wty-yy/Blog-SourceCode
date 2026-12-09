@@ -41,7 +41,7 @@ tags:
   <div class="layout-left">
 {%
     dplayer
-    "url=/videos/g1_dance_demo.mp4"
+    "url=/figures/tools/SAM2_mask_segment_video/g1_dance_demo.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放
@@ -56,13 +56,13 @@ tags:
 
   <div align="center">
     原视频
-    <a href="/videos/g1_dance_demo.mp4" download>下载链接</a>
+    <a href="/figures/tools/SAM2_mask_segment_video/g1_dance_demo.mp4" download>下载链接</a>
   </div>
   </div>
   <div class="layout-right">
 {%
     dplayer
-    "url=/videos/g1_dance_demo_masked.mp4"
+    "url=/figures/tools/SAM2_mask_segment_video/g1_dance_demo_masked.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放
@@ -76,13 +76,13 @@ tags:
 %}
   <div align="center">
     SAM2分割打码后效果
-    <a href="/videos/g1_dance_demo_masked.mp4" download>下载链接</a>
+    <a href="/figures/tools/SAM2_mask_segment_video/g1_dance_demo_masked.mp4" download>下载链接</a>
   </div>
   </div>
 </div>
 
 最后[利用SAM2分割得到蒙版制作频闪摄影效果](./#频闪摄影效果图片制作)，用普通的固定位相机录像就可以得到，无需三脚架、快门线、黑色背景、闪光灯等设备：
-![利用SAM2达到频闪摄影效果](/figures/tools/sam2_mask/trajector_image.png)
+![利用SAM2达到频闪摄影效果](/figures/tools/SAM2_mask_segment_video/trajector_image.png)
 
 | ![img1](https://raw.githubusercontent.com/wty-yy-mini/sam2/refs/heads/main/tools/VID_20251210_094125_frames_30fps/blue_result_image.png) | ![img2](https://raw.githubusercontent.com/wty-yy-mini/sam2/refs/heads/main/tools/VID_20251210_094125_frames_30fps/color_result_image.png) |
 |-|-|
@@ -284,7 +284,7 @@ SAM2支持两种prompt: points和boxes, 通过prompt可以给出我们想要分�
 然后点击Open Dir, 打开刚才我们执行完`extract_frames_from_video.py`得到的数据文件夹`g1_dance_demo_frames_30fps/1_frame0-149`, 选择矩形边界框如下图所示, 框选出边界即可, **相同目标的label给成相同的, 上下帧会自动对应上**（例如我这里就有四个类别`0,1,2,3`）, Ctrl+S保存标记 (由于我们选择了Save Automatically, 切换到其他的图片也能自动保存标记)
 | 第0帧 | 第14帧 | 第29帧 |
 | - | - | - |
-|![sam2_mask_prompts_1](/figures/tools/sam2_mask/sam2_mask_prompts_1.jpg)|![sam2_mask_prompts_2](/figures/tools/sam2_mask/sam2_mask_prompts_2.jpg)|![sam2_mask_prompts_3](/figures/tools/sam2_mask/sam2_mask_prompts_3.jpg)|
+|![sam2_mask_prompts_1](/figures/tools/SAM2_mask_segment_video/sam2_mask_prompts_1.jpg)|![sam2_mask_prompts_2](/figures/tools/SAM2_mask_segment_video/sam2_mask_prompts_2.jpg)|![sam2_mask_prompts_3](/figures/tools/SAM2_mask_segment_video/sam2_mask_prompts_3.jpg)|
 
 如果第一个标记帧不在第0帧，会自动从标记的第一帧开始生成蒙版，但是**千万不要删除没有蒙版的前序帧**，这会导致帧顺序错乱。
 
@@ -588,7 +588,7 @@ if __name__ == '__main__':
 
 有了上述的蒙版, 假如要做出同一张图下的连续残影移动（频闪摄影）, 效果图如下
 
-![利用SAM2达到频闪摄影效果](/figures/tools/sam2_mask/trajector_image.png)
+![利用SAM2达到频闪摄影效果](/figures/tools/SAM2_mask_segment_video/trajector_image.png)
 
 原理非常简单, 只需要找到想要的几帧作为虚影, 再将其中的关键帧高亮出来即可, 下面代码前25行逐行进行对应配置即可
 

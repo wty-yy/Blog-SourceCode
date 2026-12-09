@@ -47,7 +47,7 @@ $$
 在目标识别问题中，如果确定一个识别框是正确的呢？我们需要引入两个边界框的IOU（Intersection over Union）概念，IOU定义为两个框的相交面积除以两个框并起来的面积，如下所示：
 
 <p>
-<img src="/figures/CVPR/mAP/iou.jpg" alt="IOU" style="height: 200px"/>
+<img src="/figures/computer/CVPR/mAP/iou.jpg" alt="IOU" style="height: 200px"/>
 </p>
 
 我们通过如下两步判断一个置信度为 $conf$ 的预测框 $b^{pred}$ 是否是预测正确的，假设该图像中包含 $n$ 个检测框：
@@ -60,8 +60,8 @@ $$
 
 我们将全部预测框按照置信度从大到小排序，逐一在坐标系上描点，对于描的第 $i$ 个点，考虑预测框中前 $i$ 大置信度的框所计算得到的精度 $P_i$、召回率 $R_i$，在坐标系上绘制点 $(R_i,P_i)$，最后将点按照绘制顺序依次连接，即为PR曲线。不难发现，$R_i$ 单调递增。
 
-<img src="/figures/CVPR/mAP/bbox_example.png" alt="预测框与真实框" width="48%">
-<img src="/figures/CVPR/mAP/precision_recall_example.png" alt="PR曲线" width="48%">
+<img src="/figures/computer/CVPR/mAP/bbox_example.png" alt="预测框与真实框" width="48%">
+<img src="/figures/computer/CVPR/mAP/precision_recall_example.png" alt="PR曲线" width="48%">
 
 如上图所示，左图将预测框编号为从A~Y，按照置信度从大到小排序后，逐一计算累计精度和召回率，绘制在右图中并连接，即可得到PR曲线。
 
@@ -75,8 +75,8 @@ $$
 
 如下图所示，左图表示全部的AUC曲线下面积，右图表示使用11个插值点计算得到的估计值。（值得注意的是，曲线下面积是每个点的右侧最高值进行估计得到的，所以算出的结果比真实曲线下面积更大一些）
 
-<img src="/figures/CVPR/mAP/AUC.png" alt="AUC曲线下面积" width="48%">
-<img src="/figures/CVPR/mAP/11-interpolation.png" alt="11点插值" width="48%">
+<img src="/figures/computer/CVPR/mAP/AUC.png" alt="AUC曲线下面积" width="48%">
+<img src="/figures/computer/CVPR/mAP/11-interpolation.png" alt="11点插值" width="48%">
 
 ---
 

@@ -58,13 +58,13 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
 Docker Desktop 可视化界面如下所示：
 
-![Docker Desktop](/figures/tools/docker_desktop.png)
+![Docker Desktop](/figures/tools/docker/docker_desktop.png)
 {% endspoiler %}
 
 ## Docker 代理加速
 我们使用 Docker 一般都喜欢从 Docker Hub 上拉镜像下来，自己改好以后再传上去，如果只需要下拉 `pull` 可以参考下面使用镜像加速器，但是要上传 `push` 就最好使用自己的代理了（否则你可能出现反复 pushing + retrying 的效果，如下图所示）。
 {% spoiler 无法正常push的图像 %}
-![无法正常push](/figures/tools/docker_bad_push.png)
+![无法正常push](/figures/tools/docker/docker_bad_push.png)
 {% endspoiler %}
 
 ---
@@ -265,8 +265,8 @@ docker save wtyyy/demo:v1 | zstd -o wtyyy_demo_v1.tar.zst
 docker load -i wtyyy_demo_v1.tar.zst  # 加载镜像
 ```
 上图为钟表可视化效果，下图为在 Docker Hub 上我们刚上传的镜像：
-![可视化钟表](/figures/tools/docker可视化钟表.png)
-![查看上传结果](/figures/tools/dockerhub查看上传结果.png)
+![可视化钟表](/figures/tools/docker/docker可视化钟表.png)
+![查看上传结果](/figures/tools/docker/dockerhub查看上传结果.png)
 
 ## Nvidia显卡渲染
 

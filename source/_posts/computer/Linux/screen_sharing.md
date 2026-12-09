@@ -174,7 +174,7 @@ Comment=Start x11vnc on login
 ```
 {% endspoiler %}
 
-![X11VNC startup application](/figures/Linux/screen_sharing/x11vnc_startup_application.png)
+![X11VNC startup application](/figures/computer/Linux/screen_sharing/x11vnc_startup_application.png)
 
 ## VNC客户端
 VNC的客户端也有两种选择，Windows推荐用[RealVNC](https://www.realvnc.com/en/)效果可能更好些（Linux也可以用，但是界面比较简陋），更推荐的是用网页版的[noVNC](https://github.com/novnc/noVNC)，直接通过网页即可访问，功能也很全。
@@ -203,7 +203,7 @@ cat /etc/init.d/novnc.sh  # 启动脚本内容如下
 记得添加访问权限`sudo chmod 777 /etc/init.d/novnc.sh`
 
 类似上述设置自启动脚本的方法，添加到自启动项中，按左下角功能键（Win键），输入`startup application`，打开窗口点击右侧`Add`，修改内容如下后保存：
-![noVNC startup application](/figures/Linux/screen_sharing/novnc_startup_application.png)
+![noVNC startup application](/figures/computer/Linux/screen_sharing/novnc_startup_application.png)
 
 ### RealVNC
 
@@ -468,7 +468,7 @@ echo $DBUS_SESSION_BUS_ADDRESS
 例如我们在Gnome下启动了`python -m mujoco.viewer`，`./isaac-sim.sh`, `python 1080_balls_of_solitude.py`效果如下，大功告成！（用工位的网络，非常流畅，和本机使用差不多效果，还只需要启动一个网页即可，非常方便，手机也可以）
 {%
     dplayer
-    "url=/videos/server_vnc_mujoco_isaac_demo.mp4"
+    "url=/figures/computer/Linux/screen_sharing/server_vnc_mujoco_isaac_demo.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放

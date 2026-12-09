@@ -167,6 +167,7 @@
     }
   }
 
+  window.initAllSpoilers = initAllSpoilers;
   initAllSpoilers();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAllSpoilers);

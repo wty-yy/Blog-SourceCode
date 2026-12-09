@@ -69,7 +69,7 @@ cd ~/ws_livox
 source install/setup.sh
 ros2 launch livox_ros_driver2 rviz_MID360_launch.py
 ```
-![rviz2效果图](/figures/robotics/lidar/mid-360-rviz2.png)
+![rviz2效果图](/figures/robotics/ros/ros2_mid_360_slam/mid-360-rviz2.png)
 
 ## LAST LIO
 使用LAST LIO的ROS2分支安装LAST LIO可以直接用MID-360做SLAM建图，参考[FAST LIO-ROS2 #Build](https://github.com/hku-mars/FAST_LIO/tree/ROS2?tab=readme-ov-file#2-build)，编译安装完成后，就可以开始建图了：
@@ -87,7 +87,7 @@ ros2 launch fast_lio mapping.launch.py config_file:=mid360.yaml  # 启动建图
 
 |酒店房间建图|道路建图|
 |-|-|
-|![img1](/figures/robotics/lidar/slam_map_hotal.png)|![img2](/figures/robotics/lidar/slam_map_road.png)|
+|![img1](/figures/robotics/ros/ros2_mid_360_slam/slam_map_hotal.png)|![img2](/figures/robotics/ros/ros2_mid_360_slam/slam_map_road.png)|
 
 > tips: 在`pcl_viewer`中按`h`，可以在命令行中看到额外功能有哪些，例如数字`1~9`可以切换配色。
 

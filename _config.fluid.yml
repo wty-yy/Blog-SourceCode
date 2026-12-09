@@ -239,6 +239,7 @@ font:
 # Specify the path of your custom js file, support list. The path is relative to the source directory, such as `/js/custom.js` corresponding to the directory `source/js/custom.js`
 custom_js:
   - /js/spoiler.js # 折叠块平滑展开交互（放在外部 CDN 脚本之前，避免外部资源慢时阻塞初始化）
+  - /js/bilingual.js # 中英双语按需切换（导航栏按钮 + 无刷新动画切换 + 首页卡片联动）
   - //fastly.jsdelivr.net/gh/bynotes/texiao/source/js/caidai.js # 动态彩带
     #- //fastly.jsdelivr.net/gh/bynotes/texiao/source/js/timeDate.js # 运行时间
 
@@ -248,6 +249,7 @@ custom_css:
   # - https://lib.baomitu.com/font-awesome/6.1.2/css/all.min.css # Font Awesome
   - /css/fold_code  # 代码折叠渲染
   - /css/spoiler.css # 折叠块样式美化
+  - /css/bilingual.css # 中英双语切换样式（导航栏按钮 + 切换过渡动画 + 首页 EN 角标）
   - //at.alicdn.com/t/font_3429772_kq6ntj4nzdo.css  # 下箭头jiantouxia图标
   #- /css/diy/gundongtiao.css
   - //fastly.jsdelivr.net/gh/bynotes/texiao/source/css/toubudaziji.css # 头部打字机颜色效果渐变
@@ -488,7 +490,7 @@ footer:
     <br>
     Enjoy sharing!
     <br>
-    <span id="runtime_span"></span> <script type="text/javascript">function show_runtime(){window.setTimeout("show_runtime()",1000);X=new Date("3/19/2021 00:00:00");Y=new Date();T=(Y.getTime()-X.getTime());M=24*60*60*1000;a=T/M;A=Math.floor(a);b=(a-A)*24;B=Math.floor(b);c=(b-B)*60;C=Math.floor((b-B)*60);D=Math.floor((c-C)*60);runtime_span.innerHTML="小站已运行"+A+"天"+B+"小时"+C+"分"+D+"秒"}show_runtime();</script>
+    <span id="runtime_span"></span> <script type="text/javascript">function show_runtime(){if(window.__rtTimer)clearTimeout(window.__rtTimer);window.__rtTimer=window.setTimeout(show_runtime,1000);var X=new Date("3/19/2021 00:00:00");var Y=new Date();var T=Y.getTime()-X.getTime();var M=24*60*60*1000;var a=T/M;var A=Math.floor(a);var b=(a-A)*24;var B=Math.floor(b);var c=(b-B)*60;var C=Math.floor(c);var D=Math.floor((c-C)*60);var el=document.getElementById("runtime_span");if(!el)return;if(document.documentElement.getAttribute("data-blog-lang")==="en"){el.textContent="Site uptime: "+A+"d "+B+"h "+C+"m "+D+"s";}else{el.textContent="小站已运行"+A+"天"+B+"小时"+C+"分"+D+"秒";}}show_runtime();</script>
   '
   # 分享知识的快乐是无穷滴~
 

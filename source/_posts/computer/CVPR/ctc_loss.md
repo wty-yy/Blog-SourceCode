@@ -28,22 +28,22 @@ tags:
 
 <div style="display: flex;">
   <div style="flex: 16.66%; padding: 5px; display: flex; justify-content: center; align-items: center;">
-    <img src="/figures/CVPR/CTCLoss/1_pontifically.jpg" alt="1_pontifically">
+    <img src="/figures/computer/CVPR/ctc_loss/1_pontifically.jpg" alt="1_pontifically">
   </div>
   <div style="flex: 16.66%; padding: 5px; display: flex; justify-content: center; align-items: center;">
-    <img src="/figures/CVPR/CTCLoss/2_Senoritas.jpg" alt="2_Senoritas">
+    <img src="/figures/computer/CVPR/ctc_loss/2_Senoritas.jpg" alt="2_Senoritas">
   </div>
   <div style="flex: 16.66%; padding: 5px; display: flex; justify-content: center; align-items: center;">
-    <img src="/figures/CVPR/CTCLoss/3_JERKIER.jpg" alt="3_JERKIER">
+    <img src="/figures/computer/CVPR/ctc_loss/3_JERKIER.jpg" alt="3_JERKIER">
   </div>
   <div style="flex: 16.66%; padding: 5px; display: flex; justify-content: center; align-items: center;">
-    <img src="/figures/CVPR/CTCLoss/4_underbellies.jpg" alt="4_underbellies">
+    <img src="/figures/computer/CVPR/ctc_loss/4_underbellies.jpg" alt="4_underbellies">
   </div>
   <div style="flex: 16.66%; padding: 5px; display: flex; justify-content: center; align-items: center;">
-    <img src="/figures/CVPR/CTCLoss/5_minion.jpg" alt="5_minion">
+    <img src="/figures/computer/CVPR/ctc_loss/5_minion.jpg" alt="5_minion">
   </div>
   <div style="flex: 16.66%; padding: 5px; display: flex; justify-content: center; align-items: center;">
-    <img src="/figures/CVPR/CTCLoss/6_embracing.jpg" alt="6_embracing">
+    <img src="/figures/computer/CVPR/ctc_loss/6_embracing.jpg" alt="6_embracing">
   </div>
 </div>
 
@@ -53,7 +53,7 @@ f:\R^{W\times H}\to \R^{T\times 1\times C}
 $$
 也就是说，如果我们图像中的文本正好就是横向排布的，而且只有一行，那么如果我们的 $T$ 将原图划分的足够细，那么对于原图中第 $i$ 个字符，$\exists t_i\in \{1,\cdots,T\}$，使得 $f(x;\theta)_{t,1}$ 表示的特征正好是该字符对应的，下图中的Feature Sequence就是 $f(x;\theta)$，其中每个特征向量对应的感受野大小就是虚线所指向在图片中的框大小：
 <div style="text-align: center;">
-    <img src="/figures/CVPR/CTCLoss/receptive field.png" alt="receptive field" style="height: 200px">
+    <img src="/figures/computer/CVPR/ctc_loss/receptive_field.png" alt="receptive field" style="height: 200px">
 </div>
 
 并且我们网络的输出 $f(x;\theta)_{t}\in\R^{C}$，所以可以直接作用 $softmax$ 后就是该处对应的字符概率分布，但是这里我们会很容易发现一个问题，我们的预测的特征数目 $T$ 一定是大于字符长度 $N$ 的，所以我们将会有非常多的空字符和重复字符（相近的感受野可能识别成同样的字符），举一个例子：
@@ -86,7 +86,7 @@ $$
 
 首先我们将 $l$ 中间隔插入 $\varepsilon$ 变为 $l'$，例如 `CAT` 就变为 `-C-A-T-`，其中 `-` 表示 $\varepsilon$，假设我们的预测的序列长度为 $T$，那么简化运算 $B$ 生成的所有序列就是下面表格中从红色点开始，对于位置 $(i,j)$，只能向右移动到 $(i,j+1)$ 或 $(i+1,j+1)$ 或者当 $l'_i\neq l'_{i+2}$ 时可以移动到 $(i+2,j+1)$，最终移动到蓝色点上，全体路径通过 $B$ 运算均可以得到 `CAT`，又由于每条路径对应了一个概率，我们只需要考虑所有路径的概率和，就是我们要求的 $\sum_{\pi:B(\pi)=l}P(\pi|f(x;\theta))$ 了。
 
-![图片来源：https://ycc.idv.tw/crnn-ctc.html](/figures/CVPR/CTCLoss/ctc_example.png)
+![图片来源：https://ycc.idv.tw/crnn-ctc.html](/figures/computer/CVPR/ctc_loss/ctc_example.png)
 
 假设表格中 $(i,j)$ 处的概率大小为 $a_{ij}$，设状态 $f(i,j)$ 表示从任意一个起点到达 $f(i,j)$ 全部路径的概率之和，即
 $$
@@ -213,7 +213,7 @@ def ctc_loss(logits, labels, blank_id=0, log_eps=-1e5):
 
 我在代码 [`ctc_loss.py`](https://github.com/wty-yy/KataCV/blob/master/katacv/OCR_ctc/ctc_loss/ctc_loss.py) 中对 `optax.ctc_loss` ，我写的 `ctc_loss` ，知乎上 [jax：CTC loss 实作与优化](https://zhuanlan.zhihu.com/p/556393593) 中两个版本的代码，还有PyTorch官方代码 `torch.ctc_loss` ，总共四个代码进行了速度比较，如果在CPU上跑JAX并无优势，速度反而慢了接近一倍，但是在GPU上，JAX速度比PyTorch能更快一倍，在实际训练中训练速度应该能够更快：
 
-![GPU测试结果](/figures/CVPR/CTCLoss/test_result.png)
+![GPU测试结果](/figures/computer/CVPR/ctc_loss/test_result.png)
 
 ## 网络架构
 CRNN顾名思义，就是将网络拆分成CNN和RNN两部分：
@@ -221,7 +221,7 @@ CRNN顾名思义，就是将网络拆分成CNN和RNN两部分：
 - RNN为BiLSTM，假设我们的输入维度为 $(B,T,N)$，分别表示Batch大小、时间序列长度 $T$ 和特征维度 $N$，两个LSTM分别按照维度 $T$ 的正向和反向对 $(B,T,N)$ 分别求出两个输出结果 $(B,T,N_{forward})$，$(B,T,N_{backward})$，最后对每个 $T$ 按照最后一个维度进行合并就得到了BiLSTM的输出 $(B,T,N_{forward}+N_{backward})$。简单来说就是创建了两个LSTM，分别对序列的特征进行了正向和反向的提取。
 
 网络结构与[论文$^2$](https://arxiv.org/pdf/1507.05717.pdf)所给出的基本一致，如下图所示：
-![Network Struct](/figures/CVPR/CTCLoss/network_struct.png)
+![Network Struct](/figures/computer/CVPR/ctc_loss/network_struct.png)
 
 这里右侧**Shape**是我后续加的，现实了左侧层输出的宽度和高度或者特征的维数，输入图像为**灰度**，宽度必须为 $4$ 的倍数，常用宽度为 $100$，则输入尺度为 $(B,32,100,1)$ 输出尺度为 $(B,24,C)$，其中 $C$ 为不同字符的类别数目。做的一点改进在于将所有的激活函数换成了[Mish](https://github.com/digantamisra98/Mish)，所有的卷积后都会跟上BatchNormalization。
 

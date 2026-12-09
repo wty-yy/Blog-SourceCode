@@ -25,7 +25,7 @@ YOLOv4模型部分代码用[JAX实现](https://github.com/wty-yy/KataCV/tree/mas
 
 YOLOv4在YOLOv3的基础上，对各种细节进行了优化调整，从而在保持推断速度的前提下（96fps）将COCO-AP提升到41.2%（YOLOv3为28.2%），而且模型大小还减少了20MB。
 YOLOv4首先将整个目标识别模型划分为了三个部分：
-![模型划分](/figures/CVPR/YOLOv4/model_depart.png)
+![模型划分](/figures/computer/CVPR/yolov4/model_depart.png)
 
 我们只考虑一阶段识别器（YOLO类型的），二阶段识别器是R-CNN之类的速度很慢。三个部分分别为：
 - Backbone（主干）：指对图像的特征进行提取的部分，例如：VGG16, ResNet, DarkNet等，对于一般任务是在Imagenet53上先进行预训练，用于初始化模型权重。
@@ -38,11 +38,11 @@ YOLOv4首先将整个目标识别模型划分为了三个部分：
 ### CSPNet
 论文[CSPNet: A New Backbone that can Enhance Learning Capability of CNN](https://arxiv.org/pdf/1911.11929.pdf)，就是一种增强CNN泛化能力的同时，见效模型参数的trick。实现非常简单，如下图所示：
 
-![CSPNet to Res(X)Block](/figures/CVPR/YOLOv4/CSPNet_to_ResBlock.png)
+![CSPNet to Res(X)Block](/figures/computer/CVPR/yolov4/CSPNet_to_ResBlock.png)
 
 假设ResBlock输入的通道数为 $2C$，那么首先我们用一个`1x1Conv`构建一个**旁路(route)**，通道数为 $C$，然后再用一个`1x1Conv`构建一个**主路**通道数为 $C$，主路直接走过ResBlock，再将输出的结果直接和旁路保存的特征进行堆叠，就得到了一个通道数为 $2C$ 的特征。这样的优势在于可以接近减少一般的模型大小，同时增强学习能力。详细架构如下图所示：
 
-![CSPNet to ResBlock detail](/figures/CVPR/YOLOv4/CSPNet_ResBlock_detail.jpg)
+![CSPNet to ResBlock detail](/figures/computer/CVPR/yolov4/CSPNet_ResBlock_detail.jpg)
 
 {% spoiler "CSPNet ResBlock JAX实现" %}
 ```python
@@ -76,7 +76,7 @@ $$
 ### PANet
 
 YOLOv4将YOLOv3所使用的特征金字塔（FPN）改进为PANet，结构如下所示：
-![PANet](/figures/CVPR/YOLOv4/PANet.png)
+![PANet](/figures/computer/CVPR/yolov4/PANet.png)
 
 上图中(a)就是一次特征金字塔，将提取到的特征进行重新上采样，并对之前相同尺度处的特征进行合并得到，(b)就是对第一次得到的特征金字塔再做一次特征金字塔，这样的好处在于，第二次特征金字塔的同尺度图像对原图像特征保留更完整，以P5和N5为例，P5所提取的图像特征经过了整个Backbone对原始图像的低维特征信息较少，但是N5可以通过绿色的快捷通道可以更快的得到原始图像的低维尺度信息，从而相对较好一些。
 
@@ -101,7 +101,7 @@ class SPP(nn.Module):  # Spatial Pyramid Pooling
 
 ### 总结
 参考了[pytorch-YOLOv4 model.py](https://github.com/Tianxiaomo/pytorch-YOLOv4/blob/master/models.py)的代码，我将模型架构绘制如下（[JAX实现](https://github.com/wty-yy/KataCV/blob/master/katacv/yolov4/yolov4_model.py)）：
-![YOLOv4手绘](/figures/CVPR/YOLOv4/YOLOv4_hand.jpg)
+![YOLOv4手绘](/figures/computer/CVPR/yolov4/YOLOv4_hand.jpg)
 
 ## Head
 
@@ -121,7 +121,7 @@ $$
 
 其中 $c$ 表示两个矩阵的最大对角线长度（用一个矩形恰好将两个框同时覆盖时，其对角线长度），可以用下图进行理解：
 
-![DIOU示意图（来自DIOU论文）](/figures/CVPR/YOLOv4/DIOU.png)
+![DIOU示意图（来自DIOU论文）](/figures/computer/CVPR/yolov4/DIOU.png)
 
 DIOU还可以作为NMS的衡量标准，原来的NMS是当两个边界框的IOU值大于某个阈值时，消去低置信度的框；而如果使用DIOU，则直接用 $1-\text{DIOU}$ 替换掉原有的 $\text{IOU}$ 即可。
 
@@ -149,8 +149,8 @@ w\gets \left(2\cdot \text{sigmoid}(w)\right)^2, \quad h\gets \left(2\cdot \text{
 $$
 
 这样就使得 $w,h\in(0,4)$，相比 $e^{x}$ 可以实现更快速的收敛，可视化了一下COCO和PASCAL VOC中target的宽度和高度，结果如下图所示：
-![COOC target width and height](/figures/CVPR/YOLOv4/target_wh_distribution_coco.jpeg)
-![PASCAL VOC target width and height](/figures/CVPR/YOLOv4/target_wh_distribution_pascal.png)
+![COOC target width and height](/figures/computer/CVPR/yolov4/target_wh_distribution_coco.jpeg)
+![PASCAL VOC target width and height](/figures/computer/CVPR/yolov4/target_wh_distribution_pascal.png)
 可以看出大部分的目标值都是集中在 $(0,4)$ 之间的，所以上述变化没有问题。
 
 ### 损失函数

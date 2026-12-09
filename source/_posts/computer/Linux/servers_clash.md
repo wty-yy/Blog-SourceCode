@@ -125,7 +125,7 @@ rm index.html  # 删除测试文件
 ```
 我们可以在 `tmux` 中的一个 pane 中执行 `./clash -d .`（服务器上无管理员权限安装tmux可以参考[在服务器上配置shell及神经网络框架 - 使用编译安装](/posts/10409/#使用编译安装)），效果如下所示
 
-![在tmux中启动clash内核（左上角启动了Clash内核，右上角为config.yaml文件，下方wget google.com测试是否能连上google）](/figures/Linux/mihomo-config.png)
+![在tmux中启动clash内核（左上角启动了Clash内核，右上角为config.yaml文件，下方wget google.com测试是否能连上google）](/figures/computer/Linux/servers_clash/mihomo-config.png)
 
 # Clash可视化面板（metacubexd）
 如果上面还是无法连接到外网，可能是节点选择问题，我们可以使用mihomo默认的ui界面进行配置 [GitHub - metacubexd](https://github.com/metacubex/metacubexd)，通过可视化面板对节点进行选择，使用方法非常简单
@@ -153,10 +153,10 @@ external-ui: ui  # 打开本地面板文件夹名称
 再次启动 `./clash -d .`，使用vscode连接上服务器，在下方端口中点`转发端口`，输入你配置的网页端口，例如`9090`，然后在浏览器中访问
 
 打开[`http://localhost:9090/ui/#/setup`](http://localhost:9090/ui/#/setup)出现如下界面，输入`Endpoint URL`为`http://127.0.0.1:9090`，密码`123456`，点击`ADD`
-![UI界面Setup](/figures/Linux/mihomo-dashboard-setup.png)
+![UI界面Setup](/figures/computer/Linux/servers_clash/mihomo-dashboard-setup.png)
 
 自动跳转后点击左侧第二个按钮 `Proxies` 进入 `http://localhost:9090/ui/#/proxies` 就可以选择节点了，如下所示：
-![UI节点选择](/figures/Linux/mihomo-dashboard.png)
+![UI节点选择](/figures/computer/Linux/servers_clash/mihomo-dashboard.png)
 
 # 一键启动脚本
 

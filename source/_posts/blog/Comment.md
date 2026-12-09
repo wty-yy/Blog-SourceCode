@@ -70,7 +70,7 @@ giscus原理：
 
 | 进入 Settings | 打开 Discussions |
 | - | - |
-| ![Settings](/figures/Blog/comment/github_open_discussions_resized.jpg) | ![Discussions](/figures/Blog/comment/github_open_discussions2_resized.jpg) |
+| ![Settings](/figures/blog/Comment/github_open_discussions_resized.jpg) | ![Discussions](/figures/blog/Comment/github_open_discussions2_resized.jpg) |
 
 # 安装giscus GitHub App
 
@@ -80,7 +80,7 @@ giscus原理：
 
 | 进入 giscus GitHub APP Install | 选择仓库 |
 | - | - |
-| ![Install](/figures/Blog/comment/install_giscus_resized.jpg) | ![Configure](/figures/Blog/comment/install_giscus2_resized.jpg) |
+| ![Install](/figures/blog/Comment/install_giscus_resized.jpg) | ![Configure](/figures/blog/Comment/install_giscus2_resized.jpg) |
 
 安装完成后，giscus就有权限读取和创建对应仓库中的Discussion了。
 
@@ -95,7 +95,7 @@ giscus原理：
 
 这里我实际使用的配置如下：
 
-![配置giscus](/figures/Blog/comment/setup_giscus_resized.jpg)
+![配置giscus](/figures/blog/Comment/setup_giscus_resized.jpg)
 
 页面下方会自动生成一段`<script>`代码，里面最重要的是下面几个字段：
 

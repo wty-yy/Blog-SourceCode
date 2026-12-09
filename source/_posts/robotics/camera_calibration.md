@@ -17,7 +17,7 @@ tags:
 
 首先要搞懂三个坐标系的关系：
 
-![坐标系转换](/figures/robotics/camera/坐标系转换.png)
+![坐标系转换](/figures/robotics/camera_calibration/坐标系转换.png)
 
 像素坐标系：是以成像平面中心为原点的 $p\text{-} xy$ 二维坐标系，单位为像素，坐标记为 $(u,v)$。
 
@@ -130,8 +130,8 @@ $$
 6. 我们还需要安装 RealSense™ SDK 2.0，顺着[官方教程 - Linux Distribution](https://github.com/IntelRealSense/librealsense/blob/master/doc/distribution_linux.md#installing-the-packages)安装完成 `librealsense2-dkms, librealsense2-utils`，再连接摄像头，运行命令 `realsense-viewer` 看是否可以出现如下可视化界面，说明安装成功（记得把左边的摄像头功能开关打开）：
 
 <div align='center'>
-   <img src=/figures/robotics/camera/realsense_viewer1.png width=49%></image>
-   <img src=/figures/robotics/camera/realsense_viewer2.png width=49%></image>
+   <img src=/figures/robotics/camera_calibration/realsense_viewer1.png width=49%></image>
+   <img src=/figures/robotics/camera_calibration/realsense_viewer2.png width=49%></image>
 </div>
 
 ### 内参标定（获取）
@@ -153,7 +153,7 @@ cd /opt/ros/noetic/share/realsense2_camera/launch/rs_camera.launch
 
 执行 `roslaunch realsense2_camera rs_camera.launch` 将摄像头加入到 node，执行 `rostopic list` 查看（左图），并使用 `rostopic echo /camera/color/camera_info` （右图）：
 
-![ROS+RealSense获取相机内参矩阵](/figures/robotics/camera/ROS+RealSense获取相机内参矩阵.png)
+![ROS+RealSense获取相机内参矩阵](/figures/robotics/camera_calibration/ROS+RealSense获取相机内参矩阵.png)
 
 内参矩阵为 `K: [908.2644653320312, 0.0, 650.677978515625, 0.0, 907.4638671875, 370.1951904296875, 0.0, 0.0, 1.0]` 对应 $3\times 3$ 矩阵的展开，非零项分别为内参矩阵中的 $f_x,u_0,f_y,v_0$（和上文ROS2获取中的内参矩阵不同是因为换了个相机）
 
@@ -165,9 +165,9 @@ cd /opt/ros/noetic/share/realsense2_camera/launch/rs_camera.launch
 首先要学会通过 `rviz` 显示当前摄像头，首先我们还是打开相机节点 `roslaunch realsense2_camera rs_camera.launch`，打开一个新的终端（可以使用 `tmux` 或者用 `vscode` 打开 docker），执行 `rviz`，会弹出可视化界面，如下操作从 `Add -> By topic -> /camera/color/image_raw/image -> OK` 中，即可加入当前相机图像（要从边上拖出来才能放大）。
 
 <div align='center'>
-    <image src=/figures/robotics/camera/rviz使用1.png width=39%></image>
-    <image src=/figures/robotics/camera/rviz使用2.png width=19%></image>
-    <image src=/figures/robotics/camera/rviz使用3.png width=39%></image>
+    <image src=/figures/robotics/camera_calibration/rviz使用1.png width=39%></image>
+    <image src=/figures/robotics/camera_calibration/rviz使用2.png width=19%></image>
+    <image src=/figures/robotics/camera_calibration/rviz使用3.png width=39%></image>
 </div>
 
 
@@ -206,7 +206,7 @@ Rows: 5
 Columns: 6
 Tag Size [mm]: 19
 ```
-就可以得到这个[PDF文件](/figures/robotics/camera/targetboard_A4_kalibr_aprilgrid_200x150_5x6_19.pdf)啦，我们直接用A4纸打印出来就能用，对应的标定配置文件如下：
+就可以得到这个[PDF文件](/figures/robotics/camera_calibration/targetboard_A4_kalibr_aprilgrid_200x150_5x6_19.pdf)啦，我们直接用A4纸打印出来就能用，对应的标定配置文件如下：
 ```bash
 ❯ cat /data/april.yaml
 target_type: 'aprilgrid'    # gridtype
@@ -304,7 +304,7 @@ $$
 
 ### 模拟小孔相机模型
 即使没有摄像机，我们也可以通过 Python 中的 Numpy 和 cv2，将自己创建的三维空间中点通过小孔相机模型投影到二维平面上，并进行可视化，从而模拟成像过程，用上述两种方法反算出相机的外参，效果如下所示
-![模拟小孔相机模型](/figures/robotics/camera/camera_projection_demo.gif)
+![模拟小孔相机模型](/figures/robotics/camera_calibration/camera_projection_demo.gif)
 #### 定义空间物体
 ```python
 class SpaceObject:
@@ -636,7 +636,7 @@ calc: [[ 0.61237246  0.61237246 -0.5       ]
 
 参考[ubuntu20.08下获取realsense内参（使用ros功能包）](https://blog.csdn.net/weixin_42691563/article/details/126818521)：我们需要用 type-c 3.0 （必须 3.0 哈）的 USB 线连接摄像头和电脑，运行命令 `ros2 run realsense2_camera realsense2_camera_node` 即可将当前相机加入 ROS 中的节点，然后通过 `ros2 topic list` 查看当前节点相关的话题，我们可以看到如下这些话题，再开个新的终端执行 `ros2 topic echo /camera/color/camera_info` 获取到当前相机相关参数，其中内参矩阵为 `k` 后面的 9 个参数，分别为 $3\times 3$ 的内参矩阵横向展开的结果。
 
-![ROS2显示话题及查看话题内容](/figures/robotics/camera/ROS2显示话题及查看话题内容.png)
+![ROS2显示话题及查看话题内容](/figures/robotics/camera_calibration/ROS2显示话题及查看话题内容.png)
 
 例如上图中，我的相机内参矩阵就是 `k=[[616.3648681640625,0.0,316.91259765625],[0.0,616.5704345703125,243.251953125],[0.0,0.0,1.0]]`：
 

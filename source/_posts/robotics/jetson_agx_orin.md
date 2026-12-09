@@ -22,14 +22,14 @@ tags:
 这里需要一条DC 12V的电源线，用来给AGX供电，还需要另一台带有Docker的电脑用来刷机，接线如下所示:
 |先接上电脑(白线)|再接上电源|
 |-|-|
-|![img1](/figures/robotics/Jetson/AGX_flash_real1.jpg)|![img1](/figures/robotics/Jetson/AGX_flash_real2.jpg)|
+|![img1](/figures/robotics/jetson_agx_orin/AGX_flash_real1.jpg)|![img1](/figures/robotics/jetson_agx_orin/AGX_flash_real2.jpg)|
 |如果进入了显示界面说明没成功进入刷机，关机后拔掉DC电源线，按住**中间的按钮**，插上中间的电源线，如果屏幕没有亮松开按钮，在电脑上输入`lsusb`可以看到一行`NVIDIA Corp. APX`信息，说明成功进入恢复模式。|如果没有12V DC直流电源线，使用type-C电源线插到DC插口上方的type-C接口上也是可以的。|
 
 ### 可视化窗口安装
 进入[skd-manager下载界面](https://developer.nvidia.com/sdk-manager)点击`.deb Ubuntu`下载并安装在主机上，安装完成后，终端输入`sdkmanager`即可打开可视化窗口（如果打不开尝试`sdkmanager --no-sandbox`）
 |STEP01|STEP02|STEP03|
 |-|-|-|
-|![img1](/figures/robotics/Jetson/AGX_GUI_flash1.png)|![img2](/figures/robotics/Jetson/AGX_GUI_flash2.png)|![img3](/figures/robotics/Jetson/AGX_GUI_flash3.png)|
+|![img1](/figures/robotics/jetson_agx_orin/AGX_GUI_flash1.png)|![img2](/figures/robotics/jetson_agx_orin/AGX_GUI_flash2.png)|![img3](/figures/robotics/jetson_agx_orin/AGX_GUI_flash3.png)|
 |连接上AXG，选择要刷的版本|选择要安装的程序|设置用户名与密码开始刷机|
 
 ### Docker CLI 安装 (推荐)
@@ -58,12 +58,12 @@ docker run -it --privileged \
 这部分主要分为两步，下载部件，烧录Ubuntu系统
 |自动开始部件下载，选择开始烧录|设置用户名，密码，其他默认选项|烧录系统，等待完成|
 |-|-|-|
-|![img1](/figures/robotics/Jetson/AGX_flash1.png)|![img2](/figures/robotics/Jetson/AGX_flash2.png)|![img3](/figures/robotics/Jetson/AGX_flash3.png)|
+|![img1](/figures/robotics/jetson_agx_orin/AGX_flash1.png)|![img2](/figures/robotics/jetson_agx_orin/AGX_flash2.png)|![img3](/figures/robotics/jetson_agx_orin/AGX_flash3.png)|
 
 系统烧录完成后显示屏会亮起，输入用户名密码进入Ubuntu系统，连接和电脑的局域网(用热点也行)，进行第二部分安装
 |选择Install，选择Ethernet cable，IPv4，输入AGX的IP|开始自动安装第二部分(CUDA, container等)|安装完毕!|
 |-|-|-|
-|![img4](/figures/robotics/Jetson/AGX_flash4.png)|![img5](/figures/robotics/Jetson/AGX_flash5.png)|![img6](/figures/robotics/Jetson/AGX_flash6.png)|
+|![img4](/figures/robotics/jetson_agx_orin/AGX_flash4.png)|![img5](/figures/robotics/jetson_agx_orin/AGX_flash5.png)|![img6](/figures/robotics/jetson_agx_orin/AGX_flash6.png)|
 
 {% spoiler "保存容器为镜像(不推荐, 镜像高达78.1GB)" %}
 完成安装后我们可以保存本次下载的容器为镜像
@@ -134,7 +134,7 @@ docker run --name cuda --runtime=nvidia -it nvcr.io/nvidia/l4t-cuda:12.6.11-runt
 # 进入容器后测试显卡是否能找到, 如下图显示就是成功
 nvidia-smi
 ```
-![容器CUDA测试](/figures/robotics/Jetson/AGX_docker_container_test.png)
+![容器CUDA测试](/figures/robotics/jetson_agx_orin/AGX_docker_container_test.png)
 
 #### 安装Pytorch, CUDA, cudnn
 参考[Nvidia - PyTorch for Jetson Platform](https://docs.nvidia.com/deeplearning/frameworks/install-pytorch-jetson-platform-release-notes/pytorch-jetson-rel.html)可知，在[nvcr.io - PyTorch](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch)中下载带有iGPU就是为Jetson准备的，可以直接下载对应的版本
@@ -232,7 +232,7 @@ rs-fw-update  # 查看当前连接的相机驱动版本
 rs-fw-update -f Signed_Image_UVC_5_12_7_100.bin  # 安装驱动
 ```
 安装完成后执行`realsense-viewer`插上摄像头即可看到图像🥰(还可以看到IMU哦)
-![JetPack 6.1安装UVC后端显示realsense-viewer连接D435i](/figures/robotics/Jetson/AGX_JetPack6.1_UVC_D435i_realsense-viewer.png)
+![JetPack 6.1安装UVC后端显示realsense-viewer连接D435i](/figures/robotics/jetson_agx_orin/AGX_JetPack6.1_UVC_D435i_realsense-viewer.png)
 
 ### ROS2中启动realsense相机节点
 我安装的ROS2版本为humble，直接按照官方给出的教程[Ubuntu-Install-Debs](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)即可轻松安装
@@ -252,7 +252,7 @@ ros2 topic echo /camera/camera/accel/sample  # 查看IMU加速度信息节点
 ```
 在rviz2中加入下图中左侧的窗口(点击Add按钮加入窗口)，选择对应的topic节点，就可以看到效果啦🥳
 
-![使用rviz2查看ROS2启动的D435i相机相关节点](/figures/robotics/Jetson/AGX_D435i_ROS2_view.png)
+![使用rviz2查看ROS2启动的D435i相机相关节点](/figures/robotics/jetson_agx_orin/AGX_D435i_ROS2_view.png)
 
 ## 使用YOLOv11识别ROS相机节点
 ### 在虚拟环境中安装PyTorch
@@ -539,7 +539,7 @@ if __name__ == '__main__':
   main()
 ```
 {% endspoiler %}
-![运行效果图，可以看到实时画面与FPS，调整rs_camera.yaml中的分辨率，Python获取的同时会变，但是FPS貌似只在40以下](/figures/robotics/Jetson/AGX_rs_ros_node_python_cv_show.png)
+![运行效果图，可以看到实时画面与FPS，调整rs_camera.yaml中的分辨率，Python获取的同时会变，但是FPS貌似只在40以下](/figures/robotics/jetson_agx_orin/AGX_rs_ros_node_python_cv_show.png)
 
 YOLOv11预测代码只需对上述代码小修即可（如果模型下载太慢，建议用浏览器挂VPN下下来，拷贝到当前工作路径下）:
 {% spoiler "YOLOv11预测" %}
@@ -619,7 +619,7 @@ if __name__ == '__main__':
 
 {%
     dplayer
-    "url=/videos/AGX_rs_ros_node_python_yolov11.mp4"
+    "url=/figures/robotics/jetson_agx_orin/AGX_rs_ros_node_python_yolov11.mp4"
     "loop=yes"  //循环播放
     "theme=#FADFA3"   //主题
     "autoplay=true"  //自动播放

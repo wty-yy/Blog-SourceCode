@@ -93,7 +93,7 @@ python -m isaaclab --generate-vscode-settings
 
 ## 安装 Omniverse Launcher
 [`Omniverse Launcher 下载链接`](https://www.nvidia.com/en-us/omniverse/download/)填写好你的信息就能下载了，最好注册一个 Nvidia 账号，这样可以保存你的填写的信息，选择 `Linux` 下载（我这里是第三行）：
-![Omniverse Launcher下载位置](/figures/robotics/isaac_sim_install/Omniverse_Launcher下载连接.png)
+![Omniverse Launcher下载位置](/figures/robotics/simulator/isaac_sim_install/Omniverse_Launcher下载连接.png)
 
 下载后我们可以得到一个 `omniverse-launcher-linux.AppImage` 软件，把这个软件放到一个固定的位置，因为第一次运行时会在菜单中创建当前位置的快捷方式。安装方法：进入到该文件夹下，执行下述代码开始安装
 ```bash
@@ -110,9 +110,9 @@ sudo chmod +x omniverse-launcher-linux.AppImage
 
 **注意**：在安装 Isaac Sim 时候，一定要手动选择安装的版本为 `4.0.0`（2024.6.6.的最新版本为 `4.0.0`，这样才能和后续 Python 安装的保持一致）如下中，右两图所示：
 <div align="center">
-<img src=/figures/robotics/isaac_sim_install/IsaacSimCompatibilityCheckerAPP.png width=19%>
-<img src=/figures/robotics/isaac_sim_install/isaacsim版本选择1.png width=39%>
-<img src=/figures/robotics/isaac_sim_install/isaacsim版本选择2.png width=39%>
+<img src=/figures/robotics/simulator/isaac_sim_install/IsaacSimCompatibilityCheckerAPP.png width=19%>
+<img src=/figures/robotics/simulator/isaac_sim_install/isaacsim版本选择1.png width=39%>
+<img src=/figures/robotics/simulator/isaac_sim_install/isaacsim版本选择2.png width=39%>
 </div>
 {% spoiler zsh 终端需要修改的位置，否则Python无法找到正确的IsaacSim路径 %}
 需要注意的是如果你使用的是 `zsh` 代替了原始的 `bash` 终端，则需要按照 [No module named 'omni.isaac' when using zshell instead of bash](https://github.com/isaac-sim/IsaacLab/issues/103) 中的方法，对 `${HOME}/.local/share/ov/pkg/isaac_sim-*` 下的两个文件分别进行修改，`setup_conda_env.sh` 中的修改为：
@@ -150,8 +150,8 @@ python source/standalone/workflows/rl_games/train.py --task Isaac-Cartpole-v0 --
 python source/standalone/workflows/rl_games/play.py --task Isaac-Cartpole-v0 --num_envs 32 --checkpoint /home/yy/Coding/GitHub/IsaacLab/logs/rl_games/cartpole/2024-06-18_22-12-56/nn/last_cartpole_ep_150_rew__4.6873245_.pth
 ```
 <div align='center'>
-<img src=/figures/robotics/isaac_sim_install/isaacsim_train.png width=49%>
-<img src=/figures/robotics/isaac_sim_install/isaacsim_eval.gif width=49%>
+<img src=/figures/robotics/simulator/isaac_sim_install/isaacsim_train.png width=49%>
+<img src=/figures/robotics/simulator/isaac_sim_install/isaacsim_eval.gif width=49%>
 </div>
 
 # Isaac Sim Docker 安装

@@ -115,7 +115,7 @@ $$
 其中 $d_t = d_0\cdot (1 - \exp(-t / \tau))$，$t=1,2,\cdots$ 表示模型的更新次数，$d_0=0.9999,\tau=2000$。我们知道当 $d_t = 1 - 1/t$ 时候表示求平均，指数平均可以理解为对求平均加上了一个指数分布，对于 $t$ 比较小的参数更新幅度较大，后面更新幅度越来越小。
 
 模型架构示意图参考YOLOv5官方 [Ultralytics YOLOv5 Architecture](https://docs.ultralytics.com/yolov5/tutorials/architecture_description/) 给出的：
-![YOLOv5-struct](/figures/CVPR/YOLOv5/YOLOv5-struct.png)
+![YOLOv5-struct](/figures/computer/CVPR/yolov5/YOLOv5-struct.png)
 
 ## JAX代码复现
 

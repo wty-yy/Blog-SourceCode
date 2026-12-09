@@ -215,7 +215,7 @@ ROS正常可以被描述成一个图(Graph)， 包含如下这些概念：
 5. rosout：相当于ROS中的标准输出`stdout/stderr`
 6. roscore：包含master+rosout+parameter server（参数服务器，后文介绍）
 
-![ROS Graph](/figures/robotics/ros/ROS_graph.drawio.png)
+![ROS Graph](/figures/robotics/ros/ros1_tutorial/ROS_graph.drawio.png)
 
 下面我们来测试下ROS工作流程：
 
@@ -237,7 +237,7 @@ apt-get install ros-noetic-rqt-common-plugins
 rosrun rqt_graph rqt_graph  # 可视化节点关系图
 rqt_graph  # 或者直接运行也可以启动
 ```
-<img src=/figures/robotics/ros/ros1_1_5_rosgraph.png width=50%></img>
+<img src=/figures/robotics/ros/ros1_tutorial/ros1_1_5_rosgraph.png width=50%></img>
 每个圆圈就是一个节点，中间连线表示消息的message传输方向，连线上的名称为topic，在这里就只有一个topic: `/turtle1/cmd_vel`，`/teleop_turtle`向其publish，`/yy_turtle`从其subscrib
 
 #### rostopic指令
@@ -277,7 +277,7 @@ rostopic pub -r 1 /turtle1/cmd_vel geometry_msgs/Twist '[2, 0, 0]' '[0, 0, 2]'
 rostopic pub -r 1 /turtle1/cmd_vel geometry_msgs/Twist '[3, 0, 0]' '[0, 0, -2]'
 ```
 可以画出下图的效果了
-<img src=/figures/robotics/ros/ros1_1_5_draw_circle.png width=50%></img>
+<img src=/figures/robotics/ros/ros1_tutorial/ros1_1_5_draw_circle.png width=50%></img>
 
 通过`rostopic hz /turtle1/color_sensor`来确定你的节点以多少hz发送画面渲染消息（我是125hz）
 
@@ -299,7 +299,7 @@ angular_velocity: 0.800000011920929
 
 |配置X轴范围|绘制曲线效果|
 |-|-|
-|![1](/figures/robotics/ros/ros1_1_5_plot_config.png)|![2](/figures/robotics/ros/ros1_1_5_rqt_plot.png)
+|![1](/figures/robotics/ros/ros1_tutorial/ros1_1_5_plot_config.png)|![2](/figures/robotics/ros/ros1_tutorial/ros1_1_5_rqt_plot.png)
 
 ### 1.7 ROS Service
 
@@ -352,7 +352,7 @@ rostopic pub -r 1 /turtle1/cmd_vel geometry_msgs/Twist '[3, 0, 0]' '[0, 0, 2]'
 rostopic pub -r 1 /turtle2/cmd_vel geometry_msgs/Twist '[3, 0, 0]' '[0, 0, -2]'
 ```
 
-<img src=/figures/robotics/ros/ros1_1_7_double_turtles.png width=50%></img>
+<img src=/figures/robotics/ros/ros1_tutorial/ros1_1_7_double_turtles.png width=50%></img>
 
 #### rosparam（参数服务器）
 [参考官方介绍](https://wiki.ros.org/Parameter%20Server)，这个可以看作一个全局变量存储器，可以用yaml格式存储：整型（integer）、浮点（float）、布尔（boolean）、字典（dictionaries）和列表（list）等数据类型（咋感觉就是Python的数据类型😂）
@@ -374,7 +374,7 @@ rostopic pub -r 1 /turtle2/cmd_vel geometry_msgs/Twist '[3, 0, 0]' '[0, 0, -2]'
 - `rosparam set /turtlesim/background_r 150`修改当前乌龟的背景色中的红色设成`150`
 - `rosservice call /reset`重置下小乌龟环境，看到小乌龟背景板变色了！
 
-<img src=/figures/robotics/ros/ros1_1_7_change_background.png width=50%></img>
+<img src=/figures/robotics/ros/ros1_tutorial/ros1_1_7_change_background.png width=50%></img>
 
 ### 1.8 日志DEBUG和roslaunch
 
@@ -439,7 +439,7 @@ vim turtlemimic.launch  # 或者用vscode打开
 > 一个问题就是为什么这里再对`turtlesim2`发送消息每一步走的距离就很短？
 
 终端输入`rqt`直接打开窗口，在上面选择`Plugins > Introspection > Node Graph`就可以打开一个节点图（当然直接输入`rqt_graph`也可以开），选择`Nodes/Topics (active)`就可以看到下图的效果：
-<img src=/figures/robotics/ros/ros1_1_8_mimic_node_graph.png width=100%></img>
+<img src=/figures/robotics/ros/ros1_tutorial/ros1_1_8_mimic_node_graph.png width=100%></img>
 
 ### 1.9 msg和srv介绍
 - msg（就是发送到topic的通讯文件）：文本文件，用多个变量组成的数据格式来描述一个消息
@@ -924,7 +924,7 @@ rosrun tutorials play_turtle.py --fig-id 1 --no-reset --name turtle2  # 终端2
 
 |绘制过程|结果|
 |-|-|
-|![double_love](/figures/robotics/ros/ros1_1_10_turtle_double_loves.gif)|![result](/figures/robotics/ros/ros1_1_10_turtle_double_loves.png)|
+|![double_love](/figures/robotics/ros/ros1_tutorial/ros1_1_10_turtle_double_loves.gif)|![result](/figures/robotics/ros/ros1_tutorial/ros1_1_10_turtle_double_loves.png)|
 
 
 ### 1.11 ROS Bag录制topic
@@ -942,7 +942,7 @@ rosbag play *.bag  # 重放包中每个message
 rosbag play -r 2 *.bag  # 以两倍速重放
 ```
 在`rosservice call /reset`后，执行2次1倍速重放+1次2倍速重放，可以看到如下图的效果：
-<img src=/figures/robotics/ros/ros_1_11_bag_play.png width=50%></img>
+<img src=/figures/robotics/ros/ros1_tutorial/ros_1_11_bag_play.png width=50%></img>
 
 如果我们只想录制部分topic，可以如下指定:
 ```bash

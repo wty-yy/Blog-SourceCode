@@ -80,7 +80,7 @@ $$
 
 ```
 
-| ![img1](/figures/robotics/F28069M/1725081830775-7.png) | ![img2](/figures/robotics/F28069M/1725081830775-8.png) | ![img3](/figures/robotics/F28069M/1725081830775-8.png) | ![img4](https://www.baidu.com/img/baidu_jgylogo3.gif) |
+| ![img1](/figures/robotics/f28069m/1725081830775-7.png) | ![img2](/figures/robotics/f28069m/1725081830775-8.png) | ![img3](/figures/robotics/f28069m/1725081830775-8.png) | ![img4](https://www.baidu.com/img/baidu_jgylogo3.gif) |
 |-|-|-|-|
 |<div align='center'>居中标题1</div>|标题2|标题3|标题4|
 
@@ -119,11 +119,11 @@ $$
 </style>
 <div class="image-container">
     <div class="image-box">
-        <img src="/figures/robotics/F28069M/1725081830775-7.png" alt="Image 1">
+        <img src="/figures/robotics/f28069m/1725081830775-7.png" alt="Image 1">
         <div class="image-caption">Caption for Image 1</div>
     </div>
     <div class="image-box">
-        <img src="/figures/robotics/F28069M/1725081830775-8.png" alt="Image 2">
+        <img src="/figures/robotics/f28069m/1725081830775-8.png" alt="Image 2">
         <div class="image-caption">Caption for Image 2</div>
     </div>
     <div class="image-box">
@@ -153,11 +153,11 @@ $$
 </style>
 <div class="image-container">
     <div class="image-box">
-        <img src="/figures/robotics/F28069M/1725081830775-7.png" alt="Image 1">
+        <img src="/figures/robotics/f28069m/1725081830775-7.png" alt="Image 1">
         <div class="image-caption">Caption for Image 1</div>
     </div>
     <div class="image-box">
-        <img src="/figures/robotics/F28069M/1725081830775-8.png" alt="Image 2">
+        <img src="/figures/robotics/f28069m/1725081830775-8.png" alt="Image 2">
         <div class="image-caption">Caption for Image 2</div>
     </div>
     <div class="image-box">

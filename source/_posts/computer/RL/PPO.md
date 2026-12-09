@@ -176,7 +176,7 @@ x,&\quad x\in [a,b),\\
 b,&\quad x\in(-\infty,a),
 \end{cases}$，我将 $L^{CLIP}$ 与 $\xi$ 的关系，分 $D>0$ 和 $D<0$ 两种情况讨论，如下图所示：
 
-![PPO clip loss](/figures/RL/PPO/PPO_clip_loss_fix.png)
+![PPO clip loss](/figures/computer/RL/PPO/PPO_clip_loss_fix.png)
 {% spoiler "绘制右图代码" %}
 ```python
 import numpy as np
@@ -473,10 +473,10 @@ EPS = 1e-8
 
 30s能够达到最大的步数（500step），以上超参数训练结果，总共重启30次，每次训练用时5分钟。
 
-![PPO-cartpole](/figures/RL/PPO/PPO-cartpole.png)
+![PPO-cartpole](/figures/computer/RL/PPO/PPO-cartpole.png)
 
 #### Breakout
 
 用时6h能够完成一次训练，效率还是很低，远不如jax+envpool，有待更新算法，训练轨迹如下：
 
-![PPO-breakout-batch256-1e7](/figures/RL/PPO/breakout/breakout-batch-256-1e7.png)
+![PPO-breakout-batch256-1e7](/figures/computer/RL/PPO/breakout-batch-256-1e7.png)
