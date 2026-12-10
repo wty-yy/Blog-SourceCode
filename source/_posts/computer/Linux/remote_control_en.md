@@ -16,6 +16,7 @@ index_img:
 banner_img:
 ---
 
+> UPDATE: 2026.12.10. Added Ubuntu 24.04 GNOME Wayland (DRM capture + UInput) host configuration and test notes, plus a persistent fix for Linux client memory growth (glibc arena bloat), CUDA VRAM usage, and PipeWire audio latency.
 > UPDATE: 2026.12.9. Integrated the Ubuntu X11 RustDesk Chinese-input keycode exhaustion and character-drop patch (lightweight `libxdo.so.4` wrapper library) into the default deployment workflow, and updated the one-click setup script and mobile input buffer tips accordingly.
 > UPDATE: 2026.12.8. Completed the `ZeroTier + RustDesk` productivity remote desktop guide and hands-on Android troubleshooting notes, along with an optional `dotfiles` one-click `TigerVNC + noVNC` fallback guide.
 
@@ -23,7 +24,7 @@ banner_img:
 
 When using Ubuntu daily for coding, running experiments, or remote work, you often need to connect back to your main workstation while away—whether from a Windows laptop, another Ubuntu machine, or even a phone. Commercial remote desktop tools (such as ToDesk and Sunlogin) have steadily tightened free-tier limits on frame rate, bitrate, and session duration, while traditional `TigerVNC + noVNC` struggles to stay smooth across high-resolution multi-monitor setups.
 
-This guide documents a **completely free, open-source remote desktop setup that requires no public relay server**: **`ZeroTier` virtual LAN + `RustDesk` Direct IP access**. Tested on **Ubuntu 24.04 LTS (X11) + RTX 4080 + three 2K monitors**, both mobile and desktop clients leverage hardware video encoding (`H.265` / `AV1`) at roughly `13ms` direct latency, with one-tap multi-monitor switching, bidirectional clipboard sync, and native file transfer—making it ideal for everyday remote work.
+This guide documents a **completely free, open-source remote desktop setup that requires no public relay server**: **`ZeroTier` virtual LAN + `RustDesk` Direct IP access**. Tested on both **Ubuntu 24.04 LTS (X11) + RTX 4080 + three 2K monitors** and **Ubuntu 24.04 LTS (Wayland) + RTX 4060**, both mobile and desktop clients leverage hardware video encoding (`H.265` / `AV1`) at roughly `13ms` direct latency, with one-tap multi-monitor switching, bidirectional clipboard sync, and native file transfer—making it ideal for everyday remote work.
 
 | ![RustDesk Android client streaming Ubuntu directly over ZeroTier](/figures/computer/Linux/remote_control/rustdesk_android_streaming.jpg) | ![RustDesk desktop client (Ubuntu; Windows is similar) direct connection](/figures/computer/Linux/remote_control/rustdesk_desktop_streaming.png) |
 | :---: | :---: |
@@ -99,7 +100,7 @@ The entire setup takes just 4 steps and can be completed in under 5 minutes:
 
 ### 1. Ubuntu Host Installation and Configuration
 
-The instructions below use **Ubuntu 24.04 (`x86_64`)** and **RustDesk `1.5.4`** as an example (check [RustDesk GitHub Releases](https://github.com/rustdesk/rustdesk/releases) for the latest version).
+The instructions below use **Ubuntu 24.04 (`x86_64`)** and **RustDesk `1.5.5`** as an example (check [RustDesk GitHub Releases](https://github.com/rustdesk/rustdesk/releases) for the latest version; `1.5.5` also includes fix `#17483` for properly revoking UInput across Wayland logind session switches). Because RustDesk bundles both client and host in the same package, **a single Ubuntu machine can act as both controller and controlled host simultaneously** without conflict.
 
 #### Step 1: Download and Install the Official `.deb` Package
 
@@ -107,11 +108,11 @@ Installing the local `.deb` via `sudo apt install` automatically resolves depend
 
 ```bash
 # Download the official RustDesk package (update the version number as needed)
-wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.deb
+wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.deb
 
 # Install and automatically resolve dependencies (such as libxdo3)
 sudo apt update
-sudo apt install -y ~/Downloads/rustdesk-1.5.4-x86_64.deb
+sudo apt install -y ~/Downloads/rustdesk-1.5.5-x86_64.deb
 ```
 
 #### Step 2: Set a Permanent Unattended Access Password
@@ -130,15 +131,19 @@ On Linux, `rustdesk.service` runs as `root`, so its primary configuration file l
 - `direct-server = 'Y'`: enables Direct IP access, listening on TCP port `21118`.
 - `approve-mode = 'password'`: approves incoming connections with the password alone, without requiring someone at the host to click "Accept" on a popup.
 - `verification-method = 'use-permanent-password'`: enforces the permanent password configured above so it stays valid across reboots.
+- `allow-drm-capture = 'Y'` (**recommended on Wayland**): enables DRM screen capture + UInput keyboard/mouse on Ubuntu 24.04 GNOME Wayland, avoiding repeated `xdg-desktop-portal` screen-sharing confirmation dialogs (harmless on X11).
 
-Stop the service first (so the running daemon does not overwrite your edits), update these three entries under `[options]` with `sudo vim /root/.config/rustdesk/RustDesk2.toml`, and then restart the service:
+Stop the service first (so the running daemon does not overwrite your edits), update these entries under `[options]` with `sudo vim /root/.config/rustdesk/RustDesk2.toml`, and then restart the service:
 
 ```ini
 [options]
 direct-server = 'Y'
 approve-mode = 'password'
 verification-method = 'use-permanent-password'
+allow-drm-capture = 'Y'
 ```
+
+> **Ubuntu 24.04 GNOME Wayland Host Notes**: Check `echo $XDG_SESSION_TYPE` to see whether your session is `x11` or `wayland`. Tested on **Ubuntu 24.04 (GNOME 46 / Wayland) + RTX 4060** with RustDesk `1.5.4` / `1.5.5`, setting `allow-drm-capture = 'Y'` automatically engages **DRM capture + UInput input + NVENC hardware encoding (`h264_nvenc` / `hevc_nvenc`)**—allowing popup-free, stable direct connections from mobile and desktop clients **without needing Step 4's X11 `libxdo.so.4` patch**. If you need full unattended login from a fresh reboot/GDM lock screen, uncommenting `WaylandEnable=false` in `/etc/gdm3/custom.conf` to switch to X11 alongside Step 4 remains the most reliable option.
 
 ```bash
 # Stop the service before editing, then save the config and enable auto-start on boot
@@ -164,6 +169,7 @@ updates = {
     "direct-server": "'Y'",
     "approve-mode": "'password'",
     "verification-method": "'use-permanent-password'",
+    "allow-drm-capture": "'Y'",
 }
 
 lines = text.splitlines()
@@ -211,6 +217,8 @@ sudo systemctl enable --now rustdesk
 {% endspoiler %}
 
 #### Step 4: Install the Chinese Input & Large-Paste Fix Patch (`libxdo.so.4` Wrapper v2, Required on X11)
+
+> **Wayland users can skip this step**: The `libxdo.so.4` wrapper below only applies to X11 sessions. If your host runs Wayland (`echo $XDG_SESSION_TYPE` prints `wayland`), RustDesk uses DRM + UInput instead—jump straight to Step 5.
 
 On **Ubuntu 24.04 (GNOME 46 / X11)**, stock RustDesk suffers from three compounding low-level X11 input bugs during Chinese typing and large text pastes (the first two mirror classic VNC issues, while the third can crash the entire desktop session and force a logout):
 
@@ -1123,8 +1131,8 @@ sudo ss -tlnp | grep 21118
 # Confirm the dynamic linker cache sees /usr/local/lib/libxdo.so.4
 ldconfig -p | grep libxdo
 
-# After the first client connection, verify the server log shows "libxdo-sys Loaded libxdo.so.4"
-grep "Loaded libxdo" ~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log | tail -n 5
+# On X11, confirm "libxdo-sys Loaded libxdo.so.4"; on Wayland, confirm "drm: consumer" and "UInput"
+grep -E "Loaded libxdo|drm: consumer|UInput|nvenc" ~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log | tail -n 10
 ```
 
 {% spoiler "One-Click Ubuntu Host Setup Script (Optional)" %}
@@ -1134,7 +1142,7 @@ If you need to provision multiple Ubuntu hosts, place `libxdo_rustdesk_fix.c` al
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="1.5.4"
+VERSION="1.5.5"
 DEB_URL="https://github.com/rustdesk/rustdesk/releases/download/${VERSION}/rustdesk-${VERSION}-x86_64.deb"
 DEB_PATH="/tmp/rustdesk-${VERSION}-x86_64.deb"
 ROOT_CFG_FILE="/root/.config/rustdesk/RustDesk2.toml"
@@ -1178,6 +1186,7 @@ updates = {
     "direct-server": "'Y'",
     "approve-mode": "'password'",
     "verification-method": "'use-permanent-password'",
+    "allow-drm-capture": "'Y'",
 }
 lines, out, seen = text.splitlines(), [], set()
 in_options = has_options = False
@@ -1240,19 +1249,19 @@ command -v zerotier-cli >/dev/null 2>&1 && zerotier-cli peers || true
 
 ### 2. Cross-Platform Client Installation and Connection
 
-Install a matching RustDesk client version across all controlling devices (`v1.5.4` shown here):
+Install a matching RustDesk client version across all controlling devices (`v1.5.5` shown here):
 
-- **Windows (`x64`)**: [rustdesk-1.5.4-x86_64.exe](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.exe)
-- **Android (`arm64-v8a`)**: [rustdesk-1.5.4-aarch64-signed.apk](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64-signed.apk)
-- **Ubuntu (`x64`)**: reuse the same [rustdesk-1.5.4-x86_64.deb](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.deb) downloaded for the host
+- **Windows (`x64`)**: [rustdesk-1.5.5-x86_64.exe](https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.exe)
+- **Android (`arm64-v8a`)**: [rustdesk-1.5.5-aarch64-signed.apk](https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64-signed.apk)
+- **Ubuntu (`x64`)**: reuse the same [rustdesk-1.5.5-x86_64.deb](https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.deb) downloaded for the host
 
 If your Android phone is already connected to Ubuntu over USB, you can sideload the APK in seconds via `adb` instead of downloading it in a mobile browser:
 
 ```bash
 # Download the Android ARM64 APK and install it over ADB
-wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64-signed.apk
+wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64-signed.apk
 adb devices
-adb install -r ~/Downloads/rustdesk-1.5.4-aarch64-signed.apk
+adb install -r ~/Downloads/rustdesk-1.5.5-aarch64-signed.apk
 ```
 
 **How to Connect (All Platforms)**:
@@ -1339,6 +1348,100 @@ If pasting hundreds or thousands of characters locks up remote keyboard/mouse in
 
 - **Dropped characters or Chinese input stopping after ~20 characters on Ubuntu**: Confirm that you completed [Step 4's `libxdo.so.4` v2 wrapper patch](./#step-4-install-the-chinese-input-large-paste-fix-patch-libxdoso4-wrapper-v2-required-on-x11) from the default setup above, and after connecting from a client, check `~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log` for `libxdo-sys Loaded libxdo.so.4`. If a specific target application (such as Electron or Chrome) still drops an occasional character, slightly increase the per-character delay (default `20ms`) by setting the environment variable `RUSTDESK_XDO_UNICODE_DELAY_MS=30` in the systemd service.
 - **Mobile keyboard buffer lag during long sessions**: RustDesk's Android client uses an internal hidden input field (initial `1024`-character buffer) to capture IME commits. If you type massive amounts of Chinese text **without ever dismissing the on-screen keyboard**, the mobile IME itself may begin to lag or stop committing; simply tap the **Keyboard icon (Icon 3)** on the bottom bar to hide and reopen it, instantly resetting the mobile input buffer.
+
+### 5. Linux Client Memory Bloat, CUDA VRAM Growth, and PipeWire Audio Latency (X11 & Wayland)
+
+When using the Ubuntu desktop client to stay connected to a multi-monitor 2K host (e.g., `3 × 2560×1440`) and switching displays or reconnecting, the client process RSS can staircase past **`2.3+ GiB`**, GPU VRAM approaches **`1 GiB`**, open `/dev/nvidia0` file descriptors climb past `90+`, and system PipeWire audio latency jumps to `42.7~105ms` (`5040/48000`). Note that **this affects both X11 and Wayland equally**—it is not Wayland-specific, and remains unfixed upstream in `rustdesk/hwcodec` through release `1.5.5`.
+
+#### Root Causes (Why Memory Keeps Climbing and Why the Client Uses Its Own GPU)
+
+In a remote desktop video pipeline, **the controlled host GPU handles encoding (NVENC) while the controlling client GPU handles decoding (CUDA/NVDEC)**. Profiling `/proc/<pid>/smaps`, runtime logs, and source code isolates three Linux-common layers:
+
+1. **glibc per-thread arena bloat + 32 MiB dynamic mmap threshold trap (`~1.44 GiB` of RSS)**: On a 16-thread CPU, glibc allows up to `128` `64 MiB` thread arenas by default and raises `M_MMAP_THRESHOLD` dynamically up to `32 MiB` after freeing large blocks. Because a single `2560×1440` RGBA frame is `14.1 MiB` (`< 32 MiB`), freed frame buffers are retained inside thread arenas instead of being returned to the kernel via `munmap()` (observed: **`94` arenas `>=60 MiB` holding `676.8 MiB`**, plus `761.6 MiB` of `4~60 MiB` frame buffers).
+2. **Linux CUDA `ffmpeg_ram` decode overhead & multi-window contexts**: Zero-copy VRAM rendering (`feature = "vram"`) is Windows D3D11-only; Linux CUDA decoding copies decoded frames back to RAM, converts colors on CPU, and re-uploads via OpenGL. Enabling "Open displays as individual windows" (`displays_as_individual_windows = 'Y'`) keeps **3 concurrent `CUcontext` instances** alive across 3×2K monitors (`~315 MiB` VRAM, `30` `/dev/nvidia0` FDs, and `~105 MiB` driver mappings each, totaling `~950 MiB` VRAM), and decoder resets briefly overlap old and new contexts.
+3. **Oversized PipeWire audio quantum**: RustDesk requests `5040/48000` by default from PipeWire, pushing audio buffer latency to `42.7~105ms`.
+
+#### Persistent Fix (Covers systemd Service, CLI, and Desktop Launchers Across `apt` Upgrades)
+
+Inject five tuning environment variables uniformly to cap glibc arenas at `2`, pin `mmap`/`trim` thresholds at **`2 MiB` (`2097152` bytes)**, and bound PipeWire/PulseAudio latency:
+
+| `MALLOC_MMAP_THRESHOLD_` | Frequent `200 KiB ~ 1 MiB` Decode Scratch | `5.5 MiB` YUV / `14.1 MiB` 2K Frames | Overall Result |
+| :--- | :--- | :--- | :--- |
+| **Default** (dynamic up to `32 MiB`) | Reused in arenas | **Trapped in arenas, never returned** | RSS climbs to `2.32 GiB` |
+| **`128 KiB`** (`131072`) | Frequent `mmap/munmap` syscalls | Returned immediately via `munmap` | Flat RSS, but elevated kernel `sys` CPU on motion |
+| **`2 MiB`** (`2097152`, recommended) | **Fast reuse inside 2 capped arenas** | **Still returned immediately via `munmap`** | **Eliminates large-frame retention with low `sys` CPU** |
+
+Apply the three persistent entries below (all under `/etc/systemd`, `/usr/local`, and `~/.local`, so future `apt` upgrades preserve them automatically):
+
+```bash
+# 1. Add systemd drop-in for rustdesk.service (applies to --service / --server / --tray)
+sudo mkdir -p /etc/systemd/system/rustdesk.service.d
+sudo tee /etc/systemd/system/rustdesk.service.d/10-tuning.conf >/dev/null <<'EOF'
+[Service]
+Environment="MALLOC_ARENA_MAX=2" "MALLOC_MMAP_THRESHOLD_=2097152" "MALLOC_TRIM_THRESHOLD_=2097152" "PIPEWIRE_LATENCY=1024/48000" "PULSE_LATENCY_MSEC=60"
+EOF
+sudo systemctl daemon-reload && sudo systemctl restart rustdesk
+
+# 2. Add /usr/local/bin/rustdesk CLI wrapper (precedes /usr/bin/rustdesk in PATH)
+sudo tee /usr/local/bin/rustdesk >/dev/null <<'EOF'
+#!/usr/bin/env bash
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
+export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-2097152}"
+export MALLOC_TRIM_THRESHOLD_="${MALLOC_TRIM_THRESHOLD_:-2097152}"
+export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-1024/48000}"
+export PULSE_LATENCY_MSEC="${PULSE_LATENCY_MSEC:-60}"
+exec /usr/bin/rustdesk "$@"
+EOF
+sudo chmod 0755 /usr/local/bin/rustdesk
+```
+
+Then create user-level `.desktop` overrides (`~/.local/share/applications/` takes precedence over `/usr/share/applications/`):
+
+```bash
+# 3. Generate user-level rustdesk.desktop and rustdesk-link.desktop with the same env vars
+python3 - <<'PYEOF'
+import pathlib, re
+env_prefix = "env MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=2097152 MALLOC_TRIM_THRESHOLD_=2097152 PIPEWIRE_LATENCY=1024/48000 PULSE_LATENCY_MSEC=60 "
+dst_dir = pathlib.Path.home() / ".local/share/applications"
+dst_dir.mkdir(parents=True, exist_ok=True)
+for name in ("rustdesk.desktop", "rustdesk-link.desktop"):
+    src = pathlib.Path("/usr/share/applications") / name
+    if not src.exists():
+        continue
+    text = src.read_text(encoding="utf-8")
+    text = re.sub(r"^Exec=(?:env\s+.*?)?(/usr/bin/rustdesk\b.*)$", lambda m: "Exec=" + env_prefix + m.group(1), text, flags=re.M)
+    (dst_dir / name).write_text(text, encoding="utf-8")
+PYEOF
+```
+
+#### Measured Comparison and Recommendations
+
+Measured on **Ubuntu 24.04 + RTX 4060** connected to a 3×2K host across extended sessions:
+
+| Metric | Before (`1.5.4` + CUDA) | Tuned + CUDA Enabled (Recommended Default) | Tuned + Hardware Codec Off (Minimal VRAM) |
+| :--- | :--- | :--- | :--- |
+| **Client RSS Memory** | `2,320 MiB` (staircasing) | **`1,127 MiB`** (flat plateau) | **`422 MiB`** (**-82%**) |
+| **glibc `>=60 MiB` Arenas** | `94` (`676.8 MiB`) | **`0` (`0.0 MiB`)** | **`0` (`0.0 MiB`)** |
+| **CUDA GPU VRAM** | `980 MiB` | **`942 MiB`** (3 windows; `~320 MiB` single window) | **`0 MiB`** |
+| **`/dev/nvidia0` FDs** | `92` | `87` (`~30` single window) | **`21`** |
+| **PipeWire Audio Latency** | `5040/48000` (`42.7~105ms`) | **`720/48000` (`15ms`)** | **`720/48000` (`15ms`)** |
+| **Server `--server` Idle RSS** | `124.5 MiB` | **`58.5 MiB`** | **`53.9 MiB`** |
+
+- **Recommended default (`enable-hwcodec = 'Y'` + tuning above)**: Stops runaway glibc arena growth and PipeWire latency while keeping NVENC GPU encoding active when this machine serves as a host. If you do not need all three monitors tiled simultaneously, disabling **"Open displays as individual windows"** immediately drops client VRAM from `~942 MiB` to `~320 MiB`.
+- **Optional zero-CUDA mode**: Setting `enable-hwcodec = 'N'` under `[options]` in both `~/.config/rustdesk/RustDesk2.toml` and `/root/.config/rustdesk/RustDesk2.toml` switches the client to FFmpeg software decoding with `0 MiB` CUDA VRAM. Because RustDesk shares a single toggle for both encode and decode, outgoing host streaming also switches to CPU software encoding (measured at `~3.5%` of total 16-thread CPU capacity for 2K streaming).
+- **Restarting the client safely (avoid clicking "Stop service" in the tray)**: Close the main window via its top-right **`×`** button and reopen it—**do not click "Stop service / Quit" in the system tray**. On Linux, the tray icon (`--tray`) is spawned by the root `rustdesk.service` → `--server` chain; clicking "Stop service" disables the systemd unit and writes `stop-service = 'Y'` into both `/root/.config/rustdesk/RustDesk2.toml` and `~/.config/rustdesk/RustDesk2.toml` (causing the service to exit within 1 second even if started manually). If triggered accidentally, remove `stop-service = 'Y'` from both files and run `sudo systemctl enable --now rustdesk`.
+
+After reopening the client and reconnecting, verify environment inheritance, memory, and VRAM with:
+
+```bash
+PID=$(pgrep -xo rustdesk)
+# Verify MALLOC_* and PIPEWIRE_LATENCY environment variables are active
+tr '\0' '\n' < /proc/"$PID"/environ | grep -E '^(MALLOC_|PIPEWIRE_|PULSE_)'
+# Inspect client RSS / thread count, CUDA VRAM, and /dev/nvidia0 FD count
+ps -o pid,%cpu,%mem,rss,nlwp,args -p "$PID"
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv | grep "$PID" || echo "CUDA VRAM: 0 MiB"
+echo "nvidia0 FDs: $(ls -l /proc/$PID/fd | grep -c nvidia0)"
+```
 
 ## Alternative: One-Click TigerVNC + noVNC Setup via dotfiles
 

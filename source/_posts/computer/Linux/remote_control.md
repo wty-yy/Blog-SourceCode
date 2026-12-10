@@ -15,6 +15,7 @@ index\_img:
 banner\_img:
 ---
 
+> UPDATE: 2026.12.10.补充 Ubuntu 24.04 GNOME Wayland（DRM 采集 + UInput）被控端配置与实测，并新增 Linux 客户端内存暴涨（glibc arena 膨胀）、CUDA 显存占用与 PipeWire 音频延迟的持久化修复方案
 > UPDATE: 2026.12.9.将 Ubuntu X11 下 RustDesk 中文输入槽位耗尽与丢字补丁（`libxdo.so.4` 轻量代理库）纳入默认部署流程，并同步更新一键安装脚本与手机端输入缓冲提示
 > UPDATE: 2026.12.8.完成 `ZeroTier + RustDesk` 办公向远程投屏教程与手机端实测避坑总结，并附带 `dotfiles` 一键配置 `TigerVNC + noVNC` 备选说明
 
@@ -22,7 +23,7 @@ banner\_img:
 
 日常用 Ubuntu 写代码、跑实验或远程办公时，常会遇到出门在外需要用 Windows 笔记本、另一台 Ubuntu 甚至手机连回主力机的场景。商业远程软件（ToDesk、向日葵等）免费版逐渐收紧帧率、码率和连接时长，而传统的 `TigerVNC + noVNC` 在高分辨率多屏下流畅度有限
 
-本文记录一套**完全免费、开源、无需公网中继服务器**的远程投屏方案：**`ZeroTier` 虚拟局域网 + `RustDesk` IP 直连**。本方案在 **Ubuntu 24.04 LTS (X11) + RTX 4080 + 三块 2K 显示器** 环境下实测，手机端与电脑端均可走硬件视频编码（`H.265` / `AV1`），直连延迟约 `13ms`，同时具备多屏一键切换、双向剪贴板和文件传输能力，非常贴合日常远程办公需求
+本文记录一套**完全免费、开源、无需公网中继服务器**的远程投屏方案：**`ZeroTier` 虚拟局域网 + `RustDesk` IP 直连**。本方案在 **Ubuntu 24.04 LTS (X11) + RTX 4080 + 三块 2K 显示器** 与 **Ubuntu 24.04 LTS (Wayland) + RTX 4060** 两套环境下实测，手机端与电脑端均可走硬件视频编码（`H.265` / `AV1`），直连延迟约 `13ms`，同时具备多屏一键切换、双向剪贴板和文件传输能力，非常贴合日常远程办公需求
 
 | ![手机端 RustDesk 通过 ZeroTier 直连 Ubuntu 实测效果](/figures/computer/Linux/remote_control/rustdesk_android_streaming.jpg) | ![桌面端 RustDesk（Ubuntu，Windows 类似）直连效果](/figures/computer/Linux/remote_control/rustdesk_desktop_streaming.png) |
 | :---: | :---: |
@@ -98,7 +99,7 @@ sudo zerotier-cli peers
 
 ### 1. Ubuntu 被控端安装与配置
 
-以下以 **Ubuntu 24.04 (`x86_64`)** 和 **RustDesk `1.5.4`** 为例（最新版本可在 [RustDesk GitHub Releases](https://github.com/rustdesk/rustdesk/releases) 查看）
+以下以 **Ubuntu 24.04 (`x86_64`)** 和 **RustDesk `1.5.5`** 为例（最新版本可在 [RustDesk GitHub Releases](https://github.com/rustdesk/rustdesk/releases) 查看；`1.5.5` 额外包含 Wayland 下 logind 会话切换撤销 UInput 的修复 `#17483`）。RustDesk 客户端与被控端为同一软件包，**同一台 Ubuntu 可以同时作为控制端和被控端**，互不冲突
 
 #### 步骤 1：下载并安装官方 `.deb` 包
 
@@ -106,11 +107,11 @@ sudo zerotier-cli peers
 
 ```bash
 # 下载 RustDesk 官方安装包（可按需替换为最新版本号）
-wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.deb
+wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.deb
 
 # 安装并自动补齐依赖（如 libxdo3）
 sudo apt update
-sudo apt install -y ~/Downloads/rustdesk-1.5.4-x86_64.deb
+sudo apt install -y ~/Downloads/rustdesk-1.5.5-x86_64.deb
 ```
 
 #### 步骤 2：设置无人值守固定访问密码
@@ -129,15 +130,19 @@ Linux 下 `rustdesk.service` 以 `root` 身份运行时，核心配置文件位�
 - `direct-server = 'Y'`：启用 IP 直连服务，监听 TCP `21118` 端口
 - `approve-mode = 'password'`：仅凭密码即可通过验证，无需被控端弹窗手动点“同意”
 - `verification-method = 'use-permanent-password'`：固定使用上面设置的永久密码，避免重启后密码失效
+- `allow-drm-capture = 'Y'`（**Wayland 推荐显式保留**）：在 Ubuntu 24.04 GNOME Wayland 下启用 DRM 抓屏 + UInput 键鼠，免去每次连接弹出 `xdg-desktop-portal` 屏幕共享确认框（X11 下写入该项无副作用）
 
-先停止服务，用 `sudo vim /root/.config/rustdesk/RustDesk2.toml` 在 `[options]` 段下补齐或修改这三项后重启服务（避免运行中的守护进程覆盖配置文件）：
+先停止服务，用 `sudo vim /root/.config/rustdesk/RustDesk2.toml` 在 `[options]` 段下补齐或修改这些配置后重启服务（避免运行中的守护进程覆盖配置文件）：
 
 ```ini
 [options]
 direct-server = 'Y'
 approve-mode = 'password'
 verification-method = 'use-permanent-password'
+allow-drm-capture = 'Y'
 ```
+
+> **Ubuntu 24.04 GNOME Wayland 被控端实测说明**：可通过 `echo $XDG_SESSION_TYPE` 查看当前会话是 `x11` 还是 `wayland`。在 **Ubuntu 24.04 (GNOME 46 / Wayland) + RTX 4060** 上实测 RustDesk `1.5.4` / `1.5.5` 开启 `allow-drm-capture = 'Y'` 后，服务端会自动走 **DRM 采集 + UInput 键鼠 + NVENC 硬编（`h264_nvenc` / `hevc_nvenc`）**，手机与电脑直连免弹窗且长时间稳定，也**无需安装下方步骤 4 的 X11 `libxdo.so.4` 补丁**。若需在系统刚重启、尚未登录的锁屏界面实现完全无人值守解锁，仍建议在 `/etc/gdm3/custom.conf` 中取消注释 `WaylandEnable=false` 切回 X11 后配合步骤 4 使用
 
 ```bash
 # 修改前先停止服务，保存配置文件后再启用并启动开机自启
@@ -163,6 +168,7 @@ updates = {
     "direct-server": "'Y'",
     "approve-mode": "'password'",
     "verification-method": "'use-permanent-password'",
+    "allow-drm-capture": "'Y'",
 }
 
 lines = text.splitlines()
@@ -210,6 +216,8 @@ sudo systemctl enable --now rustdesk
 {% endspoiler %}
 
 #### 步骤 4：安装中文输入与大段粘贴修复补丁（`libxdo.so.4` 代理库 v2，X11 必装）
+
+> **Wayland 用户可跳过本步**：以下 `libxdo.so.4` 代理库仅对 X11 会话生效；如果被控端运行在 Wayland（`echo $XDG_SESSION_TYPE` 输出 `wayland`），RustDesk 通过 DRM + UInput 通道工作，直接跳至步骤 5 即可
 
 在 **Ubuntu 24.04 (GNOME 46 / X11)** 环境下，原生 RustDesk 在中文输入与大段粘贴场景下存在三个叠加的 X11 底层 Bug（前两个与 VNC 同源，第三个会导致整个桌面会话强制注销）：
 
@@ -1122,8 +1130,8 @@ sudo ss -tlnp | grep 21118
 # 确认动态库缓存已识别 /usr/local/lib/libxdo.so.4
 ldconfig -p | grep libxdo
 
-# 客户端首次连接后，检查服务端日志应出现 "libxdo-sys Loaded libxdo.so.4"
-grep "Loaded libxdo" ~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log | tail -n 5
+# X11 下检查服务端日志应出现 "libxdo-sys Loaded libxdo.so.4"；Wayland 下应出现 "drm: consumer" 与 "UInput"
+grep -E "Loaded libxdo|drm: consumer|UInput|nvenc" ~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log | tail -n 10
 ```
 
 {% spoiler "Ubuntu 被控端一键安装配置脚本（可选）" %}
@@ -1133,7 +1141,7 @@ grep "Loaded libxdo" ~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log |
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="1.5.4"
+VERSION="1.5.5"
 DEB_URL="https://github.com/rustdesk/rustdesk/releases/download/${VERSION}/rustdesk-${VERSION}-x86_64.deb"
 DEB_PATH="/tmp/rustdesk-${VERSION}-x86_64.deb"
 ROOT_CFG_FILE="/root/.config/rustdesk/RustDesk2.toml"
@@ -1177,6 +1185,7 @@ updates = {
     "direct-server": "'Y'",
     "approve-mode": "'password'",
     "verification-method": "'use-permanent-password'",
+    "allow-drm-capture": "'Y'",
 }
 lines, out, seen = text.splitlines(), [], set()
 in_options = has_options = False
@@ -1239,19 +1248,19 @@ command -v zerotier-cli >/dev/null 2>&1 && zerotier-cli peers || true
 
 ### 2. 多平台客户端安装与连接
 
-建议所有控制端安装与被控端一致的 RustDesk 版本（以 `v1.5.4` 为例）：
+建议所有控制端安装与被控端一致的 RustDesk 版本（以 `v1.5.5` 为例）：
 
-- **Windows (`x64`)**：[rustdesk-1.5.4-x86_64.exe](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.exe)
-- **Android 手机 (`arm64-v8a`)**：[rustdesk-1.5.4-aarch64-signed.apk](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64-signed.apk)
-- **Ubuntu (`x64`)**：直接复用被控端下载的 [rustdesk-1.5.4-x86_64.deb](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.deb)
+- **Windows (`x64`)**：[rustdesk-1.5.5-x86_64.exe](https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.exe)
+- **Android 手机 (`arm64-v8a`)**：[rustdesk-1.5.5-aarch64-signed.apk](https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64-signed.apk)
+- **Ubuntu (`x64`)**：直接复用被控端下载的 [rustdesk-1.5.5-x86_64.deb](https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.deb)
 
 如果安卓手机正好用 USB 线连着 Ubuntu，可以直接通过 `adb` 秒装 APK，免去手机浏览器下载：
 
 ```bash
 # 下载 Android ARM64 安装包并通过 ADB 安装
-wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64-signed.apk
+wget -P ~/Downloads https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64-signed.apk
 adb devices
-adb install -r ~/Downloads/rustdesk-1.5.4-aarch64-signed.apk
+adb install -r ~/Downloads/rustdesk-1.5.5-aarch64-signed.apk
 ```
 
 **连接方式（全平台通用）**：
@@ -1338,6 +1347,100 @@ gsettings set org.gnome.shell.keybindings toggle-overview "['<Alt>F1', 'Pause']"
 
 - **Ubuntu 端丢字 / 打满约 20 个字后失效**：请确认已完成前文默认流程中 [步骤 4 的 `libxdo.so.4` v2 代理库补丁](./#步骤-4安装中文输入与大段粘贴修复补丁libxdoso4-代理库-v2x11-必装)，并在客户端连接后检查 `~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log` 是否出现 `libxdo-sys Loaded libxdo.so.4`；如果依然觉得目标软件（如 Electron/Chrome）偶发漏字，可在 systemd 服务里通过环境变量 `RUSTDESK_XDO_UNICODE_DELAY_MS=30` 适度调大逐字间隔（默认 `20ms`）
 - **手机端长时间不收起键盘导致自身缓冲卡顿**：RustDesk 安卓端内部用一个隐藏输入框（初始 `1024` 字符缓冲）承接手机输入法；如果持续很久**从未收起过手机键盘**、输入极大量中文后出现手机输入法自身卡顿或不上屏，点击底栏 **键盘图标（图标 3）** 收起再重新打开，即可瞬间重置手机端输入框缓冲
+
+### 5. Linux 客户端长时间远控内存暴涨、CUDA 显存堆积与音频高延迟（X11 / Wayland 通用）
+
+如果用 Ubuntu 桌面端长时间连接高分辨率多屏主机（例如 `3 × 2560×1440`），并在多屏之间切屏或断线重连，常会观察到客户端进程内存阶梯式飙升到 **`2.3+ GiB` RSS**、GPU 显存占用近 **`1 GiB`**、`/dev/nvidia0` 文件描述符涨到 `90+`，同时系统 PipeWire 音频延迟被拉高到 `42.7~105ms`。需要注意：**这不是 Wayland 特有的问题，X11 和 Wayland 都会触发**，且截至正式版 `1.5.5` 上游 `rustdesk/hwcodec` 仍未彻底解决
+
+#### 根因拆解（为什么内存会越用越高，且控制端也吃显卡）
+
+远程投屏链路中，**被控端 GPU 负责编码（NVENC），控制端 GPU 负责解码（CUDA/NVDEC）**。通过 `/proc/<pid>/smaps`、日志与源码定位，上述异常由三层通用层原因叠加导致：
+
+1. **glibc 线程 arena 膨胀 + 32 MiB 动态 mmap 阈值陷阱（占总 RSS 的 `~1.44 GiB`）**：在 16 线程主机上，Linux glibc 默认最多分配 `128` 个 `64 MiB` 线程内存池（arena），且首次释放大块内存后会将 `M_MMAP_THRESHOLD` 动态抬高至 `32 MiB`。而一帧 `2560×1440` RGBA 图像仅 `14.1 MiB`（`< 32 MiB`），解码释放后不会 `munmap()` 归还内核，而是滞留在各线程 arena 中（实测客户端累积了 **`94` 个 `>=60 MiB` arena 占 `676.8 MiB`**，叠加 `4~60 MiB` 帧缓冲 `761.6 MiB`）
+2. **Linux CUDA `ffmpeg_ram` 解码开销与多屏独立窗口保活**：Linux 版 RustDesk 尚未启用零拷贝 VRAM 渲染（`feature = "vram"` 仅限 Windows D3D11），CUDA 解码需先在 GPU 解码再拷回内存转色并上传 OpenGL；如果开启了“将显示器作为独立窗口打开”（`displays_as_individual_windows = 'Y'`），3 块 2K 屏会同时维持 **3 个独立 `CUcontext`**（每个约 `315 MiB` VRAM + `30` 个 `/dev/nvidia0` FD + `~105 MiB` 驱动映射内存），合计约 `950 MiB` 显存，且切屏/重连触发解码器重建时新旧上下文会短暂重叠
+3. **PipeWire 音频缓冲量子过大**：RustDesk 默认向 PipeWire 申请 `5040/48000` 量子，将音频延迟拉高到 `42.7~105ms`
+
+#### 持久化修复（同时覆盖服务、命令行与桌面图标，不受 `apt` 升级影响）
+
+核心思路是统一注入 5 个环境变量，将 glibc arena 数量限制在 `2` 个，并把 `mmap` / `trim` 阈值固定在 **`2 MiB`（`2097152` 字节）**，同时锁定 PipeWire/PulseAudio 音频延迟：
+
+| `MALLOC_MMAP_THRESHOLD_` 取值 | `200 KiB ~ 1 MiB` 高频解码小块 | `5.5 MiB` YUV / `14.1 MiB` 2K 大帧 | 综合表现 |
+| :--- | :--- | :--- | :--- |
+| **系统默认**（动态涨至 `32 MiB`） | 走 arena 复用 | **卡在 arena 内不归还内核** | 内存一路飙到 `2.32 GiB` |
+| **`128 KiB`**（`131072`） | 频繁 `mmap/munmap` 进内核态 | 立即 `munmap` 归还 | 内存稳住，但活跃刷新时推高内核态 `sys` CPU |
+| **`2 MiB`**（`2097152`，推荐） | **留在 2 个 arena 内高速复用** | **依然直接 `mmap/munmap` 立即归还** | **既堵住大帧滞留，又大幅降低内核态 CPU 与帧抖动** |
+
+按以下三步写入持久化配置（所有路径均位于系统 `/usr/local`、`/etc/systemd` 和用户 `~/.local`，后续 `apt` 升级 RustDesk 不会覆盖）：
+
+```bash
+# 1. 为 rustdesk.service 添加 systemd drop-in（作用于 --service / --server / --tray）
+sudo mkdir -p /etc/systemd/system/rustdesk.service.d
+sudo tee /etc/systemd/system/rustdesk.service.d/10-tuning.conf >/dev/null <<'EOF'
+[Service]
+Environment="MALLOC_ARENA_MAX=2" "MALLOC_MMAP_THRESHOLD_=2097152" "MALLOC_TRIM_THRESHOLD_=2097152" "PIPEWIRE_LATENCY=1024/48000" "PULSE_LATENCY_MSEC=60"
+EOF
+sudo systemctl daemon-reload && sudo systemctl restart rustdesk
+
+# 2. 为命令行启动添加 /usr/local/bin/rustdesk 包装脚本（PATH 优先于 /usr/bin/rustdesk）
+sudo tee /usr/local/bin/rustdesk >/dev/null <<'EOF'
+#!/usr/bin/env bash
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
+export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-2097152}"
+export MALLOC_TRIM_THRESHOLD_="${MALLOC_TRIM_THRESHOLD_:-2097152}"
+export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-1024/48000}"
+export PULSE_LATENCY_MSEC="${PULSE_LATENCY_MSEC:-60}"
+exec /usr/bin/rustdesk "$@"
+EOF
+sudo chmod 0755 /usr/local/bin/rustdesk
+```
+
+再为桌面图标启动器生成用户级覆盖文件（`~/.local/share/applications/` 优先级高于 `/usr/share/applications/`）：
+
+```bash
+# 3. 自动生成用户级 rustdesk.desktop 与 rustdesk-link.desktop，注入相同环境变量
+python3 - <<'PYEOF'
+import pathlib, re
+env_prefix = "env MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=2097152 MALLOC_TRIM_THRESHOLD_=2097152 PIPEWIRE_LATENCY=1024/48000 PULSE_LATENCY_MSEC=60 "
+dst_dir = pathlib.Path.home() / ".local/share/applications"
+dst_dir.mkdir(parents=True, exist_ok=True)
+for name in ("rustdesk.desktop", "rustdesk-link.desktop"):
+    src = pathlib.Path("/usr/share/applications") / name
+    if not src.exists():
+        continue
+    text = src.read_text(encoding="utf-8")
+    text = re.sub(r"^Exec=(?:env\s+.*?)?(/usr/bin/rustdesk\b.*)$", lambda m: "Exec=" + env_prefix + m.group(1), text, flags=re.M)
+    (dst_dir / name).write_text(text, encoding="utf-8")
+PYEOF
+```
+
+#### 实测效果对比与选型建议
+
+在 **Ubuntu 24.04 + RTX 4060** 连接 3 块 2K 显示器主机的长时实测中，三组配置对比如下：
+
+| 指标 | 修复前（`1.5.4` + CUDA） | 修复后 + 保留 CUDA（推荐默认） | 修复后 + 关闭硬编解（极限省显存） |
+| :--- | :--- | :--- | :--- |
+| **客户端总 RSS 内存** | `2,320 MiB`（持续阶梯暴涨） | **`1,127 MiB`**（稳在平台值不再涨） | **`422 MiB`**（降幅 **82%**） |
+| **glibc `>=60 MiB` arena** | `94` 个（`676.8 MiB`） | **`0` 个（`0.0 MiB`）** | **`0` 个（`0.0 MiB`）** |
+| **CUDA GPU 显存（VRAM）** | `980 MiB` | **`942 MiB`**（3 屏独立窗口；单窗口切屏约 `320 MiB`） | **`0 MiB`** |
+| **`/dev/nvidia0` FD 数** | `92` | `87`（单窗口约 `30`） | **`21`** |
+| **PipeWire 音频延迟** | `5040/48000` (`42.7~105ms`) | **`720/48000` (`15ms`)** | **`720/48000` (`15ms`)** |
+| **服务端 `--server` 空闲 RSS** | `124.5 MiB` | **`58.5 MiB`** | **`53.9 MiB`** |
+
+- **默认推荐保留硬件编解码（`enable-hwcodec = 'Y'`）+ 上述调优**：既彻底堵住 glibc arena 失控泄漏与 PipeWire 高延迟，又保证本机作被控端时继续走 NVENC GPU 硬编。如果平时不需要三块屏同时平铺，在连接设置里关闭 **“将显示器作为独立窗口打开”**，显存会立刻从 `~942 MiB` 降到 `~320 MiB`
+- **仅在显存非常紧张时考虑关闭硬编解**：在 `~/.config/rustdesk/RustDesk2.toml` 与 `/root/.config/rustdesk/RustDesk2.toml` 的 `[options]` 中设 `enable-hwcodec = 'N'` 后客户端切为 FFmpeg 软解、CUDA 显存归零；但由于 RustDesk 编解码共用此总开关，本机作被控端推流也会切为 CPU 软编（实测 2K 推流约占 16 线程总算力的 `3.5%`）
+- **重开客户端窗口验证生效（切勿误点托盘“停止服务”）**：改完后直接点击客户端主窗口右上角 **`×`** 关闭并重开即可，**不要点托盘菜单里的“停止服务/退出”**——Linux 下托盘图标（`--tray`）由系统级 `rustdesk.service`（`root`）→ `--server` 拉起，误点“停止服务”会禁用服务并在 `/root/.config/rustdesk/RustDesk2.toml` 和 `~/.config/rustdesk/RustDesk2.toml` 中写入 `stop-service = 'Y'`（导致直接 `systemctl start` 也会在 1 秒内自退）；若不慎误点，删除两份配置中的 `stop-service = 'Y'` 后执行 `sudo systemctl enable --now rustdesk` 即可恢复
+
+重开客户端并连接远端主机后，可用下方命令一键验证环境变量、内存与显存占用：
+
+```bash
+PID=$(pgrep -xo rustdesk)
+# 确认进程已继承 MALLOC_* 与 PIPEWIRE_LATENCY 环境变量
+tr '\0' '\n' < /proc/"$PID"/environ | grep -E '^(MALLOC_|PIPEWIRE_|PULSE_)'
+# 查看客户端 RSS / 线程数、CUDA 显存占用与 /dev/nvidia0 FD 数
+ps -o pid,%cpu,%mem,rss,nlwp,args -p "$PID"
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv | grep "$PID" || echo "CUDA VRAM: 0 MiB"
+echo "nvidia0 FDs: $(ls -l /proc/$PID/fd | grep -c nvidia0)"
+```
 
 ## 备选方案：dotfiles 一键配置 TigerVNC + noVNC
 
