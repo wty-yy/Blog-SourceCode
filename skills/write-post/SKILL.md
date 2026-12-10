@@ -68,4 +68,4 @@ Workflow and style conventions for authoring and updating posts in `/home/yy/Doc
    - Every `/figures/...` image exists in both `source/` and `public/`, and every internal `./#` anchor or `/posts/<id>/` link matches an actual rendered HTML `id`;
    - Zero leaked credentials or sensitive strings;
    - `git diff --check` passes cleanly.
-4. **No unrequested deploy/push**: Do not run `hexo d`, `git commit`, or `git push` unless the user explicitly asks.
+4. **Auto-deploy & commit hygiene**: Pushing to `origin/master` automatically triggers `.github/workflows/deploy.yml` (which runs `node tools/restore-mtime.cjs`, `hexo clean && hexo generate`, and deploys to `wty-yy/wty-yy.github.io`—no manual `hexo d` needed). For bulk housekeeping commits that should not bump post `updated` dates or alter homepage order, include `[skip-mtime]` in the commit subject. Never run `git commit` or `git push` unless the user explicitly asks.
