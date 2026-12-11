@@ -12,17 +12,20 @@ banner_img:
 tags:
 ---
 
-> UPDATE: 2024.6.12. Added Spark-Store installation instructions.
-> UPDATE: 2024.11.16. Added Ubuntu 24.04 notes and updates.
-> UPDATE: 2025.7.9. Added [Changing the Kernel Version](./#changing-the-kernel-version) and [manual NVIDIA driver installation](./#installing-nvidia-drivers).
-> UPDATE: 2025.9.11. Simplified autostart setup; added [Clash for Windows icon download link](./#clash-installation-shortcuts-and-autostart) and [reinstalling Firefox via APT](./#reinstalling-firefox-via-apt).
-> UPDATE: 2025.10.10. Added [Secure Boot MOK enrollment for NVIDIA drivers](./#installing-nvidia-drivers).
-> UPDATE: 2026.1.11. Updated [Firefox APT installation](./#reinstalling-firefox-via-apt).
-> UPDATE: 2026.2.7. Updated [Clash installation](./#clash-installation-shortcuts-and-autostart) to FlClash.
-> UPDATE: 2026.3.4. Added [Switching iGPU and dGPU on ASUS Laptops](./#switching-igpu-and-dgpu-on-asus-laptops).
-> UPDATE: 2026.11.29. Updated [Chinese Input Method](./#installing-a-chinese-input-method) (`rime-ice` + Wanxiang Chinese language model), [Clash Verge Rev](./#clash-installation-shortcuts-and-autostart), native WeChat/QQ packages, Miniforge3, and Extension Manager; added [Double Commander as the Default File Manager](./#setting-double-commander-as-the-default-file-manager).
-> UPDATE: 2026.11.30. Added [Installing and Configuring Kitty Terminal](./#installing-and-configuring-kitty-terminal), [Configuring and Using AI Agent Skills](./#configuring-and-using-ai-agent-skills), and [mpv and Celluloid Video Player](./#mpv-and-celluloid-video-player).
-> UPDATE: 2026.12.3. Updated [Double Commander as the Default File Manager](./#setting-double-commander-as-the-default-file-manager) to the Qt5 build (`doublecmd-qt 1.2.11`) with the `adwaita-dark` dark theme.
+{% spoiler "Update Log (2024.6 – 2026.12)" %}
+- `2026.12.11`: Added fix for [Double Commander](./#setting-double-commander-as-the-default-file-manager) Qt5 standalone progress window (`TfrmFileOp`) black screen under GNOME X11 + NVIDIA (`ProgressKind=2` + `QT_X11_NO_MITSHM=1`).
+- `2026.12.3`: Updated [Double Commander as the Default File Manager](./#setting-double-commander-as-the-default-file-manager) to the Qt5 build (`doublecmd-qt 1.2.11`) with the `adwaita-dark` dark theme.
+- `2026.11.30`: Added [Installing and Configuring Kitty Terminal](./#installing-and-configuring-kitty-terminal), [Configuring and Using AI Agent Skills](./#configuring-and-using-ai-agent-skills), and [mpv and Celluloid Video Player](./#mpv-and-celluloid-video-player).
+- `2026.11.29`: Updated [Chinese Input Method](./#installing-a-chinese-input-method) (`rime-ice` + Wanxiang Chinese language model), [Clash Verge Rev](./#clash-installation-shortcuts-and-autostart), native WeChat/QQ packages, Miniforge3, and Extension Manager; added [Double Commander as the Default File Manager](./#setting-double-commander-as-the-default-file-manager).
+- `2026.3.4`: Added [Switching iGPU and dGPU on ASUS Laptops](./#switching-igpu-and-dgpu-on-asus-laptops).
+- `2026.2.7`: Updated [Clash installation](./#clash-installation-shortcuts-and-autostart) to FlClash.
+- `2026.1.11`: Updated [Firefox APT installation](./#reinstalling-firefox-via-apt).
+- `2025.10.10`: Added [Secure Boot MOK enrollment for NVIDIA drivers](./#installing-nvidia-drivers).
+- `2025.9.11`: Simplified autostart setup; added [Clash for Windows icon download link](./#clash-installation-shortcuts-and-autostart) and [reinstalling Firefox via APT](./#reinstalling-firefox-via-apt).
+- `2025.7.9`: Added [Changing the Kernel Version](./#changing-the-kernel-version) and [manual NVIDIA driver installation](./#installing-nvidia-drivers).
+- `2024.11.16`: Added Ubuntu 24.04 notes and updates.
+- `2024.6.12`: Added Spark-Store installation instructions.
+{% endspoiler %}
 
 # My Ubuntu
 
@@ -1110,13 +1113,14 @@ cd ~/Coding/GitHub/skills
 
 ### Setting Double Commander as the Default File Manager
 
-Ubuntu's built-in GNOME Files (Nautilus) is sluggish for frequent cross-directory file management, so I recommend switching to the open-source dual-pane file manager **Double Commander**. On an Ubuntu 24.04 GNOME desktop, three pitfalls need to be addressed together:
+Ubuntu's built-in GNOME Files (Nautilus) is sluggish for frequent cross-directory file management, so I recommend switching to the open-source dual-pane file manager **Double Commander**. On an Ubuntu 24.04 GNOME desktop, four pitfalls need to be addressed together:
 1. **Install the Qt5 build (`doublecmd-qt`), not GTK2 (`doublecmd-gtk`):** `doublecmd-gtk` relies on aging GTK 2 and frequently suffers silent X11 crashes (`BadDrawable` / `X_GetGeometry` window-handle races) when switching back from video players or closing tabs. Installing **`doublecmd-qt 1.2.11` (Qt5)** from the upstream OBS repository eliminates those crashes completely (it shares the same `~/.config/doublecmd` config directory and natively supports `fcitx5` Chinese input).
 2. **Qt5 dark theme & full system takeover:** Even when GNOME is set to Dark Mode, Qt5's default `fusion` style renders blinding white backgrounds. Installing `adwaita-qt` and injecting `QT_STYLE_OVERRIDE=adwaita-dark` specifically for Double Commander fixes this. Moreover, changing only the `inode/directory` MIME association is not enough: clicking "Show in Folder" in browsers, Zotero, or VS Code calls D-Bus `org.freedesktop.FileManager1`, which still pops open Nautilus alongside Double Commander unless that D-Bus service is also taken over.
 3. **Fixing `F1` help-browser popups (and other `F`-key collisions) during Chinese IME renaming on Qt5:** The Lazarus Qt5/Qt6 backend has an upstream bug when handling Fcitx5 commit events ([doublecmd#2768](https://github.com/doublecmd/doublecmd/issues/2768), [lazarus#42591](https://gitlab.com/freepascal.org/lazarus/lazarus/-/issues/42591)): it dispatches `KeyDown` using the committed character code as a virtual keycode (e.g., committing characters like `"数"` (`U+6570`), `"买"` (`U+4E70`), or `p` through the IME leaves low byte `0x70`, which collides with `F1` and launches `https://doublecmd.github.io/doc/zh/index.html` as soon as you press Space). Removing `F1` (`cm_HelpIndex`) in `~/.config/doublecmd/shortcuts.scf` and scoping `F2`–`F9` to `<Control>Files Panel</Control>` preserves every `F2`–`F9` shortcut in the file pane while completely preventing accidental triggers inside rename or search boxes.
+4. **Fixing standalone progress-window black screens during archive/copy operations on GNOME X11 + NVIDIA:** With `doublecmd-qt` + `adwaita-dark`, fast archive (`zip.wcx`) or copy operations briefly pop up the standalone progress dialog `TfrmFileOp` (`<ProgressKind>0</ProgressKind>` in `~/.config/doublecmd/doublecmd.xml`). When the dialog closes and switches rapidly, GNOME Shell (Mutter) logs `Object .MetaWindowActorX11 has been already disposed`, leaving an unrendered solid-black `doublecmd` window stuck on screen even though the archive succeeded. The two-part fix (while keeping `adwaita-dark`) is: (1) under **Configuration → Options → File Operations → Initially show operation progress in**, switch from "Separate window" to **"Operations panel"** (`<FileOperations><ProgressKind>2</ProgressKind>`, i.e., `fopkOperationsPanel`, docking progress bars directly into the main window panel); and (2) add `export QT_X11_NO_MITSHM=1` to `~/.local/bin/doublecmd` to bypass Qt5 XCB shared-memory redraw glitches on short-lived subwindows under NVIDIA.
 
-I consolidated the entire takeover and productivity preset into [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup) (if you already mounted the skills from [Configuring and Using AI Agent Skills](./#configuring-and-using-ai-agent-skills), just tell your AI agent *"Install and configure Double Commander as the default file manager"*). The setup gives you:
-- **Stable Qt5 backend + GNOME dark look:** A wrapper at `~/.local/bin/doublecmd` enables `adwaita-dark` exclusively for Double Commander (dark window `#353535`, file pane `#2d2d2d`, light text `#eeeeec`) without affecting other Qt5 apps.
+I consolidated the entire takeover, dark-theme/MIT-SHM wrapper (`adwaita-dark` + `QT_X11_NO_MITSHM=1`), `ProgressKind=2` embedded operations panel, `shortcuts.scf` Fcitx5 `F1` fix, and productivity presets into [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup) (if you already mounted the skills from [Configuring and Using AI Agent Skills](./#configuring-and-using-ai-agent-skills), just tell your AI agent *"Install and configure Double Commander as the default file manager"*). The setup gives you:
+- **Stable Qt5 backend + GNOME dark look + anti-black-dialog hardening:** Automatically installs `~/.local/bin/doublecmd` (`QT_STYLE_OVERRIDE=adwaita-dark` + `QT_X11_NO_MITSHM=1`; dark window `#353535`, file pane `#2d2d2d`, light text `#eeeeec` without affecting other Qt5 apps), sets `FileOperations/ProgressKind=2` (docking progress bars into the main window), and patches `shortcuts.scf` to prevent Fcitx5 `F1` help popups.
 - **Complete directory and D-Bus `FileManager1` takeover:** Eliminates dual-window popups with GNOME Nautilus (while keeping the `nautilus` package installed so desktop icon extensions do not break).
 - **Productivity presets:** Single-instance mode opening new tabs in the existing window (`-C -T`), `F2` rename selecting only the filename stem before the extension, full-filename auto-fit column widths, hidden files shown by default (`Ctrl+.` toggles), and left-click drag-and-drop defaulting to **Move (cut)** without confirmation dialogs (hold `Ctrl` while dragging to copy).
 
@@ -1134,53 +1138,13 @@ curl -fL --retry 3 -o /tmp/doublecmd-qt_1.2.11-0_amd64.deb "$BASE_URL/doublecmd-
 sudo apt install -y /tmp/libqt5pas1_4.2_amd64.deb /tmp/doublecmd-qt_1.2.11-0_amd64.deb
 rm -f /tmp/libqt5pas1_4.2_amd64.deb /tmp/doublecmd-qt_1.2.11-0_amd64.deb
 
-# 3. Create a user wrapper script in ~/.local/bin (ahead of /usr/bin in PATH) to apply adwaita-dark only to Double Commander
-mkdir -p ~/.local/bin
-cat << 'EOF' > ~/.local/bin/doublecmd
-#!/bin/sh
-export QT_STYLE_OVERRIDE="${QT_STYLE_OVERRIDE:-adwaita-dark}"
-exec /usr/bin/doublecmd "$@"
-EOF
-chmod +x ~/.local/bin/doublecmd
-
-# 4. Clone the config repo and apply all presets (with ~/.local/bin first in PATH, desktop icons, MIME associations, and D-Bus all point to the dark wrapper)
+# 3. Clone the skills repo and apply everything in one shot (installs ~/.local/bin/doublecmd wrapper, D-Bus/desktop takeover, ProgressKind=2 in doublecmd.xml, and shortcuts.scf F1 fix)
 git clone --depth=1 https://github.com/wty-yy/skills.git /tmp/wty-skills
 /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --apply --restart
 
-# Optional: inspect all 15 configuration checks or revert to the default file manager
+# Optional: inspect all 18 configuration checks or revert to the default file manager
 # /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --status
 # /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --revert
-```
-
-**Fix accidental help-browser popups during Chinese IME renaming on Qt5 (remove `F1` and scope `F2`–`F9` to `Files Panel`):**
-```bash
-# Quit Double Commander first (so in-memory settings do not overwrite disk on exit), then back up and patch shortcuts.scf
-pkill -TERM -u "$USER" -x doublecmd 2>/dev/null || true
-sleep 1
-cp -a ~/.config/doublecmd/shortcuts.scf ~/.config/doublecmd/shortcuts.scf.bak
-
-python3 - <<'PY'
-import xml.etree.ElementTree as ET
-from pathlib import Path
-
-p = Path.home() / ".config/doublecmd/shortcuts.scf"
-tree = ET.parse(p)
-for form in tree.getroot().findall(".//Form"):
-    if form.get("Name") != "Main":
-        continue
-    for hk in list(form.findall("Hotkey")):
-        sc, cmd = hk.findtext("Shortcut", ""), hk.findtext("Command", "")
-        if sc == "F1" and cmd == "cm_HelpIndex":
-            form.remove(hk)
-        elif sc in {f"F{i}" for i in range(2, 10)}:
-            if "Files Panel" not in {c.text for c in hk.findall("Control")}:
-                ET.SubElement(hk, "Control").text = "Files Panel"
-ET.indent(tree, space="  ")
-tree.write(p, encoding="UTF-8", xml_declaration=True)
-PY
-
-# Relaunch Double Commander to apply changes
-setsid -f ~/.local/bin/doublecmd </dev/null >/dev/null 2>&1
 ```
 > Note: If you prefer not to download OBS `.deb` files manually, you can install from Ubuntu's default repo with `sudo apt install -y doublecmd-qt adwaita-qt` (slightly older version, still Qt5). Also note that browser "Upload / Save As" dialogs use `xdg-desktop-portal`'s `FileChooser` interface and remain native dialogs—for fast file selection, highlight the file in Double Commander, press `Ctrl + Shift + C` to copy its full path, switch back to the dialog, and press `Ctrl + L`, paste, and hit Enter.
 

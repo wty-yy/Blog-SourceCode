@@ -11,17 +11,20 @@ banner\_img:
 tags:
 ---
 
-> UPDATE: 2024.6.12.加入星火商店安装程序
-> UPDATE: 2024.11.16.加入Ubuntu24.04相关内容
-> UPDATE: 2025.7.9.加入[内核切换](./#内核版本修改)和[手动安装Nvidia驱动](./#nvidia驱动安装)
-> UPDATE: 2025.9.11.加入自启动配置简化, [Clash for Windows图标下载地址](./#clash安装-快捷方式-自动启动), [Firefox的apt版重装](./#firefox浏览器apt版重装)
-> UPDATE: 2025.10.10.加入[Nvidia驱动安装安全启动凭证](./#nvidia驱动安装)
-> UPDATE: 2026.1.11.更新[Firefox安装](./#firefox浏览器apt版重装)
-> UPDATE: 2026.2.7.更新[Clash安装](./#clash安装-快捷方式-自动启动)为FlClash
-> UPDATE: 2026.3.4.更新[ASUS笔记本电脑集显与独显切换](./#asus笔记本电脑集显与独显切换)
-> UPDATE: 2026.11.29.更新[中文输入法](./#安装中文输入法)（雾凇拼音+万象语法大模型）、[Clash Verge Rev](./#clash安装-快捷方式-自动启动)、原生微信/QQ直装、Miniforge3、Extension Manager，并新增[Double Commander默认文件管理器](./#double-commander默认文件管理器)
-> UPDATE: 2026.11.30.加入[Kitty终端安装与配置](./#kitty终端安装与配置)、[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)与[mpv + Celluloid视频播放器](./#mpv与celluloid视频播放器)
-> UPDATE: 2026.12.3.更新[Double Commander默认文件管理器](./#double-commander默认文件管理器)为 Qt5 版（doublecmd-qt 1.2.11）+ adwaita-dark 暗色主题
+{% spoiler "更新日志（2024.6 – 2026.12）" %}
+- `2026.12.11`：补充[Double Commander默认文件管理器](./#double-commander默认文件管理器) Qt5 版在 GNOME X11 + NVIDIA 下压缩/复制弹独立进度窗黑屏的修复（`ProgressKind=2` + `QT_X11_NO_MITSHM=1`）
+- `2026.12.3`：更新[Double Commander默认文件管理器](./#double-commander默认文件管理器)为 Qt5 版（`doublecmd-qt 1.2.11`）+ `adwaita-dark` 暗色主题
+- `2026.11.30`：加入[Kitty终端安装与配置](./#kitty终端安装与配置)、[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)与[mpv + Celluloid视频播放器](./#mpv与celluloid视频播放器)
+- `2026.11.29`：更新[中文输入法](./#安装中文输入法)（雾凇拼音+万象语法大模型）、[Clash Verge Rev](./#clash安装-快捷方式-自动启动)、原生微信/QQ直装、Miniforge3、Extension Manager，并新增[Double Commander默认文件管理器](./#double-commander默认文件管理器)
+- `2026.3.4`：更新[ASUS笔记本电脑集显与独显切换](./#asus笔记本电脑集显与独显切换)
+- `2026.2.7`：更新[Clash安装](./#clash安装-快捷方式-自动启动)为 FlClash
+- `2026.1.11`：更新[Firefox安装](./#firefox浏览器apt版重装)
+- `2025.10.10`：加入[Nvidia驱动安装安全启动凭证](./#nvidia驱动安装)
+- `2025.9.11`：加入自启动配置简化、[Clash for Windows图标下载地址](./#clash安装-快捷方式-自动启动)、[Firefox的apt版重装](./#firefox浏览器apt版重装)
+- `2025.7.9`：加入[内核切换](./#内核版本修改)和[手动安装Nvidia驱动](./#nvidia驱动安装)
+- `2024.11.16`：加入 Ubuntu 24.04 相关内容
+- `2024.6.12`：加入星火商店安装程序
+{% endspoiler %}
 
 # My Ubuntu
 
@@ -1109,13 +1112,14 @@ cd ~/Coding/GitHub/skills
 
 ### Double Commander默认文件管理器
 
-Ubuntu 自带的 GNOME 文件管理器（Nautilus）在频繁跨目录整理文件时效率偏低，推荐使用开源双栏文件管理器 **Double Commander**。但在 Ubuntu 24.04 GNOME 桌面上有三个常见坑需要一并解决：
+Ubuntu 自带的 GNOME 文件管理器（Nautilus）在频繁跨目录整理文件时效率偏低，推荐使用开源双栏文件管理器 **Double Commander**。但在 Ubuntu 24.04 GNOME 桌面上有四个常见坑需要一并解决：
 1. **推荐安装 Qt5 版（`doublecmd-qt`）而非 GTK2 版（`doublecmd-gtk`）**：`doublecmd-gtk` 基于老旧的 GTK 2，在 X11 下从视频播放器切回或切关标签页时容易触发经典的 `BadDrawable`（`X_GetGeometry`）窗口句柄竞态无弹窗闪退；改为上游官方 OBS 仓库的 **`doublecmd-qt 1.2.11`（Qt5）** 即可彻底避开该闪退（与 GTK 版共用 `~/.config/doublecmd` 配置，并原生支持 `fcitx5` 中文输入）。
 2. **Qt5 暗色主题与系统接管**：Ubuntu GNOME 设为暗色模式后，Qt5 默认的 `fusion` 样式仍会显示刺眼的纯白背景，需要安装 `adwaita-qt` 并为 Double Commander 单独注入 `QT_STYLE_OVERRIDE=adwaita-dark`；同时若只改默认打开关联，浏览器、Zotero、VSCode 点击「在文件夹中显示」时仍会通过 D-Bus `org.freedesktop.FileManager1` 同时弹出自带 Nautilus 导致双窗口冲突。
 3. **修复 Qt5 版中文输入法重命名误触 `F1` 弹帮助网页（及其他 `F` 键冲突）**：Lazarus Qt5/Qt6 后端处理 Fcitx5 上屏事件时存在上游 Bug（[doublecmd#2768](https://github.com/doublecmd/doublecmd/issues/2768)、[lazarus#42591](https://gitlab.com/freepascal.org/lazarus/lazarus/-/issues/42591)），会把上屏字符编码当成虚拟键码派发 `KeyDown`（例如输入含“数” `U+6570`、“买” `U+4E70` 或经输入法上屏 `p` 时，低字节 `0x70` 正好碰撞 `F1`，按空格就会弹出 `https://doublecmd.github.io/doc/zh/index.html`）。只需在 `~/.config/doublecmd/shortcuts.scf` 中移除 `F1`（`cm_HelpIndex`）并将 `F2`～`F9` 限定为 `<Control>Files Panel</Control>` 作用域，即可在保留浏览面板全部 `F2`～`F9` 功能的同时，彻底屏蔽重命名/搜索输入框内的误触发。
+4. **修复 Qt5 版在 GNOME X11 + NVIDIA 下压缩/复制弹独立进度窗黑屏**：使用 `doublecmd-qt` + `adwaita-dark` 执行快速压缩（如 `zip.wcx`）或复制时，默认的独立进度小窗 `TfrmFileOp`（`~/.config/doublecmd/doublecmd.xml` 中 `<ProgressKind>0</ProgressKind>`）在弹窗切换瞬间容易触发 GNOME Shell（Mutter）报错 `Object .MetaWindowActorX11 has been already disposed`，导致压缩其实已完成但屏幕上残留下一个标题为 `doublecmd` 的纯黑小窗。保留暗色主题的根治方式是两步并用：① 在 **配置(O) → 选项 → 文件操作 → 初始操作进度显示在** 中由「独立窗口」改为 **「操作面板」**（即 `<FileOperations><ProgressKind>2</ProgressKind>`，`fopkOperationsPanel`，进度条直接内嵌主窗口底部面板）；② 在 `~/.local/bin/doublecmd` 启动包装脚本中增加 `export QT_X11_NO_MITSHM=1`，绕开 NVIDIA + Qt5 XCB 下短命子窗口共享内存重绘黑屏的问题。
 
-我已将完整的接管与效率预设脚本整理到上文介绍的 [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup) 中（若已按上文[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)挂载好技能，直接对 AI 说 *「帮我安装并配置 Double Commander 为默认文件管理器」* 即可全自动配好），配置后可实现：
-- **Qt5 稳定内核 + GNOME 暗色外观**：通过 `~/.local/bin/doublecmd` 启动包装脚本仅对 Double Commander 启用 `adwaita-dark`（深灰暗色窗口 `#353535` / 文件面板 `#2d2d2d` + 亮字 `#eeeeec`，不影响其他 Qt5 应用）。
+我已将上述全部接管、暗色包装脚本（`adwaita-dark` + `QT_X11_NO_MITSHM=1`）、`ProgressKind=2` 操作面板进度、`shortcuts.scf` 防 `F1` 误触修补与效率预设全部集成进上文介绍的 [wty-yy/skills (`doublecmd-setup`)](https://github.com/wty-yy/skills/tree/master/Tools/Linux/doublecmd-setup)（若已按上文[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)挂载好技能，直接对 AI 说 *「帮我安装并配置 Double Commander 为默认文件管理器」* 即可全自动配好），配置后可实现：
+- **Qt5 稳定内核 + GNOME 暗色外观 + 弹窗防黑屏**：自动安装 `~/.local/bin/doublecmd`（注入 `QT_STYLE_OVERRIDE=adwaita-dark` 与 `QT_X11_NO_MITSHM=1`，深灰暗色窗口 `#353535` / 文件面板 `#2d2d2d` + 亮字 `#eeeeec`，不影响其他 Qt5 应用），并将 `FileOperations/ProgressKind` 设为 `2`（内嵌操作面板跑进度条）以及自动修补 `shortcuts.scf` 屏蔽 Fcitx5 重命名 `F1` 误触。
 - **彻底接管目录打开与 D-Bus `FileManager1` 服务**：消除与 GNOME Nautilus 同时弹窗的问题（保留系统 `nautilus` 包不卸载，不破坏桌面图标扩展）。
 - **效率增强预设**：单实例运行并在已有窗口新建标签页（`-C -T`）、按 `F2` 重命名仅选中扩展名前的主文件名、完整文件名自适应列宽、默认显示隐藏文件（`Ctrl+.` 切换）、鼠标左键拖拽默认执行**移动（剪切）**且免二次确认弹窗（按住 `Ctrl` 拖拽为复制）。
 
@@ -1133,53 +1137,13 @@ curl -fL --retry 3 -o /tmp/doublecmd-qt_1.2.11-0_amd64.deb "$BASE_URL/doublecmd-
 sudo apt install -y /tmp/libqt5pas1_4.2_amd64.deb /tmp/doublecmd-qt_1.2.11-0_amd64.deb
 rm -f /tmp/libqt5pas1_4.2_amd64.deb /tmp/doublecmd-qt_1.2.11-0_amd64.deb
 
-# 3. 创建用户级启动包装脚本（置于 ~/.local/bin 优先于 /usr/bin），仅为 Double Commander 开启 adwaita-dark 暗色主题
-mkdir -p ~/.local/bin
-cat << 'EOF' > ~/.local/bin/doublecmd
-#!/bin/sh
-export QT_STYLE_OVERRIDE="${QT_STYLE_OVERRIDE:-adwaita-dark}"
-exec /usr/bin/doublecmd "$@"
-EOF
-chmod +x ~/.local/bin/doublecmd
-
-# 4. 克隆配置仓库并一键应用（确保 ~/.local/bin 在 PATH 前列，脚本会自动将桌面图标、目录关联与 D-Bus 全部指向该暗色包装脚本）
+# 3. 克隆技能仓库并一键应用（自动写入 ~/.local/bin/doublecmd 包装脚本、桌面/D-Bus 接管、doublecmd.xml 含 ProgressKind=2 及 shortcuts.scf 防 F1 修补）
 git clone --depth=1 https://github.com/wty-yy/skills.git /tmp/wty-skills
 /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --apply --restart
 
-# 可选：检查全部 15 项配置状态或一键回滚恢复默认文件管理器
+# 可选：检查全部 18 项配置状态或一键回滚恢复默认文件管理器
 # /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --status
 # /usr/bin/python3 /tmp/wty-skills/Tools/Linux/doublecmd-setup/scripts/setup_doublecmd.py --revert
-```
-
-**修复 Qt5 版中文重命名按空格弹帮助网页（移除 `F1` 并为 `F2`～`F9` 限定 `Files Panel` 作用域）**：
-```bash
-# 先退出运行中的 Double Commander（避免退出时内存配置覆盖磁盘），再备份并修补 shortcuts.scf
-pkill -TERM -u "$USER" -x doublecmd 2>/dev/null || true
-sleep 1
-cp -a ~/.config/doublecmd/shortcuts.scf ~/.config/doublecmd/shortcuts.scf.bak
-
-python3 - <<'PY'
-import xml.etree.ElementTree as ET
-from pathlib import Path
-
-p = Path.home() / ".config/doublecmd/shortcuts.scf"
-tree = ET.parse(p)
-for form in tree.getroot().findall(".//Form"):
-    if form.get("Name") != "Main":
-        continue
-    for hk in list(form.findall("Hotkey")):
-        sc, cmd = hk.findtext("Shortcut", ""), hk.findtext("Command", "")
-        if sc == "F1" and cmd == "cm_HelpIndex":
-            form.remove(hk)
-        elif sc in {f"F{i}" for i in range(2, 10)}:
-            if "Files Panel" not in {c.text for c in hk.findall("Control")}:
-                ET.SubElement(hk, "Control").text = "Files Panel"
-ET.indent(tree, space="  ")
-tree.write(p, encoding="UTF-8", xml_declaration=True)
-PY
-
-# 重新启动 Double Commander 生效
-setsid -f ~/.local/bin/doublecmd </dev/null >/dev/null 2>&1
 ```
 > 注：如果不想手动下载 OBS `.deb` 包，也可直接使用系统默认源 `sudo apt install -y doublecmd-qt adwaita-qt`（版本号略旧，但同样为 Qt5 版）；另外浏览器「上传文件 / 另存为」选择框走的是系统 `xdg-desktop-portal` 的 `FileChooser` 接口，仍保持原生选择框，日常可在 Double Commander 中选中文件按 `Ctrl+Shift+C` 复制完整路径，切回选择框按 `Ctrl+L` 粘贴回车即可秒选。
 
