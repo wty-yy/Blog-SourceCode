@@ -788,7 +788,7 @@ plt.show()  # 右图
 
 3. 将缺失值补全为某个值（0、平均数或中位数等）：例如，按0补全 `df['col1'].fillna(0)`
 
-如此操作可能对于新数据处理不方便，因为可能出现新的列有缺失值，而上述补全方式不适用于对于新的一列进行补全，所以使用Scikit-Learn中的SimpleImputer方式可以更好的进行数据补全，参见另一篇文章[Scikit-Learn SimpleImputer类](./65380/#简易处理缺失值)
+如此操作可能对于新数据处理不方便，因为可能出现新的列有缺失值，而上述补全方式不适用于对于新的一列进行补全，所以使用Scikit-Learn中的SimpleImputer方式可以更好的进行数据补全，参见另一篇文章[Scikit-Learn SimpleImputer类](/posts/65380/#简易处理缺失值)
 
 ### dask
 
@@ -934,4 +934,4 @@ watch -n 1 nvidia-smi  # 以1s刷新显卡使用情况，持续观察显卡使�
 
 ### Docker
 
-请见 [Docker 安装与常用命令](/post/51856/)
+请见 [Docker 安装与常用命令](/posts/51856/)
