@@ -110,12 +110,14 @@ function rebuildBilingualIndex(ctx) {
     if (!zhPost || !enPost || zhPost === enPost) return;
     const zhUrl = normalizePath(zhPost.path);
     const enUrl = normalizePath(enPost.path);
+    const enLastmod = enPost.updated || enPost.date || zhPost.updated || zhPost.date || null;
     const record = {
       zhUrl,
       enUrl,
       zhTitle: zhPost.title || '',
       enTitle: enPost.title || '',
-      enExcerpt: buildExcerpt(enPost)
+      enExcerpt: buildExcerpt(enPost),
+      enLastmod: enLastmod && typeof enLastmod.toISOString === 'function' ? enLastmod.toISOString() : ''
     };
     pairByUrl.set(zhUrl, { ...record, lang: 'zh' });
     pairByUrl.set(enUrl, { ...record, lang: 'en' });
@@ -232,7 +234,7 @@ hexo.extend.filter.register('theme_inject', function(injects) {
 <% if (_biMeta.pageLang === 'en') { %>
   <script>document.documentElement.lang='en';document.documentElement.setAttribute('data-blog-lang','en');try{localStorage.setItem('blog_lang','en');}catch(e){}</script>
 <% } else if (_biMeta.showNavToggle && _biMeta.pageType !== 'post') { %>
-  <script>try{if(localStorage.getItem('blog_lang')==='en'){document.documentElement.lang='en';document.documentElement.setAttribute('data-blog-lang','en');}}catch(e){}</script>
+  <script>(function(){try{var s=localStorage.getItem('blog_lang');var isEn=s==='en';if(s!=='en'&&s!=='zh'){var ua=(navigator&&navigator.userAgent)||'';if(!/bot|crawl|spider|slurp|mediapartners/i.test(ua)){var l=(navigator&&navigator.languages&&navigator.languages[0])||(navigator&&(navigator.language||navigator.userLanguage))||'';isEn=Boolean(l)&&!/^zh(?:[-_]|$)/i.test(String(l).trim());}}if(isEn){document.documentElement.lang='en';document.documentElement.setAttribute('data-blog-lang','en');}}catch(e){}})();</script>
 <% } %>
 `.trim());
 
@@ -265,4 +267,96 @@ hexo.extend.filter.register('after_render:html', function(str, data) {
     return str.replace(/<html\s+lang="[^"]*"/i, '<html lang="en"');
   }
   return str;
+});
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function readStreamToString(stream) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    stream.on('data', chunk => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk))));
+    stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    stream.on('error', reject);
+  });
+}
+
+// Enrich sitemap.xml with paired English posts and Google-standard xhtml:link hreflang alternates
+// without editing node_modules or exposing hidden Chinese drafts.
+hexo.extend.filter.register('after_generate', async function() {
+  const sitemapPath = (this.config.sitemap && this.config.sitemap.path) || 'sitemap.xml';
+  const routeStream = this.route.get(sitemapPath);
+  if (!routeStream) return;
+
+  const xml = await readStreamToString(routeStream);
+  if (!xml || !xml.includes('<urlset')) return;
+
+  const siteBase = String(this.config.url || '').replace(/\/+$/, '');
+  if (!siteBase) return;
+
+  const seenLocs = new Set();
+  for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    seenLocs.add(m[1].trim());
+  }
+
+  let updatedXml = xml;
+  if (!updatedXml.includes('xmlns:xhtml=')) {
+    updatedXml = updatedXml.replace(
+      /<urlset\b([^>]*)>/,
+      '<urlset$1 xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+    );
+  }
+
+  const enEntries = [];
+  updatedXml = updatedXml.replace(/<url>([\s\S]*?)<\/url>/g, (full, inner) => {
+    const locMatch = inner.match(/<loc>([^<]+)<\/loc>/);
+    if (!locMatch) return full;
+    const rawLoc = locMatch[1].trim();
+    if (!rawLoc.startsWith(siteBase)) return full;
+
+    const relPath = normalizePath(rawLoc.slice(siteBase.length));
+    const pair = pairByUrl.get(relPath);
+    if (!pair || pair.lang !== 'zh') return full;
+
+    const zhFull = escapeXml(siteBase + pair.zhUrl);
+    const enFull = escapeXml(siteBase + pair.enUrl);
+    const xhtmlBlock =
+      `    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zhFull}"/>\n` +
+      `    <xhtml:link rel="alternate" hreflang="en" href="${enFull}"/>\n` +
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${zhFull}"/>\n`;
+
+    if (!seenLocs.has(siteBase + pair.enUrl)) {
+      seenLocs.add(siteBase + pair.enUrl);
+      const lastmodMatch = inner.match(/<lastmod>([^<]+)<\/lastmod>/);
+      const lastmod = (lastmodMatch ? lastmodMatch[1].trim() : '') || (pair.enLastmod ? pair.enLastmod.slice(0, 10) : '');
+      const lastmodLine = lastmod ? `    <lastmod>${escapeXml(lastmod)}</lastmod>\n` : '';
+      enEntries.push(
+        `  <url>\n` +
+        `    <loc>${enFull}</loc>\n` +
+        lastmodLine +
+        `    <changefreq>monthly</changefreq>\n` +
+        `    <priority>0.6</priority>\n` +
+        xhtmlBlock +
+        `  </url>`
+      );
+    }
+
+    const trimmedInner = inner.replace(/\s+$/, '\n');
+    return `<url>${trimmedInner}${xhtmlBlock}  </url>`;
+  });
+
+  if (enEntries.length > 0) {
+    updatedXml = updatedXml.replace(
+      /<\/urlset>\s*$/,
+      `\n${enEntries.join('\n')}\n</urlset>\n`
+    );
+  }
+
+  this.route.set(sitemapPath, updatedXml);
 });

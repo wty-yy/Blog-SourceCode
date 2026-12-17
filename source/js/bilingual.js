@@ -177,12 +177,31 @@
     }
   }
 
-  function getSavedLang() {
+  function detectBrowserDefaultLang() {
     try {
-      return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'zh';
+      var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+      if (/bot|crawl|spider|slurp|mediapartners/i.test(ua)) {
+        return 'zh';
+      }
+      var primary =
+        (typeof navigator !== 'undefined' && navigator.languages && navigator.languages.length && navigator.languages[0]) ||
+        (typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage)) ||
+        '';
+      if (!primary) return 'zh';
+      return /^zh(?:[-_]|$)/i.test(String(primary).trim()) ? 'zh' : 'en';
     } catch (e) {
       return 'zh';
     }
+  }
+
+  function getSavedLang() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'en' || saved === 'zh') return saved;
+    } catch (e) {
+      // Ignore storage errors in private browsing.
+    }
+    return detectBrowserDefaultLang();
   }
 
   function setSavedLang(lang) {
