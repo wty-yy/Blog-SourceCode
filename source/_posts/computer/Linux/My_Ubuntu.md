@@ -12,6 +12,7 @@ tags:
 ---
 
 {% spoiler "更新日志（2024.6 – 2026.12）" %}
+- `2026.12.17`：补充[中文输入法](./#安装中文输入法)雾凇拼音清理中文模式下纯英文候选的 2 行最小补丁（避免 `ship` 压过「视频」等简拼抢位）
 - `2026.12.11`：补充[Double Commander默认文件管理器](./#double-commander默认文件管理器) Qt5 版在 GNOME X11 + NVIDIA 下压缩/复制弹独立进度窗黑屏的修复（`ProgressKind=2` + `QT_X11_NO_MITSHM=1`）
 - `2026.12.3`：更新[Double Commander默认文件管理器](./#double-commander默认文件管理器)为 Qt5 版（`doublecmd-qt 1.2.11`）+ `adwaita-dark` 暗色主题
 - `2026.11.30`：加入[Kitty终端安装与配置](./#kitty终端安装与配置)、[AI Agent Skills配置与使用](./#ai-agent-skills配置与使用)与[mpv + Celluloid视频播放器](./#mpv与celluloid视频播放器)
@@ -394,8 +395,7 @@ curl -fL --retry 3 -o "$rime_dir/wanxiang-lts-zh-hans.gram" \
 
 使用 Rime 的 `.custom.yaml` 补丁机制写入自定义配置（不污染上游仓库文件，方便后续 `git pull` 升级词库）：
 ```bash
-# 1. 全局方案补丁：仅启用雾凇全拼（rime_ice）减少多余方案编译开销，每页 7 个候选词，
-#    并屏蔽 Rime 内部左右 Shift 切换，避免与 Fcitx5 框架自身的 Shift 切换快捷键冲突
+# 1. 全局方案补丁：仅启用雾凇全拼（rime_ice），每页 7 个候选，屏蔽 Rime 内置 Shift 避免与 Fcitx5 冲突
 #    （若使用双拼，如小鹤双拼 double_pinyin_flypy 或自然码 double_pinyin，对应替换 rime_ice 即可）
 cat << 'EOF' > ~/.local/share/fcitx5/rime/default.custom.yaml
 patch:
@@ -406,7 +406,7 @@ patch:
   ascii_composer/switch_key/Shift_R: noop
 EOF
 
-# 2. 挂载万象语法大模型参数（采用雾凇官方 grammar.recipe.yaml 推荐权重）
+# 2. 挂载万象语法大模型（官方推荐权重），并置空纯英文词库避免 ship→ship 压过「视频」等简拼抢位
 cat << 'EOF' > ~/.local/share/fcitx5/rime/rime_ice.custom.yaml
 patch:
   grammar:
@@ -419,11 +419,13 @@ patch:
     rear_penalty: -20
   translator/contextual_suggestions: false
   translator/max_homophones: 8
+  melt_eng/dictionary: ""          # 关闭纯英文候选（仍保留 B站/U盘/T恤 等中英混输词）
+  custom_phrase/user_dict: ""      # 屏蔽示例短语表末尾 go/main/code 等 14 个硬编码英文词
 EOF
-
 # 3. 预编译词库棱镜与索引表（首次编译约需几十秒）
 rime_deployer --build ~/.local/share/fcitx5/rime /usr/share/rime-data ~/.local/share/fcitx5/rime/build
 ```
+> **为什么推荐加上最后 2 行清理纯英文候选**：雾凇默认挂载了英文次翻译器 `melt_eng` 与含 14 个英文单词的示例 `custom_phrase.txt`，打 `ship` 等简拼时英文精确匹配会压过「视频」直接抢占首位；只需置空 `melt_eng/dictionary` 与 `custom_phrase/user_dict` 这 **2 行**，无需重写上游整个 `translators`/`filters` 列表也不影响后续 `git pull` 升级，同时仍保留 `cn_en`（`B站`、`U盘`、`T恤` 等中英混输词）；若确实希望中文模式直接打英文单词，删去这两行重新 `rime_deployer --build` 即可
 
 #### 5. 启用中州韵（Rime）并重启生效
 
@@ -459,7 +461,7 @@ setsid -f fcitx5 -d </dev/null >/dev/null 2>&1
 **常用快捷键与实用功能**：
 - **中英文切换**：默认 `Super + Space` 或左 `Shift`（可在 `fcitx5-configtool` 的 `Global Options` 中自定义切换键）。
 - **翻页与以词定字**：`-` / `=` 上下翻页；`[` / `]` 以词定字（直接上屏当前候选词的首字 / 末字）。
-- **输入增强体验**：支持二三十字长句不加空格直接连打（语法模型自动结合上下文纠偏同音词）；支持 `ubuntu`、`docker`、`github`、`pdf` 等常用英文术语无缝中英混输；输入 `uU` + 偏旁拼音可拆字反查生僻字（如 `uUhuohuo` 输出 `炎`）；输入 `rq`、`sj`、`xq` 快速输入当前日期、时间、星期。
+- **输入增强体验**：支持二三十字长句不加空格直接连打（语法模型自动结合上下文纠偏同音词）；默认清理中文模式下的纯英文抢位（如 `ship` 首位直接出「视频」，同时保留 `B站`、`U盘`、`T恤` 等中英混输词，打纯英文按 `Shift` 切英文键盘即可）；输入 `uU` + 偏旁拼音可拆字反查生僻字（如 `uUhuohuo` 输出 `炎`）；输入 `rq`、`sj`、`xq` 快速输入当前日期、时间、星期
 
 {% spoiler "备选方案：强化 Fcitx5 内置拼音（开启百度云拼音 + 维基/萌百大词库）" %}
 如果不想安装 Rime，或者希望把上面列表里的 `pinyin`（Fcitx5 内置拼音）也强化好留作备用，可以为其导入 [fcitx5-pinyin-zhwiki](https://github.com/felixonmars/fcitx5-pinyin-zhwiki/releases)（中文维基百科与网络热词）和 [mw2fcitx](https://github.com/outloudvi/mw2fcitx/releases)（萌娘百科）扩展大词库，并开启百度云拼音与上下文联想：
@@ -481,10 +483,11 @@ cat << 'EOF' > ~/.config/fcitx5/conf/cloudpinyin.conf
 MinimumPinyinLength=4
 Backend=Baidu
 EOF
-# 若已有 pinyin.conf，可直接开启云拼音与联想（也可在 fcitx5-configtool -> Addons -> Pinyin 中勾选）
+# 若已有 pinyin.conf，可直接开启云拼音与联想，并关闭内置英文拼写候选（也可在 fcitx5-configtool -> Addons -> Pinyin 中勾选）
 if [ -f ~/.config/fcitx5/conf/pinyin.conf ]; then
     sed -i -e 's/^CloudPinyinEnabled=False$/CloudPinyinEnabled=True/' \
            -e 's/^Prediction=False$/Prediction=True/' \
+           -e 's/^SpellEnabled=True$/SpellEnabled=False/' \
            ~/.config/fcitx5/conf/pinyin.conf
 fi
 setsid -f fcitx5 -d </dev/null >/dev/null 2>&1
@@ -582,8 +585,7 @@ sudo apt install gnome-browser-connector  # 旧版名称为 chrome-gnome-shell
 
 1. [Input Method Panel](https://extensions.gnome.org/extension/261/kimpanel/)：在输入法中提到，用于修改输入法字体大小并与主题颜色相配。
 2. [Dash to Dock (支持Ubuntu 24.04)](https://extensions.gnome.org/extension/307/dash-to-dock/)，[Dash to Dock for COSMIC (old)](https://extensions.gnome.org/extension/5004/dash-to-dock-for-cosmic/)：用来配置边框栏。([解决ubuntu使用Dash to dock后休眠出现重影两个dock](https://blog.csdn.net/qq_26095375/article/details/120010167)，方法很简单删除gnome默认的ubuntu-dock即可 `sudo apt remove gnome-shell-extension-ubuntu-dock`)
-3. [Blur my Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/)：用于锁屏有背景雾化效果。
-4. [OpenWeather Refined (支持Ubuntu 24.04)](https://extensions.gnome.org/extension/6655/openweather/), [OpenWeather (old)](https://extensions.gnome.org/extension/750/openweather/)：在上方显示天气和温度。
+3. [OpenWeather Refined (支持Ubuntu 24.04)](https://extensions.gnome.org/extension/6655/openweather/), [OpenWeather (old)](https://extensions.gnome.org/extension/750/openweather/)：在上方显示天气和温度。
 
 ### 配置终端
 

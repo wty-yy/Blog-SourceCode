@@ -65,13 +65,45 @@ Solder an XT30 male plug to the input side of the 5V 3A buck adapter and plug it
 
 ## MT3000 Router Configuration
 
-Set the MT3000 LAN IP address to `192.168.123.1` so all onboard G1 devices on the `192.168.123.0/24` subnet are directly reachable and discoverable.
+### LAN IP & Port Forwarding
+
+Set the MT3000 LAN IP address to `192.168.123.1` so all onboard G1 devices on the `192.168.123.0/24` subnet are directly reachable and discoverable (for the Go2 upper-shell wireless topology, where the MID-360 and robot body already occupy the expansion dock's wired `192.168.123.x` subnet, keep the MT3000 on its default `192.168.8.1`).
 
 Alternatively, for **Port Forwarding** in Repeater mode, connect the MT3000 wirelessly to another local LAN router and forward G1's SSH port (`192.168.123.164:22`) to the MT3000 WAN interface so your PC can connect to G1 through the MT3000's LAN IP. See [Connection Speed Benchmark](#connection-speed-benchmark) below for details.
 
 | ![MT3000 LAN IP Configuration](/figures/robotics/real/g1/g1_backpack/MT3000局域网ip配置.png) | ![MT3000 Port Forwarding Configuration](/figures/robotics/real/g1/g1_backpack/MT3000端口转发配置.png) |
 | :---: | :---: |
 | MT3000 LAN IP Configuration | MT3000 Port Forwarding Configuration |
+
+### 5 GHz Non-DFS & Low-Latency Wi-Fi Setup
+
+> This section applies equally to both the **Unitree G1 backpack** and **Unitree Go2 upper shell** GL-MT3000 setups and is strongly recommended on initial deployment.
+
+Out of the box, the GL-MT3000 defaults to **`Auto` channel + `160 MHz` bandwidth** on 5 GHz, which triggers a major **DFS radar wait** pitfall on robots: in regions like China (`CN`), the upper non-DFS 5 GHz band (`149–161`) is only `80 MHz` wide and cannot form a `160 MHz` channel, so the channel dropdown caps at `64` and forces the router onto the lower `36–64` range—inevitably bonding DFS radar channels `52–64`. Every cold boot requires a mandatory **1–10 minute silent radar scan** during which no 5 GHz SSID is broadcast (and false radar detection mid-session drops connections), causing laptops and robots to fall back onto congested 2.4 GHz (high jitter, downloads dropping to ~5 MB/s).
+
+In the router admin panel under **Wireless → Main Network**, apply these four steps (applies to both G1 and Go2 MT3000 setups):
+
+1. **Turn off `2.4 GHz`**: If your control PC, phone, and onboard adapter all support 5 GHz, disable 2.4 GHz completely so devices can never fall back to 2.4 GHz on boot (re-enable only if you have legacy 2.4 GHz-only hardware).
+2. **Switch 5 GHz Bandwidth to `80 MHz` first**: Changing bandwidth from `160 MHz` to `80 MHz` unlocks the upper non-DFS channels (`149 / 153 / 157 / 161`) in the dropdown. Compact 1×1 USB Wi-Fi 6 adapters (such as Tenda AX900 / `AIC 8800D80`) top out at `80 MHz` (`600.4 Mb/s`) in hardware anyway, while 2×2 smartphones still negotiate `1201 Mb/s` (`~80–100 MB/s` real throughput) with zero practical loss.
+3. **Lock a non-DFS 5 GHz Channel (`149` / `5745 MHz`)**: Set `TX Power: Max`, `Wi-Fi Mode: 11a/n/ac/ax`, `Bandwidth: 80 MHz`, and `Channel: 149` (verify the yellow DFS warning triangle `⚠️` next to Channel disappears; the `149–161` band has no DFS silence and permits higher transmit power—if your firmware region code omits `149`, choose `36` at `80 MHz`, which stays within `36–48` and still avoids `52–64` DFS).
+4. **Reboot the router after clicking Apply (critical caveat)**: On the GL-MT3000 (MediaTek MT7981 proprietary wireless driver), switching across bands from a lower channel (e.g., `64`) to an upper channel (`149`) updates the UI card to `Channel: 149` without hot-reloading the radio (clients remain stuck on `5320 MHz / ch 64`). Click the top-right power icon `⏻` to **reboot the router** (~30–45 s) so the radio genuinely moves to `5745 MHz`; afterward, 5 GHz broadcasts immediately on power-up with instant auto-reconnect (if it remains pinned to the old channel after reboot, check **Internet** on the left sidebar and disable Wi-Fi Repeater mode when running standalone robot LAN).
+
+| ![MT3000 5 GHz 80 MHz and non-DFS Channel 149 Setup](/figures/robotics/real/g1/g1_backpack/mt3000_5g_channel_80mhz_149.png) | ![MT3000 5 GHz Channel 149 Enabled with 2.4 GHz Disabled](/figures/robotics/real/g1/g1_backpack/mt3000_wireless_5g_only_149.png) |
+| :---: | :---: |
+| Switch 5 GHz to `80 MHz` and lock non-DFS Channel `149` | Disable `2.4 GHz`, click Apply, then reboot via top-right `⏻` |
+
+**Lock 5 GHz auto-connect & disable Wi-Fi power-save on Linux clients**: Run the following on your Ubuntu control PC (G1 connects over wired Ethernet so only the PC needs this; on Go2, the expansion dock uses a USB Wi-Fi adapter so configure **both** the PC and the Go2 dock) to guarantee instant 5 GHz reconnection and eliminate idle power-save latency spikes:
+
+```bash
+# 1. Enable 5 GHz auto-connect with high priority and disable Wi-Fi power-save (2 = disable)
+sudo nmcli con mod "<MT3000-5G-SSID>" connection.autoconnect yes connection.autoconnect-priority 100 802-11-wireless.powersave 2
+# Disable auto-connect on any saved 2.4 GHz profile to prevent accidental fallback
+sudo nmcli con mod "<MT3000-2.4G-SSID>" connection.autoconnect no connection.autoconnect-priority 0
+
+# 2. Disable power-save immediately on the active interface and verify 5745 MHz (Channel 149)
+sudo iw dev <wlan_iface> set power_save off
+iw dev <wlan_iface> link && iw dev <wlan_iface> get power_save
+```
 
 ## Connection Speed Benchmark
 

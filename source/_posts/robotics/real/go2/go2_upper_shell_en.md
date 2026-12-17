@@ -174,6 +174,37 @@ The onboard network follows a **"wired sensor direct-attach + wireless control v
 
 ![Go2 Onboard Direct Sensor & MT3000 Wireless Network Topology](/figures/robotics/real/go2/go2_upper_shell/go2_network_topology_en.png)
 
-- **Expansion Dock → MT3000 (Wireless)**: Plug the **Tenda AX900 USB Wi-Fi adapter** into the rear `USB` port of the Go2 expansion dock and connect it to the onboard **GL-MT3000** Wi-Fi (`5GHz` preferred).
-- **PC / Phone ↔ Go2 (Same LAN)**: Connect your laptop and smartphone to the same **GL-MT3000** Wi-Fi so all devices share one LAN and communicate directly over SSH / ROS. See [G1 Backpack MT3000 Setup](/posts/4046-en/#mt3000-router-configuration) for router subnet and relay details.
+- **Expansion Dock → MT3000 (Wireless)**: Plug the **Tenda AX900 USB Wi-Fi adapter** (`AIC 8800D80` chipset, up to 5 GHz `80 MHz / 600.4 Mb/s`) into the rear `USB` port of the Go2 expansion dock and connect it to the onboard **GL-MT3000** (`5 GHz` band).
+- **PC / Phone ↔ Go2 (Same LAN)**: Connect your laptop and smartphone to the same **GL-MT3000** Wi-Fi so all devices share one LAN and communicate directly over SSH / ROS. Keep the MT3000 on its default `192.168.8.1` subnet (avoiding the dock's wired `192.168.123.x` subnet), and see [G1 Backpack MT3000 5 GHz Setup](/posts/4046-en/#5-ghz-non-dfs-low-latency-wi-fi-setup) for detailed router screenshots and relay options.
 - **Critical Note (Avoid High LiDAR Latency)**: **Always wire the Livox MID-360 directly into the Go2 expansion dock's rear `RJ45` port.** Never route MID-360 traffic through the MT3000 router, as forwarding through the router introduces severe point-cloud latency and jitter.
+
+### 5 GHz Low-Latency Tuning (Nearly 4× Faster in Real Benchmarks)
+
+Unlike the Unitree G1 (where the onboard computer wires directly to the MT3000 LAN port), the Go2 expansion dock and control PC **both connect wirelessly via Tenda AX900 adapters**, forming a shared-airtime two-hop wireless link. If the MT3000 boots on its default `160 MHz` DFS radar channel (silencing 5 GHz and forcing both ends onto 2.4 GHz) or if Linux Wi-Fi power-save remains enabled, latency spikes to hundreds of milliseconds and SSH downloads collapse to `~5 MB/s`.
+
+Lock in stable low-latency performance in two steps:
+
+1. **MT3000 Router (`http://192.168.8.1` → Wireless → Main Network)**: Disable `2.4 GHz` → change `5 GHz` bandwidth to **`80 MHz`** first, then lock a non-DFS upper channel **`149` (`5745 MHz`)** (avoiding `52–64` DFS radar scans) → click Apply and **reboot the router via the top-right `⏻` button** so the MT7981 radio genuinely switches to `5745 MHz` (see [G1 Backpack MT3000 5 GHz Setup](/posts/4046-en/#5-ghz-non-dfs-low-latency-wi-fi-setup) for screenshots and background).
+2. **Lock 5 GHz auto-connect & disable power-save on BOTH the Go2 expansion dock and the Ubuntu control PC** (replace `<MT3000-5G-SSID>` and `wlan0` with your actual SSID and interface name):
+
+```bash
+# 1. Prioritize 5 GHz auto-connect and disable Wi-Fi power-save (2 = disable)
+sudo nmcli con mod "<MT3000-5G-SSID>" connection.autoconnect yes connection.autoconnect-priority 100 802-11-wireless.powersave 2
+# Disable auto-connect on any saved 2.4 GHz profile to prevent fallback
+sudo nmcli con mod "<MT3000-2.4G-SSID>" connection.autoconnect no connection.autoconnect-priority 0
+
+# 2. Disable power-save immediately and verify 5745 MHz (Channel 149)
+sudo iw dev wlan0 set power_save off
+iw dev wlan0 link && iw dev wlan0 get power_save
+```
+
+Before-and-after measurements on the exact **Go2 Dock (AX900) ↔ MT3000 ↔ Ubuntu PC (AX900)** link:
+
+| Metric | Before (Default 160 MHz DFS Ch 64 / 2.4 GHz Fallback) | After (5 GHz `80 MHz` Non-DFS Ch `149` + Power-Save Off) |
+| :--- | :--- | :--- |
+| Cold-Boot 5 GHz Startup | DFS radar silence (~10 min wait with no 5 GHz SSID) | Instant 5 GHz broadcast; both ends auto-connect on `5745 MHz` |
+| Go2 Link Rate (`AIC 8800D80`) | `143.3 Mb/s` (2.4 GHz 20 MHz fallback) | Full **`600.4 Mb/s`** (`HE-MCS 11, 1×1, 80 MHz`) |
+| Go2 → MT3000 Ping | Avg `217 ms` | **`0.80 ms`** (`0.02 ms` jitter) |
+| PC → MT3000 Ping | Avg `128 ms` | **`0.66 ms`** (`0.02 ms` jitter) |
+| PC → Go2 Ping | Up to `558 ms` | **`1.74 ms`** (0% packet loss) |
+| Go2 → PC SSH Download | `~5.2 MB/s` | **`19.4 MB/s`** (nearly **4×** faster, near 1×1 80 MHz two-hop limit) |

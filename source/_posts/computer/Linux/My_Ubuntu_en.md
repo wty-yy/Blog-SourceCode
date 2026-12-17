@@ -13,6 +13,7 @@ tags:
 ---
 
 {% spoiler "Update Log (2024.6 – 2026.12)" %}
+- `2026.12.17`: Added minimal 2-line `rime-ice` patch under [Chinese Input Method](./#installing-a-chinese-input-method) to disable pure-English candidate hijacking in Chinese mode (e.g., `ship` prioritizing `视频`).
 - `2026.12.11`: Added fix for [Double Commander](./#setting-double-commander-as-the-default-file-manager) Qt5 standalone progress window (`TfrmFileOp`) black screen under GNOME X11 + NVIDIA (`ProgressKind=2` + `QT_X11_NO_MITSHM=1`).
 - `2026.12.3`: Updated [Double Commander as the Default File Manager](./#setting-double-commander-as-the-default-file-manager) to the Qt5 build (`doublecmd-qt 1.2.11`) with the `adwaita-dark` dark theme.
 - `2026.11.30`: Added [Installing and Configuring Kitty Terminal](./#installing-and-configuring-kitty-terminal), [Configuring and Using AI Agent Skills](./#configuring-and-using-ai-agent-skills), and [mpv and Celluloid Video Player](./#mpv-and-celluloid-video-player).
@@ -395,8 +396,7 @@ curl -fL --retry 3 -o "$rime_dir/wanxiang-lts-zh-hans.gram" \
 
 Apply customizations through Rime's `.custom.yaml` patch mechanism so upstream files stay untouched and future `git pull` updates never conflict:
 ```bash
-# 1. Global schema patch: enable only rime_ice (Full Pinyin) to avoid compiling unused schemas,
-#    show 7 candidates per page, and disable Rime's internal Shift keys so they do not conflict with Fcitx5
+# 1. Global schema patch: enable only rime_ice (Full Pinyin), 7 candidates/page, disable Rime Shift keys
 #    (for Shuangpin layouts such as Xiaohe double_pinyin_flypy or Ziranma double_pinyin, replace rime_ice accordingly)
 cat << 'EOF' > ~/.local/share/fcitx5/rime/default.custom.yaml
 patch:
@@ -407,7 +407,7 @@ patch:
   ascii_composer/switch_key/Shift_R: noop
 EOF
 
-# 2. Attach Wanxiang language model parameters (weights from rime-ice's official grammar.recipe.yaml)
+# 2. Attach Wanxiang language model weights and clear pure-English dicts so e.g. `ship` prioritizes 「视频」
 cat << 'EOF' > ~/.local/share/fcitx5/rime/rime_ice.custom.yaml
 patch:
   grammar:
@@ -420,11 +420,13 @@ patch:
     rear_penalty: -20
   translator/contextual_suggestions: false
   translator/max_homophones: 8
+  melt_eng/dictionary: ""          # Disable pure-English candidates (keeps mixed terms like B站/U盘/T恤)
+  custom_phrase/user_dict: ""      # Disable sample custom_phrase.txt with 14 hardcoded English words (go/main/code)
 EOF
-
 # 3. Precompile dictionary prisms and tables (takes tens of seconds on first build)
 rime_deployer --build ~/.local/share/fcitx5/rime /usr/share/rime-data ~/.local/share/fcitx5/rime/build
 ```
+> **Why add those last 2 lines to clean up pure-English candidates:** By default `rime-ice` mounts `melt_eng` plus 14 hardcoded English words at the bottom of `custom_phrase.txt`, so shorthand Pinyin like `ship` gets hijacked by the exact English word `ship` ahead of `视频`. Clearing `melt_eng/dictionary` and `custom_phrase/user_dict` takes just **2 lines** without overriding upstream `translators`/`filters` lists (so future `git pull` upgrades stay conflict-free) while preserving `cn_en` mixed Chinese terms (`B站`, `U盘`, `T恤`). Delete those two lines and rerun `rime_deployer --build` if you prefer typing pure English words inside Chinese mode.
 
 #### 5. Enabling Rime and Restarting Fcitx5
 
@@ -460,7 +462,7 @@ setsid -f fcitx5 -d </dev/null >/dev/null 2>&1
 **Key shortcuts and handy features:**
 - **Switch Chinese/English:** `Super + Space` or left `Shift` by default (customizable under `Global Options` in `fcitx5-configtool`).
 - **Paging & single-character selection:** `-` / `=` pages up/down; `[` / `]` commits the first or last character of the highlighted candidate word.
-- **Enhanced typing experience:** Type 20–30-character sentences continuously without spaces while the grammar model disambiguates homophones in context; seamlessly mix common English terms like `ubuntu`, `docker`, `github`, and `pdf`; type `uU` + component Pinyin for radical lookup of rare characters (e.g., `uUhuohuo` produces `炎`); type `rq`, `sj`, or `xq` to insert the current date, time, or day of the week.
+- **Enhanced typing experience:** Type 20–30-character sentences continuously without spaces while the grammar model disambiguates homophones in context; pure-English hijacking is disabled by default (e.g., `ship` surfaces `视频` first while mixed Chinese terms like `B站`, `U盘`, and `T恤` still work—press `Shift` to switch to the English keyboard for pure English); type `uU` + component Pinyin for radical lookup of rare characters (e.g., `uUhuohuo` produces `炎`); type `rq`, `sj`, or `xq` to insert the current date, time, or day of the week.
 
 {% spoiler "Alternative: Enhancing Built-in Fcitx5 Pinyin (Baidu Cloud Pinyin + Wikipedia/Moegirl Dictionaries)" %}
 If you prefer not to install Rime—or also want to boost the fallback `pinyin` entry in the profile above—import the [fcitx5-pinyin-zhwiki](https://github.com/felixonmars/fcitx5-pinyin-zhwiki/releases) (Chinese Wikipedia + web slang) and [mw2fcitx](https://github.com/outloudvi/mw2fcitx/releases) (Moegirlpedia) dictionaries, and enable Baidu Cloud Pinyin plus local prediction:
@@ -482,10 +484,11 @@ cat << 'EOF' > ~/.config/fcitx5/conf/cloudpinyin.conf
 MinimumPinyinLength=4
 Backend=Baidu
 EOF
-# If pinyin.conf already exists, enable Cloud Pinyin and Prediction (also toggleable via fcitx5-configtool -> Addons -> Pinyin)
+# If pinyin.conf already exists, enable Cloud Pinyin/Prediction and disable English spell candidates (also toggleable via fcitx5-configtool -> Addons -> Pinyin)
 if [ -f ~/.config/fcitx5/conf/pinyin.conf ]; then
     sed -i -e 's/^CloudPinyinEnabled=False$/CloudPinyinEnabled=True/' \
            -e 's/^Prediction=False$/Prediction=True/' \
+           -e 's/^SpellEnabled=True$/SpellEnabled=False/' \
            ~/.config/fcitx5/conf/pinyin.conf
 fi
 setsid -f fcitx5 -d </dev/null >/dev/null 2>&1
@@ -583,8 +586,7 @@ Finally, following [How to change mouse pointer size and appearance in GNOME (18
 
 1. [Input Method Panel](https://extensions.gnome.org/extension/261/kimpanel/): Mentioned above—customizes input method popup font size and matches your GNOME theme colors.
 2. [Dash to Dock (supports Ubuntu 24.04)](https://extensions.gnome.org/extension/307/dash-to-dock/) and [Dash to Dock for COSMIC (old)](https://extensions.gnome.org/extension/5004/dash-to-dock-for-cosmic/): Customizes the desktop dock. (If waking from suspend produces duplicate overlapping docks, see [this fix](https://blog.csdn.net/qq_26095375/article/details/120010167): simply remove Ubuntu's built-in dock via `sudo apt remove gnome-shell-extension-ubuntu-dock`.)
-3. [Blur my Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/): Adds frosted glass blur to the lock screen, overview, and panels.
-4. [OpenWeather Refined (supports Ubuntu 24.04)](https://extensions.gnome.org/extension/6655/openweather/) and [OpenWeather (old)](https://extensions.gnome.org/extension/750/openweather/): Displays current weather and temperature in the top bar.
+3. [OpenWeather Refined (supports Ubuntu 24.04)](https://extensions.gnome.org/extension/6655/openweather/) and [OpenWeather (old)](https://extensions.gnome.org/extension/750/openweather/): Displays current weather and temperature in the top bar.
 
 ### Terminal Setup
 

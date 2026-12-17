@@ -257,3 +257,12 @@ hexo.extend.filter.register('theme_inject', function(injects) {
 <% } %>
 `.trim());
 });
+
+// Emit static <html lang="en"> for English posts so crawlers see accurate document language without JS.
+hexo.extend.filter.register('after_render:html', function(str, data) {
+  if (typeof str !== 'string' || !data || !data.page) return str;
+  if (isEnglishPost(data.page)) {
+    return str.replace(/<html\s+lang="[^"]*"/i, '<html lang="en"');
+  }
+  return str;
+});

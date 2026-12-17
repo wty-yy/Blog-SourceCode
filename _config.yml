@@ -21,11 +21,13 @@ permalink: posts/:abbrlink/
 # permalink: posts/:title/
 permalink_defaults:
 pretty_urls:
-  trailing_index: true # Set to false to remove trailing 'index.html' from permalinks
+  trailing_index: false # Set to false to remove trailing 'index.html' from permalinks
   trailing_html: true # Set to false to remove trailing '.html' from permalinks
 # 自动生成sitemap
-sitemap: 
+sitemap:
   path: sitemap.xml
+  tags: false
+  categories: false
 baidusitemap:
   path: baidusitemap.xml
 baidu_push: true
@@ -40,8 +42,9 @@ code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
   - baidu_verify_codeva-2xub5pHS7j.html
-  # 独立动画页面原样复制，避免嵌入预览被套上博客主题。
+  # 独立动画与竞赛附件页面原样复制，避免被套上博客主题或写入 sitemap。
   - file/codex_model_tests/**
+  - file/2022国赛选拔赛/**
 
 # Writing
 new_post_name: :title.md # File name of new posts

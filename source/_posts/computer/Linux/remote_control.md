@@ -15,6 +15,7 @@ index\_img:
 banner\_img:
 ---
 
+> UPDATE: 2026.12.17.将 Ubuntu X11 `libxdo.so.4` 中文补丁升级至 v3（作用域借用即原样还原，根治单字 `tfc` 与词组 `libxdo` 跨连接键表缓存污染导致的“单打汉字变错字” Bug），并修正第 5 节 `rustdesk.desktop` 覆盖脚本对 `Exec=rustdesk %u` 的正则匹配
 > UPDATE: 2026.12.10.补充 Ubuntu 24.04 GNOME Wayland（DRM 采集 + UInput）被控端配置与实测，并新增 Linux 客户端内存暴涨（glibc arena 膨胀）、CUDA 显存占用与 PipeWire 音频延迟的持久化修复方案
 > UPDATE: 2026.12.9.将 Ubuntu X11 下 RustDesk 中文输入槽位耗尽与丢字补丁（`libxdo.so.4` 轻量代理库）纳入默认部署流程，并同步更新一键安装脚本与手机端输入缓冲提示
 > UPDATE: 2026.12.8.完成 `ZeroTier + RustDesk` 办公向远程投屏教程与手机端实测避坑总结，并附带 `dotfiles` 一键配置 `TigerVNC + noVNC` 备选说明
@@ -215,33 +216,34 @@ sudo systemctl enable --now rustdesk
 ```
 {% endspoiler %}
 
-#### 步骤 4：安装中文输入与大段粘贴修复补丁（`libxdo.so.4` 代理库 v2，X11 必装）
+#### 步骤 4：安装中文输入与大段粘贴修复补丁（`libxdo.so.4` 代理库 v3，X11 必装）
 
 > **Wayland 用户可跳过本步**：以下 `libxdo.so.4` 代理库仅对 X11 会话生效；如果被控端运行在 Wayland（`echo $XDG_SESSION_TYPE` 输出 `wayland`），RustDesk 通过 DRM + UInput 通道工作，直接跳至步骤 5 即可
 
-在 **Ubuntu 24.04 (GNOME 46 / X11)** 环境下，原生 RustDesk 在中文输入与大段粘贴场景下存在三个叠加的 X11 底层 Bug（前两个与 VNC 同源，第三个会导致整个桌面会话强制注销）：
+在 **Ubuntu 24.04 (GNOME 46 / X11)** 环境下，原生 RustDesk 在中文输入与大段粘贴场景下存在四个叠加的 X11 底层缺陷（前两个与 VNC 同源，第三个会导致整个桌面会话强制注销，第四个会导致手机单打汉字变成错字）：
 
-1. **X11 空闲 keycode 槽位耗尽（`tfc` 与 `libxdo` 冲突）**：Ubuntu 24.04 X11 通常仅有约 **20 个空闲 keycode**；RustDesk 服务端输入**单个汉字**走 `tfc`，会逐个占满这批空槽且直到断开连接才释放；输入**中文词组/多字上屏**走系统 `libxdo.so.3`（`xdo_enter_text_window`），一旦空槽被占满，原版 `libxdo.so.3` 找不到可用槽位便会丢弃后续中文，甚至误覆盖 `NoSymbol Meta_L/Super_L` 等键位
+1. **X11 空闲 keycode 槽位耗尽（`tfc` 与 `libxdo` 冲突）**：Ubuntu 24.04 X11 通常仅有约 **19~20 个空闲 keycode**；RustDesk 服务端输入**单个汉字**走 `tfc`，会逐个占满这批空槽且直到断开连接才释放；输入**中文词组/多字上屏**走系统 `libxdo.so.3`（`xdo_enter_text_window`），一旦空槽被占满，原版 `libxdo.so.3` 找不到可用槽位便会丢弃后续中文，甚至误覆盖 `NoSymbol Meta_L/Super_L` 等键位
 2. **异步截断与丢字（RustDesk `#17354`）**：系统原版 `libxdo.so.3` 在发送 `KeyPress` 后仅 **3ms** 就把临时 keycode 清回 `NoSymbol`（甚至早于 `KeyRelease`），Chrome / VSCode / Electron / GTK / `fcitx5` 来不及读取 keysym 就会随机丢字
 3. **大段文本粘贴触发 `gnome-shell` 卡死崩溃并强制注销**：当手机端一次向电脑粘贴几百上千字（包含通过手机输入法剪贴板直接贴长文本）时，若继续逐字调用 `XChangeKeyboardMapping` 改键位表，每次改表都会广播 `MappingNotify`，迫使 `gnome-shell`（Mutter 46）重建整张快捷键表并连刷 `Overwriting existing binding` 警告（实测 110 秒内爆发 **12,186 条警告、约 680 次连续改表**），主循环卡死超 1 分钟后在 `XSendEvent` 撞上 `BadWindow` 触发 **`SIGTRAP` 崩溃**，随后 3 次拉起失败落入 `gnome-session-failed.target` 导致整个桌面被强制注销
+4. **单字 `tfc` 与词组 `libxdo` 跨 `Display*` 键表缓存污染（旧版持久化缓存的隐患）**：RustDesk 的 `tfc` 持有独立的 X11 `Display*` 连接且不跑 `MappingNotify` 事件循环，其客户端侧 Xlib/XKB 键表缓存只在 `tfc` 自己改表时刷新。如果 `libxdo` 补丁在 X11 里长期驻留自定义 Unicode 键码（如旧版 v2 的 12 槽持久化 LRU 缓存），`tfc` 会在改表瞬间抓到这些键码的快照；一旦之后 `libxdo` 淘汰改写了对应键码，手机**单独输入一个汉字**（如单打 `的`）时 `tfc` 仍按旧快照敲键，就会变成另一个错字（如输出 `输` 或 `错`），而词组连打却看似正常
 
-**零侵入 v2 分段修复原理（为什么命名为 `libxdo.so.4`）**：
+**零侵入 v3 分段修复原理（为什么命名为 `libxdo.so.4`）**：
 
 RustDesk 内部 `libxdo-sys-stub` 在 Linux 上按 **`libxdo.so.4 → libxdo.so.3 → libxdo.so`** 的顺序动态加载，而 Ubuntu 24.04 系统自带的只有 `libxdo.so.3`。因此我们可以编译一个轻量 C 代理库安装到 `/usr/local/lib/libxdo.so.4`（免重新编译 RustDesk）：
 
 - **零侵入、不被系统更新覆盖**：仅 RustDesk 会优先加载 `/usr/local/lib/libxdo.so.4`（运行时只依赖系统目录这一份 `.so.4`，本地源码 `.c` 仅用于备份或重新编译），系统原版 `/usr/lib/x86_64-linux-gnu/libxdo.so.3` 一字未改，后续 `apt upgrade` 也不会覆盖
 - **第一级——大段文本自动 `xclip` 瞬贴（`> 12` 个非 ASCII 字符，或总长 `> 64` 字节）**：不再逐字改键位表，直接通过 `xclip` 写入 X11 `CLIPBOARD`，并检查当前焦点窗口的 `WM_CLASS`——对终端窗口（`kitty` / `gnome-terminal` / `alacritty` / `konsole` 等）自动发 **`Ctrl+Shift+V`**，对 Chrome / VSCode / 飞书等桌面应用自动发 **`Ctrl+V`**。全程 **0 次 `XChangeKeyboardMapping`**，几千字约 **0.1 秒**瞬贴完成，彻底杜绝卡死与 `gnome-shell` 崩溃（如需临时关闭剪贴板通道，可设环境变量 `RUSTDESK_XDO_NO_CLIPBOARD_PASTE=1`）
-- **第二级——日常短词走 12 槽 LRU 键位缓存（`≤ 12` 个非 ASCII 字符）**：之所以不把日常短词也全走 `xclip`，是因为全走剪贴板会每次打字都覆盖本机刚复制的代码/图片、把手机双向剪贴板历史刷爆，且部分密码框或 TUI 窗口不认粘贴快捷键。v2 改用 **12 个高编号键位持久化 LRU 缓存**（避开 `tfc` 低位槽，空槽耗尽时安全复用 `0x0100xxxx` 动态 Unicode 槽），常用字命中缓存时同样 **0 次改表**，未命中时改表后等待 **20ms**（可通过 `RUSTDESK_XDO_UNICODE_DELAY_MS` 调整），会话结束（`xdo_free`）时统一清空归还；鼠标、短英文与快捷键 100% 透传给系统 `libxdo.so.3`
+- **第二级——日常短词走作用域“借用即保存、用完即原样还原”（`≤ 12` 个非 ASCII 字符）**：之所以不把日常短词也全走 `xclip`，是因为全走剪贴板会每次打字都覆盖本机刚复制的代码/图片、把手机双向剪贴板历史刷爆，且部分密码框或 TUI 窗口不认粘贴快捷键。v3 彻底弃用持久化键码缓存，改为每次 `xdo_enter_text_window` 最多临时借用 **4 个高位非修饰空键码**（避开 `tfc` 低位槽；遇到 `tfc` 已映射好的汉字直接按该键码不改表；若空槽耗尽则保存原键码整行再借用），保证每字至少 **`30ms`** 安全窗口（可通过 `RUSTDESK_XDO_UNICODE_DELAY_MS` 调整），**函数返回前把全部借用过的键码整行原样还原**（原本为空则还原为 `NoSymbol`，原本被 `tfc` 占用则原样还原回 `tfc` 字符），确保 X11 中 **零残留 `libxdo` 键码**，彻底杜绝 `tfc` 缓存污染；鼠标、短英文与快捷键 100% 透传给系统 `libxdo.so.3`
 
-先将下方完整 v2 补丁源码保存为 `~/Downloads/libxdo_rustdesk_fix.c`：
+先将下方完整 v3 补丁源码保存为 `~/Downloads/libxdo_rustdesk_fix.c`：
 
-{% spoiler "libxdo_rustdesk_fix.c v2 完整补丁源码（保存至 ~/Downloads/libxdo_rustdesk_fix.c）" %}
+{% spoiler "libxdo_rustdesk_fix.c v3 完整补丁源码（保存至 ~/Downloads/libxdo_rustdesk_fix.c）" %}
 ```c
 /*
- * libxdo.so.4 wrapper v2 for RustDesk on Linux X11
+ * libxdo.so.4 wrapper v3 for RustDesk on Linux X11
  *
- * Fixes three Linux X11 Chinese/Unicode input bugs in RustDesk (libxdo.so.3 + tfc):
- *   1. X11 keycode pool exhaustion: RustDesk's tfc occupies all ~20 unused X11
+ * Fixes four Linux X11 Chinese/Unicode input bugs in RustDesk (libxdo.so.3 + tfc):
+ *   1. X11 keycode pool exhaustion: RustDesk's tfc occupies all ~19 unused X11
  *      keycodes and never frees them until disconnect; stock libxdo.so.3 then
  *      fails or corrupts NoSymbol modifier keycodes (Meta_L/Super_L).
  *   2. Async truncation (RustDesk #17354): stock libxdo.so.3 wipes its scratch
@@ -250,17 +252,27 @@ RustDesk 内部 `libxdo-sys-stub` 在 Linux 上按 **`libxdo.so.4 → libxdo.so.
  *      calling XChangeKeyboardMapping hundreds of times in a row floods
  *      gnome-shell with MappingNotify keybinding rebuild storms, freezing
  *      gnome-shell until an untrapped BadWindow crashes the whole X11 session.
+ *   4. Cross-Display tfc cache poisoning (v2 -> v3 fix): RustDesk's tfc keeps a
+ *      separate X11 Display* connection without a MappingNotify event loop, so
+ *      its Xlib/XKB client-side keymap cache is only refreshed when tfc itself
+ *      calls XChangeKeyboardMapping. Leaving persistent Unicode keycodes mapped
+ *      by libxdo causes tfc to snapshot them and later emit the WRONG character
+ *      on single-character commits once libxdo evicts/remaps that keycode.
  *
- * Design:
- *   - Large Unicode strings (> CLIPBOARD_PASTE_THRESHOLD non-ASCII chars, or
- *     > CLIPBOARD_PASTE_BYTES total bytes containing non-ASCII) are pasted
- *     instantly via X11 CLIPBOARD (xclip) + Ctrl+V (or Ctrl+Shift+V for
- *     terminal windows detected via WM_CLASS): 0 XChangeKeyboardMapping calls,
- *     ~50ms latency even for 10,000+ characters, zero gnome-shell impact.
- *   - Short Unicode words (normal IME commits, <= 12 non-ASCII chars) use a
- *     12-slot LRU keycode cache (preferring high unused/Unicode keycodes,
- *     leaving low slots for tfc) with 20ms settle delay on remap, avoiding
- *     redundant XChangeKeyboardMapping calls on repeated characters.
+ * Design (v3):
+ *   - Tier 1 (Large Unicode text: > 12 non-ASCII chars or > 64 bytes with
+ *     non-ASCII): instant X11 CLIPBOARD paste via xclip + Ctrl+V (or
+ *     Ctrl+Shift+V for terminals detected via WM_CLASS). Zero
+ *     XChangeKeyboardMapping calls, ~50ms even for 10,000+ chars.
+ *   - Tier 2 (Short IME words: <= 12 non-ASCII chars): scoped save-and-restore
+ *     temporary scratch pool (up to 4 high non-modifier unused keycodes,
+ *     preferring empty slots far from tfc's low slots; falls back to saving
+ *     and verbatim-restoring existing Unicode slots if all empty slots are
+ *     occupied). Every character's keycode is guaranteed untouched for at least
+ *     30ms (configurable via RUSTDESK_XDO_UNICODE_DELAY_MS) before reuse or
+ *     restoration, and ALL borrowed keycodes are restored to their exact
+ *     original keysym rows before returning—leaving ZERO lingering keycodes
+ *     in X11 that could poison tfc's client-side cache.
  */
 
 #define _GNU_SOURCE
@@ -277,6 +289,7 @@ RustDesk 内部 `libxdo-sys-stub` 在 Linux 上按 **`libxdo.so.4 → libxdo.so.
 #include <strings.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <X11/Xlib.h>
@@ -293,10 +306,12 @@ RustDesk 内部 `libxdo-sys-stub` 在 Linux 上按 **`libxdo.so.4 → libxdo.so.
 #define CLIPBOARD_PASTE_NONASCII_THRESHOLD 12
 #define CLIPBOARD_PASTE_BYTES_THRESHOLD 64
 
-/* Persistent LRU keycode pool for short Unicode typing */
-#define LRU_CACHE_SIZE 12
-#define DEFAULT_UNICODE_DELAY_US 20000
+/* Scoped temporary scratch keycode pool for short IME words (saved & restored) */
+#define TMP_POOL_SIZE 4
+#define DEFAULT_UNICODE_DELAY_US 30000
+#define INTER_CHAR_GAP_US 4000
 #define FALLBACK_SCRATCH_KEYCODE 248
+#define MAX_SAVED_KEYSYMS_PER_KC 32
 
 typedef struct xdo {
     Display *xdpy;
@@ -385,6 +400,12 @@ static void load_real_libxdo(void) {
 
 static void ensure_loaded(void) {
     pthread_once(&init_once, load_real_libxdo);
+}
+
+static uint64_t monotonic_us(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000ULL + (uint64_t)(ts.tv_nsec / 1000L);
 }
 
 static useconds_t get_unicode_delay_us(void) {
@@ -609,47 +630,133 @@ static int paste_via_clipboard(Display *dpy, const char *text, size_t len) {
 }
 
 /* =========================================================================
- * Tier 2: Persistent 12-slot LRU scratch keycode pool for short IME words
+ * Tier 2: Scoped save-and-restore scratch keycode pool (zero tfc poisoning)
  * ========================================================================= */
 
 typedef struct {
     int kc;
-    KeySym sym;
-    uint64_t last_used;
-} lru_slot_t;
+    KeySym cur_sym;
+    KeySym orig_row[MAX_SAVED_KEYSYMS_PER_KC];
+    int orig_len;
+    int orig_was_empty;
+    int dirty;
+    uint64_t last_press_us;
+} tmp_slot_t;
 
-static lru_slot_t lru_slots[LRU_CACHE_SIZE];
-static int lru_count = 0;
-static uint64_t lru_clock = 0;
-static Display *lru_display = NULL;
-
-static void init_lru_pool_if_needed(Display *dpy) {
-    if (lru_count > 0 && lru_display == dpy) {
-        return;
+static void build_modifier_set(Display *dpy, uint8_t is_mod[256]) {
+    memset(is_mod, 0, 256);
+    XModifierKeymap *modmap = XGetModifierMapping(dpy);
+    if (!modmap) return;
+    int total = 8 * modmap->max_keypermod;
+    for (int i = 0; i < total; i++) {
+        KeyCode kc = modmap->modifiermap[i];
+        if (kc != 0) {
+            is_mod[kc] = 1;
+        }
     }
-    lru_count = 0;
-    lru_display = dpy;
+    XFreeModifiermap(modmap);
+}
 
+static void save_slot_orig(tmp_slot_t *slot, int kc, const KeySym *syms, int min_kc, int syms_per_kc) {
+    slot->kc = kc;
+    slot->cur_sym = NoSymbol;
+    slot->dirty = 0;
+    slot->last_press_us = 0;
+    slot->orig_was_empty = 1;
+
+    int copy_n = syms_per_kc;
+    if (copy_n < 0) copy_n = 0;
+    if (copy_n > MAX_SAVED_KEYSYMS_PER_KC) copy_n = MAX_SAVED_KEYSYMS_PER_KC;
+    slot->orig_len = copy_n;
+
+    if (syms && copy_n > 0) {
+        int base = (kc - min_kc) * syms_per_kc;
+        for (int j = 0; j < copy_n; j++) {
+            slot->orig_row[j] = syms[base + j];
+            if (slot->orig_row[j] != NoSymbol) {
+                slot->orig_was_empty = 0;
+            }
+        }
+    } else {
+        slot->orig_len = 1;
+        slot->orig_row[0] = NoSymbol;
+    }
+}
+
+static void restore_keycode_row(Display *dpy, int kc, const KeySym *orig_row, int orig_len, int orig_was_empty) {
+    if (orig_was_empty || orig_len <= 0) {
+        KeySym zero[MAX_SAVED_KEYSYMS_PER_KC];
+        int n = (orig_len > 0 && orig_len <= MAX_SAVED_KEYSYMS_PER_KC) ? orig_len : 1;
+        for (int i = 0; i < n; i++) zero[i] = NoSymbol;
+        XChangeKeyboardMapping(dpy, kc, n, zero, 1);
+    } else {
+        /*
+         * If column 0 is a Unicode keysym (e.g. mapped by tfc with syms_per_kc=1),
+         * restore the exact saved row so both Xlib core and XKB views match verbatim.
+         */
+        XChangeKeyboardMapping(dpy, kc, orig_len, (KeySym *)orig_row, 1);
+    }
+}
+
+/*
+ * Check if `ks` is already mapped at column 0 of a live non-modifier Unicode
+ * keycode (e.g. mapped by tfc) that is not currently modified by our pool.
+ */
+static int find_live_unicode_keycode(const KeySym *syms, int min_kc, int max_kc,
+                                     int syms_per_kc, const uint8_t is_mod[256],
+                                     const tmp_slot_t *pool, int pool_count, KeySym ks) {
+    if (!syms || syms_per_kc <= 0) return 0;
+    if ((ks & 0xFF000000UL) != 0x01000000UL) return 0;
+
+    for (int kc = min_kc; kc <= max_kc; kc++) {
+        if (is_mod[kc]) continue;
+        int base = (kc - min_kc) * syms_per_kc;
+        if (syms[base] != ks) continue;
+
+        int dirty_in_pool = 0;
+        for (int i = 0; i < pool_count; i++) {
+            if (pool[i].kc == kc && pool[i].dirty) {
+                dirty_in_pool = 1;
+                break;
+            }
+        }
+        if (!dirty_in_pool) {
+            return kc;
+        }
+    }
+    return 0;
+}
+
+static int init_scoped_pool(Display *dpy, KeySym **syms_out, int *min_kc_out,
+                            int *max_kc_out, int *syms_per_kc_out,
+                            uint8_t is_mod[256], tmp_slot_t pool[TMP_POOL_SIZE]) {
     int min_kc = 8, max_kc = 255;
     XDisplayKeycodes(dpy, &min_kc, &max_kc);
     if (min_kc < 8) min_kc = 8;
     if (max_kc > 255) max_kc = 255;
 
+    build_modifier_set(dpy, is_mod);
+
     int count = max_kc - min_kc + 1;
     int syms_per_kc = 0;
     KeySym *syms = XGetKeyboardMapping(dpy, (KeyCode)min_kc, count, &syms_per_kc);
+
+    *syms_out = syms;
+    *min_kc_out = min_kc;
+    *max_kc_out = max_kc;
+    *syms_per_kc_out = syms_per_kc;
+
+    int pool_count = 0;
     if (!syms || syms_per_kc <= 0) {
-        lru_slots[0].kc = FALLBACK_SCRATCH_KEYCODE;
-        lru_slots[0].sym = NoSymbol;
-        lru_slots[0].last_used = 0;
-        lru_count = 1;
-        return;
+        save_slot_orig(&pool[0], FALLBACK_SCRATCH_KEYCODE, NULL, min_kc, 0);
+        return 1;
     }
 
     int low_bound = (min_kc < 9) ? 9 : min_kc;
 
-    /* Pass 1: completely empty keycodes (high-to-low, staying away from tfc's low slots) */
-    for (int kc = max_kc; kc >= low_bound && lru_count < LRU_CACHE_SIZE; kc--) {
+    /* Pass 1: completely empty non-modifier keycodes (high-to-low, far from tfc's low slots) */
+    for (int kc = max_kc; kc >= low_bound && pool_count < TMP_POOL_SIZE; kc--) {
+        if (is_mod[kc]) continue;
         int base = (kc - min_kc) * syms_per_kc;
         int empty = 1;
         for (int j = 0; j < syms_per_kc; j++) {
@@ -659,94 +766,33 @@ static void init_lru_pool_if_needed(Display *dpy) {
             }
         }
         if (empty) {
-            lru_slots[lru_count].kc = kc;
-            lru_slots[lru_count].sym = NoSymbol;
-            lru_slots[lru_count].last_used = 0;
-            lru_count++;
+            save_slot_orig(&pool[pool_count], kc, syms, min_kc, syms_per_kc);
+            pool_count++;
         }
     }
 
-    /* Pass 2: if tfc/VNC already filled empty slots, safely share 0x0100xxxx Unicode slots */
-    for (int kc = max_kc; kc >= low_bound && lru_count < LRU_CACHE_SIZE; kc--) {
-        int base = (kc - min_kc) * syms_per_kc;
-        KeySym first = syms[base];
-        if ((first & 0xFF000000UL) == 0x01000000UL) {
-            int dup = 0;
-            for (int k = 0; k < lru_count; k++) {
-                if (lru_slots[k].kc == kc) {
-                    dup = 1;
-                    break;
-                }
-            }
-            if (!dup) {
-                lru_slots[lru_count].kc = kc;
-                lru_slots[lru_count].sym = first;
-                lru_slots[lru_count].last_used = 0;
-                lru_count++;
+    /*
+     * Pass 2: only if ALL empty slots are currently occupied (e.g. tfc/VNC
+     * filled every slot), temporarily borrow high 0x0100xxxx Unicode slots
+     * and restore their exact original keysym rows before returning.
+     */
+    if (pool_count == 0) {
+        for (int kc = max_kc; kc >= low_bound && pool_count < TMP_POOL_SIZE; kc--) {
+            if (is_mod[kc]) continue;
+            int base = (kc - min_kc) * syms_per_kc;
+            if ((syms[base] & 0xFF000000UL) == 0x01000000UL) {
+                save_slot_orig(&pool[pool_count], kc, syms, min_kc, syms_per_kc);
+                pool_count++;
             }
         }
     }
 
-    XFree(syms);
-
-    if (lru_count == 0) {
-        lru_slots[0].kc = FALLBACK_SCRATCH_KEYCODE;
-        lru_slots[0].sym = NoSymbol;
-        lru_slots[0].last_used = 0;
-        lru_count = 1;
-    }
-}
-
-static KeySym query_live_keysym(Display *dpy, int kc) {
-    int n = 0;
-    KeySym *syms = XGetKeyboardMapping(dpy, (KeyCode)kc, 1, &n);
-    if (!syms || n <= 0) {
-        if (syms) XFree(syms);
-        return NoSymbol;
-    }
-    KeySym res = syms[0];
-    XFree(syms);
-    return res;
-}
-
-/*
- * Acquire a keycode mapped to `ks` using the LRU cache.
- * Sets *remapped = 1 if XChangeKeyboardMapping was called, 0 on cache hit.
- */
-static int lru_acquire_keycode(Display *dpy, KeySym ks, int *remapped) {
-    init_lru_pool_if_needed(dpy);
-    lru_clock++;
-
-    /* 1. Check for cache hit and verify live X11 mapping hasn't been altered by tfc */
-    for (int i = 0; i < lru_count; i++) {
-        if (lru_slots[i].sym == ks) {
-            KeySym live = query_live_keysym(dpy, lru_slots[i].kc);
-            if (live == ks) {
-                lru_slots[i].last_used = lru_clock;
-                *remapped = 0;
-                return lru_slots[i].kc;
-            }
-            /* Someone else (e.g. tfc) overwrote it; sync our cached sym */
-            lru_slots[i].sym = live;
-        }
+    if (pool_count == 0) {
+        save_slot_orig(&pool[0], FALLBACK_SCRATCH_KEYCODE, syms, min_kc, syms_per_kc);
+        pool_count = 1;
     }
 
-    /* 2. Evict least-recently-used slot */
-    int victim = 0;
-    for (int i = 1; i < lru_count; i++) {
-        if (lru_slots[i].last_used < lru_slots[victim].last_used) {
-            victim = i;
-        }
-    }
-
-    int kc = lru_slots[victim].kc;
-    XChangeKeyboardMapping(dpy, kc, 1, &ks, 1);
-    XSync(dpy, False);
-
-    lru_slots[victim].sym = ks;
-    lru_slots[victim].last_used = lru_clock;
-    *remapped = 1;
-    return kc;
+    return pool_count;
 }
 
 /* Parse "Uxxxx" hex keysym string (e.g., "U4E2D") into Unicode codepoint >= 0x80 */
@@ -777,10 +823,26 @@ static int parse_unicode_keyseq(const char *keyseq, uint32_t *cp_out) {
 
 /* Track active down keys for xdo_send_keysequence_window_down/up fallback */
 #define ACTIVE_DOWN_SLOTS 8
-static struct {
+typedef struct {
+    Display *dpy;
     uint32_t cp;
     int kc;
-} active_down[ACTIVE_DOWN_SLOTS];
+    int dirty;
+    KeySym orig_row[MAX_SAVED_KEYSYMS_PER_KC];
+    int orig_len;
+    int orig_was_empty;
+} active_down_t;
+
+static active_down_t active_down[ACTIVE_DOWN_SLOTS];
+
+static int keycode_in_active_down(int kc) {
+    for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
+        if (active_down[i].cp != 0 && active_down[i].kc == kc) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 int xdo_enter_text_window(const xdo_t *xdo, Window window, const char *string, useconds_t delay) {
     ensure_loaded();
@@ -829,10 +891,18 @@ int xdo_enter_text_window(const xdo_t *xdo, Window window, const char *string, u
     }
 
     /*
-     * Tier 2: Short IME words -> LRU keycode cache (no clipboard clobber,
-     * zero XChangeKeyboardMapping on cache hit, 20ms settle on remap).
+     * Tier 2: Short IME words -> scoped save-and-restore temporary keycode pool.
+     * Every borrowed keycode is restored to its exact original mapping before
+     * returning, so tfc's separate Display* keymap cache is NEVER poisoned.
      */
     useconds_t uni_delay = get_unicode_delay_us();
+    KeySym *live_syms = NULL;
+    int min_kc = 8, max_kc = 255, syms_per_kc = 0;
+    uint8_t is_mod[256];
+    tmp_slot_t pool[TMP_POOL_SIZE];
+    int pool_count = init_scoped_pool(dpy, &live_syms, &min_kc, &max_kc, &syms_per_kc, is_mod, pool);
+
+    uint64_t last_any_press_us = 0;
     const unsigned char *p = (const unsigned char *)string;
     while (*p) {
         if (*p < 0x80) {
@@ -855,18 +925,120 @@ int xdo_enter_text_window(const xdo_t *xdo, Window window, const char *string, u
             if (cp < 0x80) continue;
 
             KeySym ks = (KeySym)(0x01000000UL | cp);
-            int remapped = 0;
-            int kc = lru_acquire_keycode(dpy, ks, &remapped);
+
+            /* Keep small pacing gap between consecutive characters */
+            if (last_any_press_us > 0) {
+                uint64_t gap = monotonic_us() - last_any_press_us;
+                if (gap < INTER_CHAR_GAP_US) {
+                    usleep((useconds_t)(INTER_CHAR_GAP_US - gap));
+                }
+            }
+
+            /* 1. Reuse a dirty slot in our scoped pool if it already holds `ks` */
+            int chosen_slot = -1;
+            for (int i = 0; i < pool_count; i++) {
+                if (pool[i].dirty && pool[i].cur_sym == ks) {
+                    chosen_slot = i;
+                    break;
+                }
+            }
+
+            if (chosen_slot >= 0) {
+                int kc = pool[chosen_slot].kc;
+                XTestFakeKeyEvent(dpy, (unsigned int)kc, True, CurrentTime);
+                XTestFakeKeyEvent(dpy, (unsigned int)kc, False, CurrentTime);
+                XSync(dpy, False);
+                uint64_t now = monotonic_us();
+                pool[chosen_slot].last_press_us = now;
+                last_any_press_us = now;
+                continue;
+            }
+
+            /* 2. Reuse a live non-modifier Unicode keycode already mapped in X11 (e.g. by tfc) */
+            int existing_kc = find_live_unicode_keycode(live_syms, min_kc, max_kc,
+                                                        syms_per_kc, is_mod,
+                                                        pool, pool_count, ks);
+            if (existing_kc > 0) {
+                XTestFakeKeyEvent(dpy, (unsigned int)existing_kc, True, CurrentTime);
+                XTestFakeKeyEvent(dpy, (unsigned int)existing_kc, False, CurrentTime);
+                XSync(dpy, False);
+                last_any_press_us = monotonic_us();
+                continue;
+            }
+
+            /* 3. Pick an unused slot first; otherwise reuse the oldest-pressed slot after uni_delay */
+            for (int i = 0; i < pool_count; i++) {
+                if (!pool[i].dirty) {
+                    chosen_slot = i;
+                    break;
+                }
+            }
+            if (chosen_slot < 0) {
+                chosen_slot = 0;
+                for (int i = 1; i < pool_count; i++) {
+                    if (pool[i].last_press_us < pool[chosen_slot].last_press_us) {
+                        chosen_slot = i;
+                    }
+                }
+                if (uni_delay > 0 && pool[chosen_slot].last_press_us > 0) {
+                    uint64_t elapsed = monotonic_us() - pool[chosen_slot].last_press_us;
+                    if (elapsed < uni_delay) {
+                        usleep((useconds_t)(uni_delay - elapsed));
+                    }
+                }
+            }
+
+            int kc = pool[chosen_slot].kc;
+            XChangeKeyboardMapping(dpy, kc, 1, &ks, 1);
+            XSync(dpy, False);
+
+            pool[chosen_slot].cur_sym = ks;
+            pool[chosen_slot].dirty = 1;
 
             XTestFakeKeyEvent(dpy, (unsigned int)kc, True, CurrentTime);
             XTestFakeKeyEvent(dpy, (unsigned int)kc, False, CurrentTime);
             XSync(dpy, False);
 
-            if (uni_delay > 0) {
-                /* Slightly shorter delay on cache hit since no MappingNotify occurred */
-                usleep(remapped ? uni_delay : (uni_delay / 4));
+            uint64_t now = monotonic_us();
+            pool[chosen_slot].last_press_us = now;
+            last_any_press_us = now;
+        }
+    }
+
+    /*
+     * Wait until every modified scratch keycode has settled for at least
+     * uni_delay, then restore ALL borrowed keycodes back to their exact
+     * original mappings (NoSymbol or tfc's Unicode row).
+     */
+    uint64_t max_dirty_press_us = 0;
+    int any_dirty = 0;
+    for (int i = 0; i < pool_count; i++) {
+        if (pool[i].dirty) {
+            any_dirty = 1;
+            if (pool[i].last_press_us > max_dirty_press_us) {
+                max_dirty_press_us = pool[i].last_press_us;
             }
         }
+    }
+
+    if (any_dirty) {
+        if (uni_delay > 0 && max_dirty_press_us > 0) {
+            uint64_t elapsed = monotonic_us() - max_dirty_press_us;
+            if (elapsed < uni_delay) {
+                usleep((useconds_t)(uni_delay - elapsed));
+            }
+        }
+        for (int i = 0; i < pool_count; i++) {
+            if (pool[i].dirty) {
+                restore_keycode_row(dpy, pool[i].kc, pool[i].orig_row,
+                                    pool[i].orig_len, pool[i].orig_was_empty);
+            }
+        }
+        XSync(dpy, False);
+    }
+
+    if (live_syms) {
+        XFree(live_syms);
     }
 
     pthread_mutex_unlock(&x11_remap_lock);
@@ -880,17 +1052,117 @@ int xdo_send_keysequence_window_down(const xdo_t *xdo, Window window, const char
         pthread_mutex_lock(&x11_remap_lock);
         Display *dpy = xdo->xdpy;
         KeySym ks = (KeySym)(0x01000000UL | cp);
-        int remapped = 0;
-        int kc = lru_acquire_keycode(dpy, ks, &remapped);
-        XTestFakeKeyEvent(dpy, (unsigned int)kc, True, CurrentTime);
-        XSync(dpy, False);
+
+        int min_kc = 8, max_kc = 255;
+        XDisplayKeycodes(dpy, &min_kc, &max_kc);
+        if (min_kc < 8) min_kc = 8;
+        if (max_kc > 255) max_kc = 255;
+
+        uint8_t is_mod[256];
+        build_modifier_set(dpy, is_mod);
+
+        int count = max_kc - min_kc + 1;
+        int syms_per_kc = 0;
+        KeySym *syms = XGetKeyboardMapping(dpy, (KeyCode)min_kc, count, &syms_per_kc);
+
+        int slot_idx = -1;
         for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
-            if (active_down[i].cp == 0 || active_down[i].cp == cp) {
-                active_down[i].cp = cp;
-                active_down[i].kc = kc;
+            if (active_down[i].cp == cp && active_down[i].dpy == dpy) {
+                slot_idx = i;
                 break;
             }
         }
+        if (slot_idx < 0) {
+            for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
+                if (active_down[i].cp == 0) {
+                    slot_idx = i;
+                    break;
+                }
+            }
+        }
+
+        int kc = 0;
+        int dirty = 0;
+        tmp_slot_t saved;
+        memset(&saved, 0, sizeof(saved));
+
+        /* Check if already down in active_down */
+        if (slot_idx >= 0 && active_down[slot_idx].cp == cp) {
+            kc = active_down[slot_idx].kc;
+            dirty = active_down[slot_idx].dirty;
+        } else {
+            /* 1. Try existing live Unicode keycode */
+            if (syms && syms_per_kc > 0) {
+                for (int c = min_kc; c <= max_kc; c++) {
+                    if (is_mod[c] || keycode_in_active_down(c)) continue;
+                    int base = (c - min_kc) * syms_per_kc;
+                    if (syms[base] == ks) {
+                        kc = c;
+                        dirty = 0;
+                        break;
+                    }
+                }
+            }
+            /* 2. Pick highest empty non-modifier keycode */
+            int low_bound = (min_kc < 9) ? 9 : min_kc;
+            if (kc == 0 && syms && syms_per_kc > 0) {
+                for (int c = max_kc; c >= low_bound; c--) {
+                    if (is_mod[c] || keycode_in_active_down(c)) continue;
+                    int base = (c - min_kc) * syms_per_kc;
+                    int empty = 1;
+                    for (int j = 0; j < syms_per_kc; j++) {
+                        if (syms[base + j] != NoSymbol) {
+                            empty = 0;
+                            break;
+                        }
+                    }
+                    if (empty) {
+                        kc = c;
+                        dirty = 1;
+                        save_slot_orig(&saved, c, syms, min_kc, syms_per_kc);
+                        break;
+                    }
+                }
+            }
+            /* 3. Fallback: borrow highest Unicode keycode and restore on key_up */
+            if (kc == 0 && syms && syms_per_kc > 0) {
+                for (int c = max_kc; c >= low_bound; c--) {
+                    if (is_mod[c] || keycode_in_active_down(c)) continue;
+                    int base = (c - min_kc) * syms_per_kc;
+                    if ((syms[base] & 0xFF000000UL) == 0x01000000UL) {
+                        kc = c;
+                        dirty = 1;
+                        save_slot_orig(&saved, c, syms, min_kc, syms_per_kc);
+                        break;
+                    }
+                }
+            }
+            if (kc == 0) {
+                kc = FALLBACK_SCRATCH_KEYCODE;
+                dirty = 1;
+                save_slot_orig(&saved, kc, syms, min_kc, syms_per_kc);
+            }
+
+            if (dirty) {
+                XChangeKeyboardMapping(dpy, kc, 1, &ks, 1);
+                XSync(dpy, False);
+            }
+
+            if (slot_idx >= 0) {
+                active_down[slot_idx].dpy = dpy;
+                active_down[slot_idx].cp = cp;
+                active_down[slot_idx].kc = kc;
+                active_down[slot_idx].dirty = dirty;
+                active_down[slot_idx].orig_len = saved.orig_len;
+                active_down[slot_idx].orig_was_empty = saved.orig_was_empty;
+                memcpy(active_down[slot_idx].orig_row, saved.orig_row, sizeof(saved.orig_row));
+            }
+        }
+
+        if (syms) XFree(syms);
+
+        XTestFakeKeyEvent(dpy, (unsigned int)kc, True, CurrentTime);
+        XSync(dpy, False);
         pthread_mutex_unlock(&x11_remap_lock);
         return XDO_SUCCESS;
     }
@@ -906,18 +1178,33 @@ int xdo_send_keysequence_window_up(const xdo_t *xdo, Window window, const char *
         pthread_mutex_lock(&x11_remap_lock);
         Display *dpy = xdo->xdpy;
         int kc = 0;
+        int dirty = 0;
+        KeySym orig_row[MAX_SAVED_KEYSYMS_PER_KC];
+        int orig_len = 0;
+        int orig_was_empty = 1;
+
         for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
             if (active_down[i].cp == cp) {
                 kc = active_down[i].kc;
-                active_down[i].cp = 0;
-                active_down[i].kc = 0;
+                dirty = active_down[i].dirty;
+                orig_len = active_down[i].orig_len;
+                orig_was_empty = active_down[i].orig_was_empty;
+                memcpy(orig_row, active_down[i].orig_row, sizeof(orig_row));
+                memset(&active_down[i], 0, sizeof(active_down[i]));
                 break;
             }
         }
         if (kc >= 8) {
             XTestFakeKeyEvent(dpy, (unsigned int)kc, False, CurrentTime);
             XSync(dpy, False);
-            usleep(get_unicode_delay_us());
+            if (dirty) {
+                useconds_t uni_delay = get_unicode_delay_us();
+                if (uni_delay > 0) {
+                    usleep(uni_delay);
+                }
+                restore_keycode_row(dpy, kc, orig_row, orig_len, orig_was_empty);
+                XSync(dpy, False);
+            }
         }
         pthread_mutex_unlock(&x11_remap_lock);
         return XDO_SUCCESS;
@@ -943,16 +1230,23 @@ int xdo_send_keysequence_window(const xdo_t *xdo, Window window, const char *key
 void xdo_free(xdo_t *xdo) {
     ensure_loaded();
     pthread_mutex_lock(&x11_remap_lock);
-    if (xdo && xdo->xdpy && xdo->xdpy == lru_display && lru_count > 0) {
-        KeySym zero = NoSymbol;
-        for (int i = 0; i < lru_count; i++) {
-            if (lru_slots[i].sym != NoSymbol) {
-                XChangeKeyboardMapping(xdo->xdpy, lru_slots[i].kc, 1, &zero, 1);
+    if (xdo && xdo->xdpy) {
+        int restored = 0;
+        for (int i = 0; i < ACTIVE_DOWN_SLOTS; i++) {
+            if (active_down[i].cp != 0 && active_down[i].dpy == xdo->xdpy) {
+                if (active_down[i].dirty && active_down[i].kc >= 8) {
+                    restore_keycode_row(xdo->xdpy, active_down[i].kc,
+                                        active_down[i].orig_row,
+                                        active_down[i].orig_len,
+                                        active_down[i].orig_was_empty);
+                    restored = 1;
+                }
+                memset(&active_down[i], 0, sizeof(active_down[i]));
             }
         }
-        XSync(xdo->xdpy, False);
-        lru_count = 0;
-        lru_display = NULL;
+        if (restored) {
+            XSync(xdo->xdpy, False);
+        }
     }
     pthread_mutex_unlock(&x11_remap_lock);
     if (real_xdo_free) real_xdo_free(xdo);
@@ -1097,14 +1391,14 @@ sudo ldconfig
 sudo systemctl restart rustdesk
 ```
 
-在独立 `Xvfb + GTK 3` 回归压测中，启用本 v2 补丁后各项实测全部零丢字且彻底无 `MappingNotify` 风暴：
+在独立 `Xvfb + GTK 3` 回归与 `tfc + libxdo` 交替输入 A/B 压测中，升级到 v3 后全部场景均零错字、零键码泄漏且无 `MappingNotify` 风暴：
 
+- **模拟 `tfc` 单字 + `libxdo` 词组交替输入与满槽回绕（84 字）**：旧版 v2 直接复现单字错字（`的 → 错`、`七 → 合`）；**v3 实现 `84 / 84` 精确一致且 X11 键码零残留**
 - **1,986 字中英混合大段粘贴（走 `xclip` 通道）**：**`1986 / 1986` 精确一致，耗时 `0.110s`**（`0` 次键位表修改）
 - **1,100 字符纯英文大段粘贴（走 `xclip` 通道）**：**`1100 / 1100` 精确一致，耗时 `0.108s`**
-- **100 字重复短词（12 槽 LRU 缓存验证）**：**`100 / 100` 精确一致，耗时 `0.687s`**
-- **0 空槽起步连续 124 个不重复汉字 + `Uxxxx` 路径**：**`124 / 124` 精确一致**并在会话结束时自动清空归还
+- **0 空槽起步连续 124 个不重复汉字 + `Uxxxx` 路径**：**`124 / 124` 精确一致**并在每次调用返回前原样还原键码
 
-> **回滚与系统大版本升级提示**：若需卸载恢复默认，或未来 Ubuntu 跨大版本升级自带真正的 `libxdo4` 时，执行 `sudo rm -f /usr/local/lib/libxdo.so.4 && sudo ldconfig && sudo systemctl restart rustdesk` 即可无痕移除（`~/Downloads` 下的本地 `.c` / `.so.4` 副本不影响运行）
+> **使用边界与回滚提示**：v3 保证 `libxdo` 侧对 X11 键码零残留，但 RustDesk 上游 `tfc` 本身不消费 `MappingNotify`，因此应避免在同一桌面会话里**同时混用其他会常驻修改 X11 `Uxxxx` 键码的程序**（例如一边用 RustDesk 一边用 TigerVNC 输入中文）。若从旧版 v2 升级或未来需卸载恢复默认（例如 Ubuntu 跨大版本自带官方 `libxdo4`），执行 `sudo rm -f /usr/local/lib/libxdo.so.4 && sudo ldconfig && sudo systemctl restart rustdesk` 即可无痕移除（`~/Downloads` 下的本地 `.c` / `.so.4` 副本不影响运行）
 
 #### 步骤 5：防火墙放行与服务验证
 
@@ -1336,7 +1630,7 @@ gsettings set org.gnome.shell.keybindings toggle-overview "['<Alt>F1', 'Pause']"
 
 如果遇到粘贴几百上千字导致远程画面键鼠锁死，或者手机复制的文字贴不进 Ubuntu，对应原因与解法如下：
 
-- **大段粘贴卡死或触发桌面注销（已由 v2 补丁根治）**：未安装补丁（或旧版逐字映射补丁）时，从手机输入法粘贴板直接贴几百上千字会让 X11 连续执行数百次 `XChangeKeyboardMapping`，不仅键鼠锁死几十秒，还可能触发 `gnome-shell` 卡死崩溃并强制注销。升级到前文 [步骤 4 的 `libxdo.so.4` v2 补丁](./#步骤-4安装中文输入与大段粘贴修复补丁libxdoso4-代理库-v2x11-必装) 并确保已安装 `xclip` 后，单次超过 `12` 个中文或 `64` 字节会自动切 `xclip` 瞬贴（`~0.1s` 完成，终端自动用 `Ctrl+Shift+V`，普通窗口自动用 `Ctrl+V`；若 `kitty` 终端单次粘贴超 16KB 弹出确认框，按确认即可）
+- **大段粘贴卡死或触发桌面注销（已由 v3 补丁根治）**：未安装补丁（或旧版逐字映射补丁）时，从手机输入法粘贴板直接贴几百上千字会让 X11 连续执行数百次 `XChangeKeyboardMapping`，不仅键鼠锁死几十秒，还可能触发 `gnome-shell` 卡死崩溃并强制注销。升级到前文 [步骤 4 的 `libxdo.so.4` v3 补丁](./#步骤-4安装中文输入与大段粘贴修复补丁libxdoso4-代理库-v3x11-必装) 并确保已安装 `xclip` 后，单次超过 `12` 个中文或 `64` 字节会自动切 `xclip` 瞬贴（`~0.1s` 完成，终端自动用 `Ctrl+Shift+V`，普通窗口自动用 `Ctrl+V`；若 `kitty` 终端单次粘贴超 16KB 弹出确认框，按确认即可）
 - **Android 10+ / 小米 HyperOS 剪贴板同步的正确顺序**：
   1. 先在手机系统设置中开启权限：`设置 → 应用设置 → 应用管理 → RustDesk → 权限管理 → 剪贴板读取 → 改为“始终允许”`
   2. RustDesk 建立连接的瞬间不会主动推送旧剪贴板，必须按顺序操作：**保持远程连接不断开 → 切到其他 App 新复制一段文字 → 切回 RustDesk → 点顶栏 `...` → `Ctrl+V`**（偶尔因切回动画瞬间 Android 焦点延迟被拦截，切出再切回一次即可）
@@ -1345,7 +1639,7 @@ gsettings set org.gnome.shell.keybindings toggle-overview "['<Alt>F1', 'Pause']"
 
 ### 4. 连续输入大量中文后掉字、打不出字，或手机端输入缓冲卡顿
 
-- **Ubuntu 端丢字 / 打满约 20 个字后失效**：请确认已完成前文默认流程中 [步骤 4 的 `libxdo.so.4` v2 代理库补丁](./#步骤-4安装中文输入与大段粘贴修复补丁libxdoso4-代理库-v2x11-必装)，并在客户端连接后检查 `~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log` 是否出现 `libxdo-sys Loaded libxdo.so.4`；如果依然觉得目标软件（如 Electron/Chrome）偶发漏字，可在 systemd 服务里通过环境变量 `RUSTDESK_XDO_UNICODE_DELAY_MS=30` 适度调大逐字间隔（默认 `20ms`）
+- **Ubuntu 端丢字、打满约 20 字失效或单打汉字变错字**：请确认已完成前文默认流程中 [步骤 4 的 `libxdo.so.4` v3 代理库补丁](./#步骤-4安装中文输入与大段粘贴修复补丁libxdoso4-代理库-v3x11-必装)（若此前装过旧版 v2 遇到“单打 `的` 变成错字、词组正常”，替换为 v3 并在重启前清理残留键码或注销重登即可根治），并在客户端连接后检查 `~/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log` 是否出现 `libxdo-sys Loaded libxdo.so.4`；如果依然觉得目标软件（如 Electron/Chrome）偶发漏字，可在 systemd 服务里通过环境变量 `RUSTDESK_XDO_UNICODE_DELAY_MS=40` 适度调大逐字安全窗口（默认 `30ms`）
 - **手机端长时间不收起键盘导致自身缓冲卡顿**：RustDesk 安卓端内部用一个隐藏输入框（初始 `1024` 字符缓冲）承接手机输入法；如果持续很久**从未收起过手机键盘**、输入极大量中文后出现手机输入法自身卡顿或不上屏，点击底栏 **键盘图标（图标 3）** 收起再重新打开，即可瞬间重置手机端输入框缓冲
 
 ### 5. Linux 客户端长时间远控内存暴涨、CUDA 显存堆积与音频高延迟（X11 / Wayland 通用）
@@ -1408,7 +1702,7 @@ for name in ("rustdesk.desktop", "rustdesk-link.desktop"):
     if not src.exists():
         continue
     text = src.read_text(encoding="utf-8")
-    text = re.sub(r"^Exec=(?:env\s+.*?)?(/usr/bin/rustdesk\b.*)$", lambda m: "Exec=" + env_prefix + m.group(1), text, flags=re.M)
+    text = re.sub(r"^Exec=(?:env\s+.*?)?(?:/usr/bin/)?(rustdesk\b.*)$", lambda m: "Exec=" + env_prefix + "/usr/bin/" + m.group(1), text, flags=re.M)
     (dst_dir / name).write_text(text, encoding="utf-8")
 PYEOF
 ```
