@@ -158,8 +158,8 @@ color:
 
   # 副标题字体色
   # Color of navigation bar text
-  subtitle_color: "#fff"
-  subtitle_color_dark: "#d0d0d0"
+  subtitle_color: "#cfe4f7"
+  subtitle_color_dark: "#bcd8f2"
 
   # 全局字体色
   # Color of global text
@@ -250,9 +250,10 @@ custom_css:
   - /css/fold_code  # 代码折叠渲染
   - /css/spoiler.css # 折叠块样式美化
   - /css/bilingual.css # 中英双语切换样式（导航栏按钮 + 切换过渡动画 + 首页 EN 角标）
+  - /css/banner_title.css # 头图标题高对比度字体与边缘描边阴影样式
   - //at.alicdn.com/t/font_3429772_kq6ntj4nzdo.css  # 下箭头jiantouxia图标
   #- /css/diy/gundongtiao.css
-  - //fastly.jsdelivr.net/gh/bynotes/texiao/source/css/toubudaziji.css # 头部打字机颜色效果渐变
+  #- //fastly.jsdelivr.net/gh/bynotes/texiao/source/css/toubudaziji.css # 头部打字机颜色效果渐变（低对比度青色已由 banner_title.css 替代）
 # - //cdn.jsdelivr.net/gh/bynotes/texiao/source/css/gundongtiao.css # 滚动条颜色
 #- //fastly.jsdelivr.net/gh/bynotes/texiao/source/css/shubiao.css # 鼠标指针
 
@@ -788,14 +789,14 @@ post:
   mermaid:
     # 开启后文章默认可用，自定义页面如需使用，需在 Front-matter 中指定 `mermaid: true`
     # If you want to use mermaid on the custom page, you need to set `mermaid: true` in Front-matter
-    enable: false
+    enable: true
 
     # 开启后，只有在文章 Front-matter 里指定 `mermaid: true` 才会在文章页启动公式转换，以便在页面不包含公式时提高加载速度
     # If true, only set `mermaid: true` in Front-matter will enable mermaid, to load faster when the page does not contain mermaid
-    specific: false
+    specific: true
 
     # See: http://mermaid-js.github.io/mermaid/
-    options: { theme: 'default' }
+    options: { theme: 'neutral' }
 
   # 评论插件
   # Comment plugin
@@ -1170,7 +1171,7 @@ static_prefix:
 
   clipboard: https://lib.baomitu.com/clipboard.js/2.0.10/
 
-  mermaid: https://lib.baomitu.com/mermaid/8.13.10/
+  mermaid: https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/
 
   valine: https://lib.baomitu.com/valine/1.4.16/
 

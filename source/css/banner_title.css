@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Hexo Fluid Banner Title Edge Enhancement
+   - Clean, unobstructed original Fluid banner (no frosted box or card backdrop)
+   - Soft ice/sky-blue typography replacing low-contrast cyan gradient text
+   - Gentle slate-navy edge stroke + soft layered text-shadow for calm, natural
+     legibility over bright photography in both light & dark themes
+   ========================================================================== */
+
+:root {
+  --banner-title-color: #cfe4f7;
+  --banner-title-stroke: rgba(12, 22, 38, 0.34);
+  --banner-title-shadow:
+    0 1px 2px rgba(8, 16, 30, 0.52),
+    0 0 8px rgba(8, 16, 30, 0.38),
+    0 2px 16px rgba(8, 16, 30, 0.24);
+  --banner-cursor-color: rgba(207, 228, 247, 0.8);
+  --banner-meta-color: rgba(220, 232, 244, 0.88);
+  --banner-meta-shadow:
+    0 1px 2px rgba(8, 16, 30, 0.54),
+    0 0 6px rgba(8, 16, 30, 0.34);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-user-color-scheme]) {
+    --banner-title-color: #bcd8f2;
+    --banner-title-stroke: rgba(8, 16, 30, 0.4);
+    --banner-title-shadow:
+      0 1px 2px rgba(6, 12, 24, 0.58),
+      0 0 8px rgba(6, 12, 24, 0.42),
+      0 2px 16px rgba(6, 12, 24, 0.28);
+    --banner-cursor-color: rgba(188, 216, 242, 0.78);
+    --banner-meta-color: rgba(204, 218, 234, 0.86);
+  }
+}
+
+[data-user-color-scheme="dark"] {
+  --banner-title-color: #bcd8f2;
+  --banner-title-stroke: rgba(8, 16, 30, 0.4);
+  --banner-title-shadow:
+    0 1px 2px rgba(6, 12, 24, 0.58),
+    0 0 8px rgba(6, 12, 24, 0.42),
+    0 2px 16px rgba(6, 12, 24, 0.28);
+  --banner-cursor-color: rgba(188, 216, 242, 0.78);
+  --banner-meta-color: rgba(204, 218, 234, 0.86);
+}
+
+/* Preserve clean transparent banner container without box/blur backdrop */
+#banner .banner-text {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--banner-title-color);
+  max-width: min(1040px, calc(100% - 2rem));
+}
+
+/* Soft ice-blue hero title with gentle edge definition */
+#banner .banner-text .h2 {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC",
+    "Source Han Sans SC", "Microsoft YaHei", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.38;
+  letter-spacing: 0.025em;
+  text-wrap: balance;
+  color: var(--banner-title-color);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.8px var(--banner-title-stroke);
+  text-shadow: var(--banner-title-shadow);
+}
+
+/* Defensively neutralize legacy gradient-clipped #subtitle styles */
+#banner #subtitle {
+  color: var(--banner-title-color);
+  background: none;
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  -webkit-animation: none;
+  animation: none;
+  -webkit-user-select: text;
+  user-select: text;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  paint-order: inherit;
+  -webkit-text-stroke: inherit;
+  text-shadow: inherit;
+}
+
+#banner #subtitle::before {
+  content: none;
+}
+
+#banner .banner-text .typed-cursor {
+  color: var(--banner-cursor-color);
+  font-size: inherit;
+  font-weight: 300;
+  margin-left: 0.14rem;
+  margin-right: 0;
+  -webkit-text-stroke: 0;
+  text-shadow: var(--banner-title-shadow);
+}
+
+/* Post metadata rows (date, wordcount, reading time, page views) */
+#banner .banner-text > .mt-3,
+#banner .banner-text > .mt-1 {
+  color: var(--banner-meta-color);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  text-shadow: var(--banner-meta-shadow);
+}
+
+#banner .banner-text .post-meta,
+#banner .banner-text #busuanzi_container_page_pv {
+  color: var(--banner-meta-color);
+}
+
+/* Scroll-down chevron subtle legibility boost */
+#banner .scroll-down-bar i.iconfont {
+  text-shadow: 0 2px 8px rgba(8, 16, 30, 0.44);
+}
+
+@media (max-width: 767px) {
+  #banner .banner-text .h2 {
+    font-size: 1.45rem;
+    line-height: 1.38;
+    letter-spacing: 0.015em;
+    -webkit-text-stroke: 0.65px var(--banner-title-stroke);
+  }
+
+  #banner .banner-text > .mt-3,
+  #banner .banner-text > .mt-1 {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 575px) {
+  #banner .banner-text .h2 {
+    font-size: 1.3rem;
+    -webkit-text-stroke: 0.6px var(--banner-title-stroke);
+  }
+}

@@ -22,3 +22,5 @@ tags:
 9. [Docker Installation and Common Commands](/posts/51856-en/)
 10. [Common Git Commands](/posts/953-en/)
 11. [Hardware-Accelerated Screen Sharing in Headless Linux](/posts/47970-en/)
+12. [Setting Up a Stable, Free Remote Desktop on Ubuntu](/posts/9351-en/)
+13. [Personal Linux AI Tool Stack and Multi-Host Base Environment](/posts/47853-en/)
