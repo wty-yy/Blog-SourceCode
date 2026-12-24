@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /bilingual-map.json
+Disallow: /local-search.xml
+Disallow: /baidusitemap.xml
+Disallow: /file/
+
+Sitemap: https://wty-yy.top/sitemap.xml

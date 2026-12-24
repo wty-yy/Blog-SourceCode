@@ -1284,6 +1284,7 @@
       desktopLink.setAttribute('title', nextAria);
       if (pageMeta && pageMeta.pageType === 'post' && pageMeta.pair) {
         desktopLink.setAttribute('href', activeLang === 'en' ? pageMeta.pair.zhUrl : pageMeta.pair.enUrl);
+        desktopLink.setAttribute('hreflang', activeLang === 'en' ? 'zh-CN' : 'en');
       }
     }
 
@@ -1300,39 +1301,50 @@
   }
 
   function mountNavToggle(meta, onToggle) {
-    if (document.getElementById('lang-toggle-btn')) return;
-
     var onHoverPrefetch = function() {
       prefetchPair(meta);
       if (meta.mapUrl && !meta.map) loadBilingualMap(meta);
     };
 
-    var navList = document.querySelector('#navbarSupportedContent ul.navbar-nav');
-    if (navList) {
-      var li = document.createElement('li');
-      li.className = 'nav-item';
-      li.id = 'lang-toggle-btn';
-
-      var a = document.createElement('a');
-      a.id = 'lang-toggle-link';
-      a.className = 'nav-link bilingual-nav-btn';
-      a.setAttribute('role', 'button');
-      if (meta.pageType === 'post' && meta.pair) {
-        a.href = meta.pageLang === 'en' ? meta.pair.zhUrl : meta.pair.enUrl;
-      } else {
-        a.href = 'javascript:;';
-      }
-      a.innerHTML = GLOBE_SVG + '<span id="lang-toggle-label"></span>';
-      a.addEventListener('mouseenter', onHoverPrefetch, { passive: true });
-      a.addEventListener('focus', onHoverPrefetch, { passive: true });
-      a.addEventListener('click', function(e) {
+    var bindDesktopLink = function(linkEl) {
+      if (!linkEl || linkEl.dataset.biBound) return;
+      linkEl.dataset.biBound = '1';
+      linkEl.addEventListener('mouseenter', onHoverPrefetch, { passive: true });
+      linkEl.addEventListener('focus', onHoverPrefetch, { passive: true });
+      linkEl.addEventListener('click', function(e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         onToggle();
       });
+    };
 
-      li.appendChild(a);
-      navList.appendChild(li);
+    var existingLink = document.getElementById('lang-toggle-link');
+    if (existingLink) {
+      bindDesktopLink(existingLink);
+    } else if (!document.getElementById('lang-toggle-btn')) {
+      var navList = document.querySelector('#navbarSupportedContent ul.navbar-nav');
+      if (navList) {
+        var li = document.createElement('li');
+        li.className = 'nav-item';
+        li.id = 'lang-toggle-btn';
+
+        var a = document.createElement('a');
+        a.id = 'lang-toggle-link';
+        a.className = 'nav-link bilingual-nav-btn';
+        a.setAttribute('role', 'button');
+        if (meta.pageType === 'post' && meta.pair) {
+          a.href = meta.pageLang === 'en' ? meta.pair.zhUrl : meta.pair.enUrl;
+          a.setAttribute('hreflang', meta.pageLang === 'en' ? 'zh-CN' : 'en');
+          a.setAttribute('rel', 'alternate');
+        } else {
+          a.href = 'javascript:;';
+        }
+        a.innerHTML = GLOBE_SVG + '<span id="lang-toggle-label"></span>';
+        bindDesktopLink(a);
+
+        li.appendChild(a);
+        navList.appendChild(li);
+      }
     }
 
     var toggler = document.getElementById('navbar-toggler-btn');

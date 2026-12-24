@@ -260,13 +260,45 @@ hexo.extend.filter.register('theme_inject', function(injects) {
 `.trim());
 });
 
-// Emit static <html lang="en"> for English posts so crawlers see accurate document language without JS.
+const STATIC_GLOBE_SVG =
+  '<svg class="bilingual-globe-icon" viewBox="0 0 24 24" width="14" height="14" ' +
+  'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+  'stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="12" cy="12" r="10"></circle>' +
+  '<path d="M2 12h20"></path>' +
+  '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>' +
+  '</svg>';
+
+// Emit static <html lang="en"> for English posts and static <a href> language
+// toggle links inside the navbar on bilingual posts so crawlers discover paired
+// EN/ZH URLs directly in static HTML (zero orphan English posts, zero CLS jump).
 hexo.extend.filter.register('after_render:html', function(str, data) {
   if (typeof str !== 'string' || !data || !data.page) return str;
+  let out = str;
   if (isEnglishPost(data.page)) {
-    return str.replace(/<html\s+lang="[^"]*"/i, '<html lang="en"');
+    out = out.replace(/<html\s+lang="[^"]*"/i, '<html lang="en"');
   }
-  return str;
+
+  const rawPath = data.page.path || data.path || '';
+  const pair = rawPath ? pairByUrl.get(normalizePath(rawPath)) : null;
+  if (pair && !out.includes('id="lang-toggle-btn"')) {
+    const isEn = pair.lang === 'en';
+    const targetUrl = isEn ? pair.zhUrl : pair.enUrl;
+    const targetHreflang = isEn ? 'zh-CN' : 'en';
+    const label = isEn ? '中文' : 'EN';
+    const aria = isEn ? 'Switch to Chinese' : 'Switch to English';
+    const navLi =
+      `        <li class="nav-item" id="lang-toggle-btn">\n` +
+      `          <a id="lang-toggle-link" class="nav-link bilingual-nav-btn" href="${targetUrl}" hreflang="${targetHreflang}" rel="alternate" aria-label="${aria}" title="${aria}">${STATIC_GLOBE_SVG}<span id="lang-toggle-label">${label}</span></a>\n` +
+      `        </li>\n`;
+
+    out = out.replace(
+      /(<div[^>]*\bid="navbarSupportedContent"[^>]*>[\s\S]*?<ul[^>]*class="[^"]*\bnavbar-nav\b[^"]*"[^>]*>[\s\S]*?)(\s*<\/ul>\s*<\/div>)/,
+      `$1\n${navLi}$2`
+    );
+  }
+
+  return out;
 });
 
 function escapeXml(str) {
